@@ -1,4 +1,5 @@
 import zipfile
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -80,3 +81,94 @@ def test_validate_rejects_wrong_day_count_missing_vars_and_all_nan(tmp_path):
     _nc(bad, "tp", days=3, nan=True)
     with pytest.raises(ValueError, match="all NaN"):
         era5.validate(bad, group, 3)
+
+
+class FakeRemote:
+    def __init__(self, request_id, status="successful", fail_download=False):
+        self.request_id, self.status, self.fail_download = request_id, status, fail_download
+        self.downloaded_to = None
+
+    def download(self, target):
+        if self.fail_download:
+            self.status = "failed"
+            raise RuntimeError("job failed")
+        self.downloaded_to = target
+        Path(target).write_bytes(b"data")
+
+
+class FakeClient:
+    def __init__(self, known=None, queue_full_times=0):
+        self.known = known or {}
+        self.queue_full_times = queue_full_times
+        self.submitted = []
+
+    def get_remote(self, request_id):
+        if request_id not in self.known:
+            raise KeyError("unknown job")
+        return self.known[request_id]
+
+    def submit(self, dataset, request):
+        if self.queue_full_times:
+            self.queue_full_times -= 1
+            raise RuntimeError("Maximum number of queued requests reached")
+        remote = FakeRemote(f"job-{len(self.submitted) + 1}")
+        self.submitted.append((dataset, request))
+        return remote
+
+
+def test_retrieve_saves_job_id_then_removes_it_after_download(tmp_path):
+    from meghdristi.data import era5
+
+    target = tmp_path / "2024.nc.part"
+    client = FakeClient()
+    era5._retrieve(client, era5.GROUPS["min"], {"a": 1}, target)
+    assert target.exists() and len(client.submitted) == 1
+    assert not target.with_suffix(".job").exists()
+
+
+def test_retrieve_reattaches_to_a_saved_running_job_instead_of_resubmitting(tmp_path):
+    from meghdristi.data import era5
+
+    target = tmp_path / "2024.nc.part"
+    target.with_suffix(".job").write_text("job-old")
+    old = FakeRemote("job-old", status="running")
+    client = FakeClient(known={"job-old": old})
+    era5._retrieve(client, era5.GROUPS["min"], {"a": 1}, target)
+    assert client.submitted == []  # kept its place in the queue
+    assert old.downloaded_to == str(target)
+
+
+def test_retrieve_resubmits_when_the_saved_job_failed_or_vanished(tmp_path):
+    from meghdristi.data import era5
+
+    for known in ({"job-old": FakeRemote("job-old", status="failed")}, {}):
+        target = tmp_path / "x.nc.part"
+        target.with_suffix(".job").write_text("job-old")
+        client = FakeClient(known=known)
+        era5._retrieve(client, era5.GROUPS["min"], {"a": 1}, target)
+        assert len(client.submitted) == 1
+        target.unlink()
+
+
+def test_retrieve_waits_while_the_queue_is_full(tmp_path, monkeypatch):
+    from meghdristi.data import era5
+
+    monkeypatch.setattr(era5.time, "sleep", lambda s: None)
+    client = FakeClient(queue_full_times=2)
+    era5._retrieve(client, era5.GROUPS["min"], {"a": 1}, tmp_path / "y.nc.part")
+    assert len(client.submitted) == 1
+
+
+def test_retrieve_forgets_a_job_that_failed_during_download(tmp_path):
+    from meghdristi.data import era5
+
+    target = tmp_path / "z.nc.part"
+    bad = FakeRemote("job-1", fail_download=True)
+
+    class C(FakeClient):
+        def submit(self, dataset, request):
+            return bad
+
+    with pytest.raises(RuntimeError):
+        era5._retrieve(C(), era5.GROUPS["min"], {"a": 1}, target)
+    assert not target.with_suffix(".job").exists()  # the next run starts a fresh job

@@ -154,20 +154,71 @@ def validate(path: Path, group: Group, n_days: int) -> None:
                 raise ValueError(f"{path.name}: variable {name} is all NaN")
 
 
-def _retrieve(client, group: Group, req: dict, target: Path) -> None:
-    """One CDS retrieve with patience for a full queue; raises on any other error."""
+BAD_STATES = {"failed", "rejected", "dismissed", "deleted"}
+
+
+def make_client():
+    """Datastores client using the key in ~/.cdsapirc (the key is never logged or printed)."""
+    import os
+
+    from cdsapi.api import read_config
+    from ecmwf.datastores import Client
+
+    cfg = read_config(os.path.expanduser("~/.cdsapirc"))
+    return Client(url=cfg["url"], key=cfg["key"], progress=False)
+
+
+def _reattach(client, jobfile: Path):
+    """The CDS job recorded in `jobfile`, if it still exists and has not failed; else None (file removed)."""
+    if not jobfile.exists():
+        return None
+    try:
+        remote = client.get_remote(jobfile.read_text(encoding="utf-8").strip())
+        if remote.status not in BAD_STATES:
+            log.info("reattached to CDS job %s (%s)", remote.request_id, remote.status)
+            return remote
+    except Exception as exc:  # job expired or unknown to the server
+        log.warning("could not reattach to the saved CDS job: %s", str(exc)[:120])
+    jobfile.unlink(missing_ok=True)
+    return None
+
+
+def _submit(client, group: Group, req: dict):
+    """Submit one job, waiting patiently while CDS says our dataset queue is full."""
     for attempt in range(1, 8):
         try:
-            client.retrieve(group.dataset, req, str(target))
-            return
-        except Exception as exc:  # cdsapi raises requests.HTTPError and bare Exceptions
-            msg = str(exc)
-            if "Maximum number queued requests" in msg or "queued requests" in msg:
+            return client.submit(group.dataset, req)
+        except Exception as exc:
+            if "queued requests" in str(exc):
                 log.warning("CDS queue full, waiting 120 s (%d/7)", attempt)
                 time.sleep(120)
                 continue
             raise
     raise RuntimeError("CDS queue stayed full; rerun later")
+
+
+def _retrieve(client, group: Group, req: dict, target: Path) -> None:
+    """Run one CDS job to completion and download it to `target`.
+
+    The job id is saved next to the target, so after a restart (or a PC shutdown) the same job is picked up again
+    instead of a new one joining the back of the queue.
+    """
+    jobfile = target.with_suffix(".job")
+    remote = _reattach(client, jobfile)
+    if remote is None:
+        remote = _submit(client, group, req)
+        jobfile.write_text(remote.request_id, encoding="utf-8")
+        log.info("submitted CDS job %s", remote.request_id)
+    try:
+        remote.download(str(target))
+    except Exception:
+        try:
+            if remote.status in BAD_STATES:
+                jobfile.unlink(missing_ok=True)
+        except Exception:
+            pass
+        raise
+    jobfile.unlink(missing_ok=True)
 
 
 def _is_too_large(exc: Exception) -> bool:
@@ -215,10 +266,8 @@ def fetch_year(client, group: Group, year: int) -> list[Path]:
 
 def fetch_range(group_name: str, start: int, end: int) -> list[Path]:
     """Sequentially fetch every year of a group. Resumable; logs and continues past failed years."""
-    import cdsapi
-
     group = GROUPS[group_name]
-    client = cdsapi.Client(quiet=True, progress=False)
+    client = make_client()
     paths: list[Path] = []
     for year in range(start, end + 1):
         t0 = time.time()
