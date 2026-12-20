@@ -32,3 +32,5 @@ web/.vercel/
 .idea/
 .DS_Store
 .claude/settings.local.json
+
+data/catalog.yaml.lock

@@ -46,5 +46,42 @@ def cells_cmd(year: int = typer.Option(2023, help="IMD rainfall year used to der
     typer.echo(str(export_cells_json(year)))
 
 
+@data_app.command("locations")
+def locations_cmd(n: int = typer.Option(500, help="Number of training locations.")) -> None:
+    """Sample forecasting locations spread over the IMD land grid -> data/interim/locations.csv."""
+    from meghdrishti.data.locations import build_locations
+
+    typer.echo(str(build_locations(n)))
+
+
+@data_app.command("openmeteo")
+def openmeteo_cmd(
+    start: str = typer.Option("2024-01", help="First month, YYYY-MM (archive begins 2024-01)."),
+    end: str = typer.Option("2025-12", help="Last month, YYYY-MM."),
+    limit: int = typer.Option(0, help="Only the first N locations (0 = all); for trial runs."),
+) -> None:
+    """Archived ECMWF IFS forecasts at leads 0-7 for the sampled locations (resumable, one file per month)."""
+    import pandas as pd
+
+    from meghdrishti.config import data_dir
+    from meghdrishti.data.openmeteo import fetch_range
+
+    locs = pd.read_csv(data_dir("interim") / "locations.csv")
+    if limit:
+        locs = locs.head(limit)
+    paths = fetch_range(locs, start, end)
+    typer.echo(f"{len(paths)} monthly files in data/raw/openmeteo/previous_runs/")
+
+
+@data_app.command("catalog-check")
+def catalog_check_cmd() -> None:
+    """List raw files that are missing from data/catalog.yaml (e.g. after an interrupted download)."""
+    from meghdrishti.data.catalog import untracked_files
+
+    missing = untracked_files()
+    typer.echo("\n".join(missing) if missing else "all raw files are cataloged")
+    raise typer.Exit(code=1 if missing else 0)
+
+
 if __name__ == "__main__":
     app()
