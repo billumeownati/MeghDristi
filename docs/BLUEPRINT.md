@@ -62,7 +62,7 @@ Each question has a hypothesis, a method and a measurable output. RQ1–RQ4 are 
 | **ERA5-Land** | t2m, d2m, soil moisture, tp | 0.1°, 1950– | CDS (`reanalysis-era5-land`) | Downscaling target for temperature (RQ4). Split requests by month to avoid "request too large" errors |
 | **Open-Meteo** | (a) ERA5 point time series; (b) **Previous Runs API**: archived ECMWF IFS / GFS / AIFS forecasts at fixed lead times | Point queries; ECMWF IFS previous runs from **3 Feb 2024** (leads 1–7 complete from 10 Feb 2024) | Free, no key, CC-BY 4.0, non-commercial fair use | Gives the **real NWP baseline and training pairs** for RQ3 at the ~500 training locations. Batch many coordinates per call |
 | **ECMWF open data** (IFS 0.25° + AIFS) | Live gridded forecasts, 4 runs/day, to 15 days | 0.25° | `ecmwf-opendata` Python client (ECMWF portal or AWS/Azure/GCP mirrors), CC-BY 4.0 | **Live input for the website.** Gridded, so the ML correction can run on every Indian cell, with no API rate limits. The ECMWF portal keeps only ~4 days, the cloud mirrors much longer |
-| **Copernicus DEM GLO-30** | Elevation | 30 m | GEE `COPERNICUS/DEM/GLO30` | Aggregate to grid: mean, std (roughness), slope, aspect, TPI. Attribution required |
+| **Copernicus DEM GLO-30** | Elevation | 30 m | GEE `COPERNICUS/DEM/GLO30_2024_1` (the older `GLO30` asset is deprecated) | Aggregate to grid: mean, std (roughness), slope, aspect, TPI. Attribution required |
 | **ESA WorldCover / MODIS MCD12Q1** | Land cover | 10 m / 500 m | GEE | Fractions per cell (urban, cropland, forest, water) |
 | **Climate indices** | Niño-3.4 / ONI, DMI (IOD) | Monthly, 1870– | NOAA PSL / CPC text files | For RQ2 and as slow covariates |
 

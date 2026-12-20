@@ -78,6 +78,1086 @@ data/raw/boundaries/datameet/states/Admin2.shx:
   sha256: dc428a44ed20384b02c3c5971f2b200b15d429923b6cc770cae940d0af21016a
   source_url: https://raw.githubusercontent.com/datameet/maps/master/States/Admin2.shx
   version: datameet master
+data/raw/gee/built/batch_000.json:
+  bytes: 13202
+  downloaded_utc: '2026-12-20T17:52:29Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 0
+  sha256: e2ddbd8aabbf90f33823a5905021c16c7703c3be6dd0dbc57450024e09e91664
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_001.json:
+  bytes: 13286
+  downloaded_utc: '2026-12-20T17:58:08Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 1
+  sha256: 8892f81487e13ef775644ff56cb3450016a3181d246a4d1e7c41c2a5e0b4c31e
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_002.json:
+  bytes: 13325
+  downloaded_utc: '2026-12-20T17:58:11Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 2
+  sha256: 4debe791d90057c3b7e08fe053e8825cd70afde68221b5921f0d61638bff1e75
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_003.json:
+  bytes: 13284
+  downloaded_utc: '2026-12-20T17:58:14Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 3
+  sha256: cfb735bc9cc51817fc87b94b25f93e7e79f7f1c5f0f0a38a3b850e182d2ede35
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_004.json:
+  bytes: 13561
+  downloaded_utc: '2026-12-20T17:58:17Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 4
+  sha256: ec85587ce63feaf4f3c1c40ea68f453bc563b9ea16b0b636387dd948adb283d4
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_005.json:
+  bytes: 13572
+  downloaded_utc: '2026-12-20T17:58:19Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 5
+  sha256: 3a0b4e5d9eb2e8e84f0da6d68e73b29ac1238cd90fed6d6860a79e809126768f
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_006.json:
+  bytes: 13553
+  downloaded_utc: '2026-12-20T17:58:22Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 6
+  sha256: 3d298fcd2b7a152a59d44857ac6bd9fe49907153d1a4ae182ba19874039062a8
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_007.json:
+  bytes: 13554
+  downloaded_utc: '2026-12-20T17:58:25Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 7
+  sha256: a48309c9d69766fe4ecc515fad298872c635f6c63178d1c7c7bfb69cde05f212
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_008.json:
+  bytes: 13584
+  downloaded_utc: '2026-12-20T17:58:29Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 8
+  sha256: d33715d40318d65d8dbf5a8486774d08b0e9141e07ed4a27b2df83176c00d805
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_009.json:
+  bytes: 13613
+  downloaded_utc: '2026-12-20T17:58:31Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 9
+  sha256: 8e2ab82300a8ec98d655ff646645d7b309c1c75cbc74e74e0014dd10cc5cca55
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_010.json:
+  bytes: 13606
+  downloaded_utc: '2026-12-20T17:58:33Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 10
+  sha256: df86aaba36a907da05c9ea3b8896dcc0151a5a1675f6f0739ce0df7b552b0dff
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_011.json:
+  bytes: 13588
+  downloaded_utc: '2026-12-20T17:58:36Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 11
+  sha256: ff7c47c889f4417eb11e26af5e3521a573613596d0b14b9c4054a7722c6b26a3
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_012.json:
+  bytes: 13600
+  downloaded_utc: '2026-12-20T17:58:38Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 12
+  sha256: 41c53b78b53858f3ab598ccd8caedb6d57388c8e7a5fe06cb049290cfa7c02f9
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_013.json:
+  bytes: 13644
+  downloaded_utc: '2026-12-20T17:58:40Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 13
+  sha256: 0cef21dbd937cab9f7f0bbae484cf545a85b98aa6ef624d7a683f7a36807d347
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_014.json:
+  bytes: 13640
+  downloaded_utc: '2026-12-20T17:58:44Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 14
+  sha256: bc7f2a12e1e98d8dd7ec3cb658993459da26cf1bd7145c8851f42511c754de22
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_015.json:
+  bytes: 13654
+  downloaded_utc: '2026-12-20T17:58:46Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 15
+  sha256: 6a36a226e0f1fa74d53eee0223c505ffda0aa1754f3250dfd7cd140afd477ad2
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_016.json:
+  bytes: 13674
+  downloaded_utc: '2026-12-20T17:58:49Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 16
+  sha256: 107b3249bcd13e76327803df3294f401d742dfa9f98c2f75cbf01816622a5b30
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_017.json:
+  bytes: 13624
+  downloaded_utc: '2026-12-20T17:58:52Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 17
+  sha256: 0bb9dab28b8f8d71bcac8bda536accee867ed0ca5eebd6e5837c97917c4850ef
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_018.json:
+  bytes: 13502
+  downloaded_utc: '2026-12-20T17:58:54Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 18
+  sha256: 855103a824372a9f1b55ea1e8162c0e0dd76d43203ea6d533570cd09fa2382c3
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/built/batch_019.json:
+  bytes: 11238
+  downloaded_utc: '2026-12-20T17:58:56Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 19
+  sha256: 29c525bf250972b680cf1aba352050ab600cb217ec785a4a3f660fc995a72d00
+  source_url: earthengine:built
+  version: GEE
+data/raw/gee/dem/batch_000.json:
+  bytes: 34959
+  downloaded_utc: '2026-12-20T17:53:02Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 0
+  sha256: eb8a0ba1541b74f7da5b374da878a0d40475891a36d1221c9a599c46c18e4540
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_001.json:
+  bytes: 35113
+  downloaded_utc: '2026-12-20T17:53:28Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 1
+  sha256: 7922d5d83ae47a12fc3465016e41daf58fc1903194081882f19072a78235fb55
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_002.json:
+  bytes: 35232
+  downloaded_utc: '2026-12-20T17:53:31Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 2
+  sha256: 4c717109380e04ada2c1394a45203e1d7db2269c2069a329005dac0cac52991a
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_003.json:
+  bytes: 35027
+  downloaded_utc: '2026-12-20T17:53:35Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 3
+  sha256: dfd660751abbedcdd7768b92191bec9d334d0eb560ce77fe247a49e904ff4473
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_004.json:
+  bytes: 35505
+  downloaded_utc: '2026-12-20T17:53:39Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 4
+  sha256: 54b5aeedd16f24ac3c66272a1e8704cb7f97b670b2586e504fb3defd7406fec0
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_005.json:
+  bytes: 35681
+  downloaded_utc: '2026-12-20T17:53:42Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 5
+  sha256: 52fc55302615f6ba2a6f87b80173ac5b58b9d2f02fecba23547611cc48ebee13
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_006.json:
+  bytes: 35403
+  downloaded_utc: '2026-12-20T17:53:45Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 6
+  sha256: 11b01c050ad908ba6e2697af2d291cf7a5c217300caeb1c33e8011a1f7b55d01
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_007.json:
+  bytes: 35298
+  downloaded_utc: '2026-12-20T17:53:47Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 7
+  sha256: 26a98fb86363b335057af6d6ee3f29867eed5817d74fb6581c8c2d980a06cbad
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_008.json:
+  bytes: 35544
+  downloaded_utc: '2026-12-20T17:53:50Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 8
+  sha256: 92f41f4736b2dfc3d7196a0f7b66c8f5fc58b83a2a59410b05544c4501b0fbc9
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_009.json:
+  bytes: 35684
+  downloaded_utc: '2026-12-20T17:53:53Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 9
+  sha256: 527a94e624cf43afad7124cea2d4821ecc99f18abe2e1ed19e5ef0c012a85def
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_010.json:
+  bytes: 35593
+  downloaded_utc: '2026-12-20T17:53:57Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 10
+  sha256: dd9dd971d50cc543fc44c0f99b1f67de4e8496efd76e1196152ed866f1536b1d
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_011.json:
+  bytes: 35897
+  downloaded_utc: '2026-12-20T17:54:00Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 11
+  sha256: 78d95cbbb255eb79155d97b9b823235a22a452659e9f6c60d564df5227f64cfb
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_012.json:
+  bytes: 35472
+  downloaded_utc: '2026-12-20T17:54:03Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 12
+  sha256: bb0ba5990b78d0cc8e42961e36672d8fae008d56179134501f844f116dcb22e4
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_013.json:
+  bytes: 35700
+  downloaded_utc: '2026-12-20T17:54:06Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 13
+  sha256: aeb20b51572320e954d6e39d1580682e48d7b731406e831c51f17b79096142ca
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_014.json:
+  bytes: 35853
+  downloaded_utc: '2026-12-20T17:54:10Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 14
+  sha256: dae471dee3138e36a1b5c611dc9416297714fdbc8876f1616f588bc9869a3f28
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_015.json:
+  bytes: 35941
+  downloaded_utc: '2026-12-20T17:54:11Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 15
+  sha256: 74dcba8f4d9958bd0dbd5539ec8033b999bba892809ef5e96f60fffbfef99a6a
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_016.json:
+  bytes: 35986
+  downloaded_utc: '2026-12-20T17:54:13Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 16
+  sha256: d2136e3d11f0f24f6362ff995ce4467d0223bdc9d740183189892a517563cd9c
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_017.json:
+  bytes: 35890
+  downloaded_utc: '2026-12-20T17:54:17Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 17
+  sha256: 955e03731c32f7647a708d6d1d7f8803d15cec2dc90c8b6c4a42ae529de4cd3a
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_018.json:
+  bytes: 35160
+  downloaded_utc: '2026-12-20T17:54:21Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 18
+  sha256: 73ed2c1c2b1e30d8d725ff93050b9dafea091bc24390abf3e5b381f886060b5f
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/dem/batch_019.json:
+  bytes: 30017
+  downloaded_utc: '2026-12-20T17:54:27Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 19
+  sha256: 755d83b0d30853d6be2d474f7d582132a00ac068ec3f1201266a567379434c46
+  source_url: earthengine:dem
+  version: GEE
+data/raw/gee/landcover/batch_000.json:
+  bytes: 49418
+  downloaded_utc: '2026-12-20T17:52:27Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 0
+  sha256: b2e1daf5824b928a41906d25cccfb3136595740afbac5402cca82bd3d1d3323c
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_001.json:
+  bytes: 51983
+  downloaded_utc: '2026-12-20T17:57:09Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 1
+  sha256: 23f0320d293541c4903676542f7f121ce869ec36a4f188f33be6a8362723cfb9
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_002.json:
+  bytes: 53373
+  downloaded_utc: '2026-12-20T17:57:12Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 2
+  sha256: 3830adfc058a3827b05ec1a7da28e71eef5db0b17229fd1100d9c427f46cda77
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_003.json:
+  bytes: 50319
+  downloaded_utc: '2026-12-20T17:57:16Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 3
+  sha256: 6dbb1943be9c3fbe43f05a77b6610327ae287fa28adce98a680fc6552444733e
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_004.json:
+  bytes: 49868
+  downloaded_utc: '2026-12-20T17:57:20Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 4
+  sha256: 0c05e34dbd8146d31c2f9836825125ce406396b57e0e740f46d2bdfed0885208
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_005.json:
+  bytes: 51092
+  downloaded_utc: '2026-12-20T17:57:24Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 5
+  sha256: 6c8681d30407ae2269b3691a8e58d8ce4ba7334115e6772678c900b69c4faa53
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_006.json:
+  bytes: 51170
+  downloaded_utc: '2026-12-20T17:57:26Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 6
+  sha256: a47ab4f91942d7429d1ed4b568a79e7204afb664aed9fd26bf8772c88dc61574
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_007.json:
+  bytes: 50734
+  downloaded_utc: '2026-12-20T17:57:29Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 7
+  sha256: 0f45d8e9e8becf0afcea923569fb59068c939fe5346675b8dd9915883c32337d
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_008.json:
+  bytes: 50595
+  downloaded_utc: '2026-12-20T17:57:32Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 8
+  sha256: afbd8cc245cfae9552f4e714aba006888802029021841397230c8b638368647c
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_009.json:
+  bytes: 49919
+  downloaded_utc: '2026-12-20T17:57:35Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 9
+  sha256: d9bf387985a048a6bb3a2b7c1a5e49b71134320d7e422c062866b9b7e3c2ea6f
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_010.json:
+  bytes: 50222
+  downloaded_utc: '2026-12-20T17:57:38Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 10
+  sha256: e4f96c30d694c4db1c6f532634feb39e2885a1f8b1721ca419940bbae0210f6a
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_011.json:
+  bytes: 49486
+  downloaded_utc: '2026-12-20T17:57:41Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 11
+  sha256: 03e72406e601db519b6fa5c4c8dfb460e5b164d998f894e564970118da6c68fe
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_012.json:
+  bytes: 47999
+  downloaded_utc: '2026-12-20T17:57:44Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 12
+  sha256: 236d101530c2b500dd8147eac61221c9c1b1efba94fc2a3483508faff868d00a
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_013.json:
+  bytes: 48313
+  downloaded_utc: '2026-12-20T17:57:47Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 13
+  sha256: ca05b1a0b2e941b5f58810010980e0f556694155a267b26c4c60735efaf621ad
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_014.json:
+  bytes: 47625
+  downloaded_utc: '2026-12-20T17:57:49Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 14
+  sha256: 26a9cd2d52bc40ee6db714766dcb13a30e4022c17f44f7d2cf78e84d18d7a975
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_015.json:
+  bytes: 46290
+  downloaded_utc: '2026-12-20T17:57:53Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 15
+  sha256: 8d26c13e210e6244fa4965e1f02fd551c51d985b3f94ed771401da7fedc1db6b
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_016.json:
+  bytes: 48424
+  downloaded_utc: '2026-12-20T17:57:57Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 16
+  sha256: f35fecd10c4027f20e987feefcbc626c49115c0ab45f5e60019424e253455393
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_017.json:
+  bytes: 49174
+  downloaded_utc: '2026-12-20T17:57:59Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 17
+  sha256: b832f6558253299152d4150c490cb515afe7ed7de346c920aac2605ac321e0d8
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_018.json:
+  bytes: 47879
+  downloaded_utc: '2026-12-20T17:58:03Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 18
+  sha256: d5b6509d8bc2f29dd9004ade2410cbede3871830b198dc6bb02aa12a3b40bb1a
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/landcover/batch_019.json:
+  bytes: 38656
+  downloaded_utc: '2026-12-20T17:58:04Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 19
+  sha256: 355cd4fb21cff841f3f87e8d0d25acd7f09f650bed698535c2119a21a3b901ec
+  source_url: earthengine:landcover
+  version: GEE
+data/raw/gee/modis/batch_000.json:
+  bytes: 38119
+  downloaded_utc: '2026-12-20T17:52:43Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 0
+  sha256: eb6d9ced86d13426747b6381214fa4ef198c092e4479837f9aa25f72ab0063dd
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_001.json:
+  bytes: 38347
+  downloaded_utc: '2026-12-20T17:59:25Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 1
+  sha256: 06be7948343ffa410daac696004fd006c89d9f7ca1e3d123afdc287c7c10a589
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_002.json:
+  bytes: 38531
+  downloaded_utc: '2026-12-20T17:59:35Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 2
+  sha256: 6511fc4f9ed4e689fbde9838d185e08fe71c517df3f9cf9f58f343af29089387
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_003.json:
+  bytes: 38325
+  downloaded_utc: '2026-12-20T17:59:42Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 3
+  sha256: 364032e4bd7143e8554d58408af3642ebf75e052f8341c33db3578e1718091dd
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_004.json:
+  bytes: 38592
+  downloaded_utc: '2026-12-20T18:00:03Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 4
+  sha256: 98731303274e4e6bbd9c1526749a90f89c8a1dbdff0e57f9da5ee650ebaa1a61
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_005.json:
+  bytes: 38711
+  downloaded_utc: '2026-12-20T18:00:22Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 5
+  sha256: e65d5f697f9e1406f7c7321707ade157b608c9ff70516f3c4a8c90ff2ff5b1e8
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_006.json:
+  bytes: 38753
+  downloaded_utc: '2026-12-20T18:00:47Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 6
+  sha256: a64f07a6bc004d5f4f569e4072657ee5def5422c0fde348598be2b251585657b
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_007.json:
+  bytes: 38675
+  downloaded_utc: '2026-12-20T18:00:58Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 7
+  sha256: 517ca7d0bff94592ba119bb6d8e535f6a5ee54db7a9269343edf2a039d922d92
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_008.json:
+  bytes: 38781
+  downloaded_utc: '2026-12-20T18:01:15Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 8
+  sha256: 8f48702146246b31f58bb066b72e42a81e02fa24f09b580d2082e01260491f3e
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_009.json:
+  bytes: 38826
+  downloaded_utc: '2026-12-20T18:01:27Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 9
+  sha256: 5c4d760f6a81639b1a46e6598a260630ad6d01f0d00391b237302bdbaf2d0b10
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_010.json:
+  bytes: 38803
+  downloaded_utc: '2026-12-20T18:01:37Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 10
+  sha256: 94cd8d2aed7e5a29febec484d5e3045f805c986b98645c42dd71b2179db6be85
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_011.json:
+  bytes: 38809
+  downloaded_utc: '2026-12-20T18:01:49Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 11
+  sha256: 9f3f2effa58b4b518f6d22194e603d66fd6458e0c5f4c3befaf521e059cf49e3
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_012.json:
+  bytes: 38829
+  downloaded_utc: '2026-12-20T18:01:58Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 12
+  sha256: 781832b8c68220bbe018eeb3a5b76f92d57255fe392bae93fdfc4d34745d6f67
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_013.json:
+  bytes: 38801
+  downloaded_utc: '2026-12-20T18:02:08Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 13
+  sha256: 7f4c3709aae30e6fe647743169b0e1525ee13d854ceeebedd662f133f5317689
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_014.json:
+  bytes: 38815
+  downloaded_utc: '2026-12-20T18:02:21Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 14
+  sha256: f67ae1c52bd3c1e66eb8b2770e359ef0290fec5ac431c98d990cd951521df519
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_015.json:
+  bytes: 38842
+  downloaded_utc: '2026-12-20T18:02:33Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 15
+  sha256: 45ab5c57b0536d63bdbf97013dc824ab860ccbb11eeed7e65451fe30dc11ace0
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_016.json:
+  bytes: 38809
+  downloaded_utc: '2026-12-20T18:02:51Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 16
+  sha256: 2c263e491a82e1e1804151423deae6282af7f236e3312a9ed88a3fb8b415e5d5
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_017.json:
+  bytes: 38818
+  downloaded_utc: '2026-12-20T18:03:34Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 17
+  sha256: 0d9b21015e93b8e4db5a44002986da6926c3ada8d6abbfb871c7ac0519b8c0d3
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_018.json:
+  bytes: 39119
+  downloaded_utc: '2026-12-20T18:03:56Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 18
+  sha256: 0c21e690082e7df5a0226e68bc352616872209e2f4c1572d503b978fc541171d
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/modis/batch_019.json:
+  bytes: 33793
+  downloaded_utc: '2026-12-20T18:04:05Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 19
+  sha256: 90aa849a908dd900d86ef3f0956ad2731376b30a1f9442adf9c8673763f53bd7
+  source_url: earthengine:modis
+  version: GEE
+data/raw/gee/slope/batch_000.json:
+  bytes: 30336
+  downloaded_utc: '2026-12-20T17:53:07Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 0
+  sha256: 8fcf74ecde2d50ee6e166561c46af5178044df9115e008f1c9b868c6d8c00a1e
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_001.json:
+  bytes: 30429
+  downloaded_utc: '2026-12-20T17:54:30Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 1
+  sha256: ec962f7d2fb428ad6eb9366198e37aac68fb424c20a1318a38285656bd016f01
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_002.json:
+  bytes: 30681
+  downloaded_utc: '2026-12-20T17:54:42Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 2
+  sha256: 5d0e95b742a6644035991497526be6ce6390ec3e288974131d8b252d1301c9b6
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_003.json:
+  bytes: 30526
+  downloaded_utc: '2026-12-20T17:54:47Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 3
+  sha256: b6176410f672a35aae57224ab29c3167401a721f2cfa1f5cebcc7152b6857a6b
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_004.json:
+  bytes: 30803
+  downloaded_utc: '2026-12-20T17:54:50Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 4
+  sha256: 021e356af76855989215c76703388fbd5ba54133126980a60b3d4c376d111a90
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_005.json:
+  bytes: 30906
+  downloaded_utc: '2026-12-20T17:54:54Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 5
+  sha256: f8781c390bef7b23c1d525701e2ba562974c1b77b0554f391a424eddb0c9c775
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_006.json:
+  bytes: 30958
+  downloaded_utc: '2026-12-20T17:54:58Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 6
+  sha256: c437cb6c8d581315fd296c4f5d98cee95c8e2966a1ebd63ffd3cef14877490e2
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_007.json:
+  bytes: 30897
+  downloaded_utc: '2026-12-20T17:55:04Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 7
+  sha256: c8df1b0b97ff635af20f353216a04e447415aaedd6397c8292535cfc6fdab3b7
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_008.json:
+  bytes: 30981
+  downloaded_utc: '2026-12-20T17:55:09Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 8
+  sha256: 82e0297d56715796cdce6b8b6477e877443bd1f3b156d83456fabdb1c9cc3c39
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_009.json:
+  bytes: 31012
+  downloaded_utc: '2026-12-20T17:55:12Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 9
+  sha256: 2fa332196fc9fc3078df5f6d1860e24b28ad59eba06ee391b94163f5aad52d25
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_010.json:
+  bytes: 30954
+  downloaded_utc: '2026-12-20T17:55:17Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 10
+  sha256: ce57ae9633aac5e9fa96edc3f4eb71661d27f2e8161ebe0578a0e36875184dd9
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_011.json:
+  bytes: 30924
+  downloaded_utc: '2026-12-20T17:55:20Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 11
+  sha256: fbe13e8b3d502f03f23a6d773ac04b9880467c43e80ba7546446b0320583aa2d
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_012.json:
+  bytes: 31019
+  downloaded_utc: '2026-12-20T17:55:25Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 12
+  sha256: 4909b8c5bdbf623a9139c48b37aa5684e6fd79b25dac23d4ab4714be95e9150d
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_013.json:
+  bytes: 31067
+  downloaded_utc: '2026-12-20T17:55:28Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 13
+  sha256: cbb9e8f5a1f690e6c9ca4f3136b2d61ce4ac971d268fc735215eede63afbb89f
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_014.json:
+  bytes: 31054
+  downloaded_utc: '2026-12-20T17:55:31Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 14
+  sha256: 350d64e8363dc2964a62b469f67b0117bab78ef58f357d43efc1f0163a88e3a8
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_015.json:
+  bytes: 31096
+  downloaded_utc: '2026-12-20T17:55:35Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 15
+  sha256: 90487a63632e75cee2f32066b313e5d97c1f2b5dbc332ae923852f411bf65d07
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_016.json:
+  bytes: 31211
+  downloaded_utc: '2026-12-20T17:55:39Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 16
+  sha256: fe3f475660451bac3909519b24bb93404fea4e4d09ac6ebf38094c29f07933af
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_017.json:
+  bytes: 31206
+  downloaded_utc: '2026-12-20T17:55:43Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 17
+  sha256: a269302e8e22f014a271f827160f449c02d21a189078a4f32ca3d134a251c640
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_018.json:
+  bytes: 31054
+  downloaded_utc: '2026-12-20T17:55:48Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 18
+  sha256: 17969136e7f4e36fdf92657037ab7d4856764b2fed2b98a35fb014ed324e5a60
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/slope/batch_019.json:
+  bytes: 26534
+  downloaded_utc: '2026-12-20T17:55:53Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 19
+  sha256: 4f12c15dc4a490a7fe9e1eba88a203cbfa8dbb45febd3338ea844f9434cfda38
+  source_url: earthengine:slope
+  version: GEE
+data/raw/gee/tpi/batch_000.json:
+  bytes: 12223
+  downloaded_utc: '2026-12-20T17:53:12Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 0
+  sha256: 82b6ebe3caa4acd460ef60d7232f9aa3507d74bce789aa038ee1f044749dd166
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_001.json:
+  bytes: 12297
+  downloaded_utc: '2026-12-20T17:55:57Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 1
+  sha256: 01799d0f2f9b5f5ef2411adc07d53ddf6fcfead3fe50fbbda67976d44d0f352d
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_002.json:
+  bytes: 12308
+  downloaded_utc: '2026-12-20T17:56:00Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 2
+  sha256: 2242f3845c6ae099658dc0131cb9fcaba5aa6f1b018c067e5e1a728e39e3f341
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_003.json:
+  bytes: 12311
+  downloaded_utc: '2026-12-20T17:56:07Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 3
+  sha256: de8e09b126402e6be22a2b7902e695bb5ef687fa6035739ae4532021326483fc
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_004.json:
+  bytes: 12573
+  downloaded_utc: '2026-12-20T17:56:10Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 4
+  sha256: 9bfa09d9f11d6b30f936d8f8a6a9528215b09c94a7d59b1d81ee904252b8d33d
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_005.json:
+  bytes: 12595
+  downloaded_utc: '2026-12-20T17:56:14Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 5
+  sha256: 225981dc7f3daef84c42709a854fbf07e747dd0656a1f941b4851962ed59498f
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_006.json:
+  bytes: 12604
+  downloaded_utc: '2026-12-20T17:56:16Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 6
+  sha256: 607865f8c7b943a538db4492563359a393e5e40e89892026aa58ac2fce685a61
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_007.json:
+  bytes: 12567
+  downloaded_utc: '2026-12-20T17:56:19Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 7
+  sha256: 5c91f6f8b2487f3fca8b92dbd2a57dbc18a887f01699dc0eec10378d7118d079
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_008.json:
+  bytes: 12565
+  downloaded_utc: '2026-12-20T17:56:22Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 8
+  sha256: cf3f8b461b179ba165af8458de632b57f92fde32c015feb6338d37accc8a53ef
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_009.json:
+  bytes: 12600
+  downloaded_utc: '2026-12-20T17:56:27Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 9
+  sha256: fb2a7675335053178b24f434c080d10ff6aa87416f51e14861ed3e82274122eb
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_010.json:
+  bytes: 12592
+  downloaded_utc: '2026-12-20T17:56:31Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 10
+  sha256: 4876364430ce15e50a45fc1e639ac7878337fcee28b9ce035a06d00265e3970f
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_011.json:
+  bytes: 12587
+  downloaded_utc: '2026-12-20T17:56:32Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 11
+  sha256: 80e2893143ea8f0eaa2e580fb41eeabe0cd3d8487fdd508b0b105aacfe81024e
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_012.json:
+  bytes: 12575
+  downloaded_utc: '2026-12-20T17:56:37Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 12
+  sha256: 365bd4a588282bf9e3e50ebd05cb7fe62661e9424b8481e8d1a7e01ea85b0b9e
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_013.json:
+  bytes: 12585
+  downloaded_utc: '2026-12-20T17:56:39Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 13
+  sha256: eb281e7ae1b13a9b122fb8191774e2b67f09580118b248e81160f7042d8b58e1
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_014.json:
+  bytes: 12614
+  downloaded_utc: '2026-12-20T17:56:43Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 14
+  sha256: e006a787b22c75833e93f37085a1ee91f814fe0474ecb54a515cc526fb05790a
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_015.json:
+  bytes: 12622
+  downloaded_utc: '2026-12-20T17:56:51Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 15
+  sha256: 2a5abe3192ebd77ed78f75a0b67aadcc2932290032201e3b0b5cc3b6f07785d7
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_016.json:
+  bytes: 12646
+  downloaded_utc: '2026-12-20T17:56:54Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 16
+  sha256: 23e78172d3dd79cd3c37e062d02a3b918f8d8ce1c4eed5c9b51796df6120bd57
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_017.json:
+  bytes: 12615
+  downloaded_utc: '2026-12-20T17:56:59Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 17
+  sha256: c7baf406a6d5f027e11690455ec8a7b61e3cce878d336e98e1f8378b41089821
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_018.json:
+  bytes: 12562
+  downloaded_utc: '2026-12-20T17:57:03Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 18
+  sha256: 97399239af866cd058a6ab8371b057dff026fabe440abb90672c8fa1b9b08cab
+  source_url: earthengine:tpi
+  version: GEE
+data/raw/gee/tpi/batch_019.json:
+  bytes: 10715
+  downloaded_utc: '2026-12-20T17:57:07Z'
+  licence: Mixed, see src/meghdristi/data/gee.py docstring (Copernicus DEM, ESA WorldCover
+    CC BY 4.0, GHSL, MODIS)
+  note: cells batch 19
+  sha256: fd7d7c7baabcf2c416ac13db266b61e55ae4f563f98b01e12d385b866cb996fe
+  source_url: earthengine:tpi
+  version: GEE
 data/raw/imd/rain/1951.grd:
   bytes: 25425900
   downloaded_utc: '2026-12-20T15:58:24Z'

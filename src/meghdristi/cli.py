@@ -110,6 +110,16 @@ def boundaries_cmd() -> None:
     typer.echo(json.dumps(summarize(fetch_boundaries()), indent=2))
 
 
+@data_app.command("static-features")
+def static_features_cmd(
+    groups: str = typer.Option("", help="Comma list of dem,slope,tpi,landcover,built,modis (default all)."),
+) -> None:
+    """Terrain, land cover, built-up, NDVI and LST per grid cell from Earth Engine (resumable)."""
+    from meghdristi.data.gee import export_static_features
+
+    typer.echo(str(export_static_features([g for g in groups.split(",") if g] or None)))
+
+
 @data_app.command("catalog-check")
 def catalog_check_cmd() -> None:
     """List raw files that are missing from data/catalog.yaml (e.g. after an interrupted download)."""
