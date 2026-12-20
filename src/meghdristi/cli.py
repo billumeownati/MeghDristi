@@ -9,6 +9,8 @@ import typer
 app = typer.Typer(help="MeghDristi pipeline commands.", no_args_is_help=True)
 data_app = typer.Typer(help="Download and prepare data.", no_args_is_help=True)
 app.add_typer(data_app, name="data")
+qc_app = typer.Typer(help="Data quality control.", no_args_is_help=True)
+app.add_typer(qc_app, name="qc")
 
 
 @app.callback()
@@ -118,6 +120,15 @@ def static_features_cmd(
     from meghdristi.data.gee import export_static_features
 
     typer.echo(str(export_static_features([g for g in groups.split(",") if g] or None)))
+
+
+@qc_app.command("imd")
+def qc_imd_cmd() -> None:
+    """Quality-control and homogeneity checks on the IMD rain/tmax/tmin files; writes reports/imd_qc.md."""
+    from meghdristi.data.imd_qc import run_qc
+    from meghdristi.data.imd_qc_report import write_report
+
+    typer.echo(str(write_report(run_qc())))
 
 
 @data_app.command("catalog-check")

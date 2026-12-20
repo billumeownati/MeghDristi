@@ -1484,6 +1484,7 @@ ml = [
     { name = "xskillscore" },
 ]
 stats = [
+    { name = "matplotlib" },
     { name = "pingouin" },
     { name = "pyextremes" },
     { name = "pyhomogeneity" },
@@ -1511,6 +1512,7 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.27" },
     { name = "imdlib", marker = "extra == 'geo'", specifier = ">=0.1.7" },
     { name = "lightgbm", marker = "extra == 'ml'", specifier = ">=4.5" },
+    { name = "matplotlib", marker = "extra == 'stats'", specifier = ">=3.9" },
     { name = "mlflow", marker = "extra == 'ml'", specifier = ">=2.17" },
     { name = "netcdf4", specifier = ">=1.7" },
     { name = "numpy", specifier = ">=2.0" },
