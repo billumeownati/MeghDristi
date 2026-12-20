@@ -1,0 +1,150 @@
+data/raw/imd/rain/1951.grd:
+  bytes: 25425900
+  downloaded_utc: '2026-12-20T15:58:24Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: b26ea1b7adbcdab18b9f3d5902c37dabfdaae3adb471bfc2fce0ed8ac360c40e
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1952.grd:
+  bytes: 25495560
+  downloaded_utc: '2026-12-20T15:58:58Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: d67ab1e48fdf4f6969bfbe7eea65127d498079bf127427fdbc8f050a7e34d826
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1953.grd:
+  bytes: 25425900
+  downloaded_utc: '2026-12-20T15:59:45Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: c63e5f9ce103c9a10407901876c72b2bb70610cc1ee8b3ee38e9323f6c802f36
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1954.grd:
+  bytes: 25425900
+  downloaded_utc: '2026-12-20T16:00:39Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: 54f2ff5fd6d30dbbed2d59c03e187d5677cd9c16ee429aef01fa711ca4277457
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1955.grd:
+  bytes: 25425900
+  downloaded_utc: '2026-12-20T16:01:20Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: 225f99c2640df6d4ca69262181f967675ecfa31daecc22555bf67272cb845c40
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1956.grd:
+  bytes: 25495560
+  downloaded_utc: '2026-12-20T16:01:53Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: 90a5326376c2b6c3f27e68d167f8269b4c921912dbb5c633b11d7f930cf7986b
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1957.grd:
+  bytes: 25425900
+  downloaded_utc: '2026-12-20T16:02:33Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: 93ab0bdec49cfdc9093e990273a870dda0aa77e460caba9c16fa698c37f4ea17
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1958.grd:
+  bytes: 25425900
+  downloaded_utc: '2026-12-20T16:03:13Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: 44d6810fae07f50cbd9da41551f8c7cd9768479d31bf0ec324f2db8d2683f167
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1959.grd:
+  bytes: 25425900
+  downloaded_utc: '2026-12-20T16:03:51Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: 3c7139dcfa1442080afad5bd4e912d99f1d02f2805e4eb9ac33840cdb04a7f82
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1960.grd:
+  bytes: 25495560
+  downloaded_utc: '2026-12-20T16:04:34Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: 0736a9932c00455a4eeac482b3b3ab2b501cc94eb682b24141780e7406b60fff
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1961.grd:
+  bytes: 25425900
+  downloaded_utc: '2026-12-20T16:05:11Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: 20da63da92d7200734138cd7ccc2c59a19d122829c9ba02009e5d691764f0eb2
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1962.grd:
+  bytes: 25425900
+  downloaded_utc: '2026-12-20T16:05:51Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: a5d80239d6b4709ba9c1c008ca658eb42767c74ceee861b9de5c067d9f0fa7df
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1963.grd:
+  bytes: 25425900
+  downloaded_utc: '2026-12-20T16:06:26Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: 7c67e4c52384898e848df2881d824918f686ad5409fffa24be71f973311274d2
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1964.grd:
+  bytes: 25495560
+  downloaded_utc: '2026-12-20T16:06:59Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: 9cd67dd5347c7dd05b52ae8d590c8f4942a8c43a2ff2bd3386b218839e032f3d
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/1965.grd:
+  bytes: 25425900
+  downloaded_utc: '2026-12-20T16:07:26Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: 1844f665fe8596153f2ff8574f834f3de1e28f74c7c750eddb04c0acf68a20a0
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/rain/2023.grd:
+  bytes: 25425900
+  downloaded_utc: '2026-12-20T15:57:20Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: f308b916a4a2a57a66ce9d4987c60bb7756041434baed31f4342122dc3800ced
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Pai et al. 2014, 0.25 deg
+data/raw/imd/tmax/2023.GRD:
+  bytes: 1403060
+  downloaded_utc: '2026-12-20T15:57:27Z'
+  licence: IMD research use; do not redistribute raw files (publish derived products
+    and code)
+  sha256: 3279af28be8f222970dc0a48cb9530228ca55ae136a26020291de59d618d982b
+  source_url: https://imdpune.gov.in/Clim_Pred_LRF_New/Grided_Data_Download.html
+  version: Srivastava et al. 2009, 1 deg
+data/raw/indices/dmi.txt:
+  bytes: 19861
+  downloaded_utc: '2026-12-20T15:54:50Z'
+  licence: NOAA PSL, public domain; cite HadISST1.1 (Rayner et al. 2003)
+  sha256: 42c1000e221addacac4451b8b9ddfbc5ee732b99ee69b0be5105e69ebe881e05
+  source_url: https://psl.noaa.gov/gcos_wgsp/Timeseries/Data/dmi.had.long.data
+  version: HadISST1.1
+data/raw/indices/nino34.txt:
+  bytes: 16327
+  downloaded_utc: '2026-12-20T15:54:49Z'
+  licence: NOAA PSL, public domain; cite HadISST1.1 (Rayner et al. 2003)
+  sha256: beccdf74fddde5f64cb0291912d765a3da2512d85f0700ce04d9320ca63e8454
+  source_url: https://psl.noaa.gov/data/timeseries/month/data/nino34.long.anom.data
+  version: HadISST1.1

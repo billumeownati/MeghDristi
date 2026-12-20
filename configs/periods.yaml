@@ -1,0 +1,9 @@
+# Time splits (docs/BLUEPRINT.md §4.9). The test period is touched once, at the end.
+climatology_baseline: [1991, 2020]
+stats_period: [1951, 2025]
+splits:
+  train: [1981, 2018]
+  validation: [2019, 2021]
+  test: [2022, 2025]
+nwp_archive_start: 2024-01-01
+nwp_embargo_days: 7

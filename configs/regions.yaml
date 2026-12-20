@@ -1,0 +1,12 @@
+# Spatial domains. bbox = [lon_min, lat_min, lon_max, lat_max] in degrees.
+india:
+  # Covers the IMD 0.25° rainfall grid (66.5–100.0 E, 6.5–38.5 N) with a small margin.
+  bbox: [66.0, 6.0, 100.5, 38.75]
+  grid_deg: 0.25
+
+# Deep-dive region is still an open decision (docs/BLUEPRINT.md §11). Western Ghats is the working default.
+deep_dive:
+  name: western_ghats
+  bbox: [72.0, 8.0, 78.0, 21.0]
+  coarse_deg: 0.25
+  fine_deg: 0.1

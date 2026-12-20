@@ -1,0 +1,34 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Data is never committed (see docs/BLUEPRINT.md §3.1). catalog.yaml is the record.
+/data/*
+!/data/catalog.yaml
+!/data/README.md
+mlruns/
+*.zarr/
+*.nc
+*.parquet
+
+# Secrets
+.env
+.env.*
+!.env.example
+.cdsapirc
+
+# Web
+web/node_modules/
+web/.next/
+web/.vercel/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+.claude/settings.local.json
