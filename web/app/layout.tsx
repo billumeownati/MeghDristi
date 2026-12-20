@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MeghDrishti · India weather & extreme-risk map",
+  title: "MeghDristi · India weather & extreme-risk map",
   description:
     "Experimental research product: ML-corrected weather forecasts, extreme-weather risk and climate trends for India.",
 };

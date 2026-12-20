@@ -1,7 +1,7 @@
 import numpy as np
 import xarray as xr
 
-from meghdrishti.data.grid import land_cells
+from meghdristi.data.grid import land_cells
 
 
 def test_land_cells_picks_cells_valid_at_any_time():

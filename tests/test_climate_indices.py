@@ -3,7 +3,7 @@ import math
 import pandas as pd
 import pytest
 
-from meghdrishti.data.climate_indices import parse_psl_monthly
+from meghdristi.data.climate_indices import parse_psl_monthly
 
 SAMPLE = """          1870        2026
  1870    -1.00   -1.20   -0.83   -0.81   -1.27   -1.08   -1.04   -0.88   -0.53   -0.92   -0.79   -0.79

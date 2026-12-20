@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import xarray as xr
 
-from meghdrishti.config import data_dir, project_root
+from meghdristi.config import data_dir, project_root
 
 
 def land_cells(da: xr.DataArray) -> np.ndarray:

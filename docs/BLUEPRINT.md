@@ -1,12 +1,12 @@
-# MeghDrishti — Technical Blueprint & 30-Day Roadmap
+# MeghDristi — Technical Blueprint & 30-Day Roadmap
 
-> **MeghDrishti** (मेघदृष्टि, "cloud-sight"): a reproducible geospatial ML platform for India that analyses 40+ years of
+> **MeghDristi** (मेघदृष्टि, "cloud-sight"): a reproducible geospatial ML platform for India that analyses 40+ years of
 > weather, satellite and terrain data, forecasts six weather variables plus extreme-weather risk, downscales
 > rainfall/temperature over complex terrain, and serves everything through a public, auto-updating map website.
 
 | | |
 |---|---|
-| **Scope** | All India at 0.25° (~25 km) + one high-resolution deep-dive region (recommended: Western Ghats) |
+| **Scope** | All India at 0.25° (~25 km) + one high-resolution deep-dive region: **Northeast India + West Bengal** (decided 2026-12-20) |
 | **Timeline** | 30 days, solo |
 | **Compute** | Laptop (RTX 3050 4 GB, 16 GB RAM) for data, EDA and tree models; Kaggle/Colab free GPUs for deep learning |
 | **Hosting** | Free tiers: Next.js website on **Vercel** at **meghdristi.debz.in**, FastAPI ML service on **Render** at api.meghdristi.debz.in, **Neon** Postgres + PostGIS, GitHub Actions for the daily pipeline, GitHub Releases as the archive |
@@ -16,7 +16,7 @@
 
 ## 0. TL;DR: what makes this a flagship project
 
-Most "weather prediction" portfolio projects train one model on one city's CSV and report an R². MeghDrishti is
+Most "weather prediction" portfolio projects train one model on one city's CSV and report an R². MeghDristi is
 designed to stand apart on five points recruiters and reviewers look for:
 
 1. **Real scientific questions, with hypothesis tests.** It replicates and extends a *Nature Communications* finding
@@ -30,7 +30,7 @@ designed to stand apart on five points recruiters and reviewers look for:
 4. **Explainability grounded in physics.** For example, "did the model learn the ~6.5 °C/km lapse rate?", answered with
    SHAP dependence on elevation and checked against atmospheric physics.
 5. **A live product.** A proper website with an interactive map of India: a daily GitHub Actions job fetches the
-   latest ECMWF forecast, applies MeghDrishti's ML correction to every 25 km cell, publishes 7-day forecasts with
+   latest ECMWF forecast, applies MeghDristi's ML correction to every 25 km cell, publishes 7-day forecasts with
    uncertainty, and **verifies itself** against observations once they come in.
 
 ---
@@ -44,7 +44,7 @@ Each question has a hypothesis, a method and a measurable output. RQ1–RQ4 are 
 | **RQ1** | Are extreme-rainfall days and humid-heat days becoming more frequent in India, and where? | Frequency of days ≥ 150 mm (central India) and of wet-bulb ≥ 28 °C days has a positive monotonic trend 1951–2025 | Modified Mann–Kendall (Hamed–Rao, autocorrelation-corrected) + Sen's slope per grid cell; **field significance with FDR** (Wilks 2016); Pettitt change-point; GEV return levels for 1951–1990 vs 1991–2025 | Trend maps with significance stippling; replication table vs Roxy et al. 2017 |
 | **RQ2** | How much interannual monsoon (JJAS) rainfall variance do ENSO and IOD explain, by region, and is the ENSO link weakening? | ENSO–rainfall correlation has weakened since ~1980 (Kumar et al. 1999), IOD partly compensates | Partial correlations, 21-year rolling correlations with bootstrap CIs, EOF/PCA of rainfall anomalies; stretch: PCMCI causal discovery (tigramite) | Correlation maps, rolling-correlation plot, variance-explained table |
 | **RQ3** | Can a geo-aware ML model add skill to an operational NWP forecast for 1–7 day Tmax, Tmin, rain, RH, wind and MSLP across India? | ML post-processing (MOS) reduces RMSE vs raw ECMWF output, especially in complex terrain and coastal zones | LightGBM/TFT post-processing with terrain and land-surface features; skill scores vs raw NWP, persistence, climatology; DM test; stratified by region, season and elevation | Skill scorecard; "where does ML help most" map |
-| **RQ4** | Can terrain-aware ML downscale and bias-correct coarse reanalysis rainfall and temperature over the Western Ghats? | U-Net with DEM channels beats bilinear interpolation and quantile mapping (BCSD), especially for extremes (R95p) | ERA5 0.25° → IMD 0.25° rain (bias correction) and → ERA5-Land 0.1° temperature (downscaling); leave-region-out CV | Before/after maps, extreme-quantile skill, power spectra |
+| **RQ4** | Can terrain-aware ML downscale and bias-correct coarse reanalysis rainfall and temperature over Northeast India and West Bengal? | U-Net with DEM channels beats bilinear interpolation and quantile mapping (BCSD), especially for extremes (R95p) | ERA5 0.25° → IMD 0.25° rain (bias correction) and → ERA5-Land 0.1° temperature (downscaling); leave-region-out CV | Before/after maps, extreme-quantile skill, power spectra |
 | RQ5 (stretch) | Which rainfall product (IMD gauge, IMERG satellite, ERA5 reanalysis) is most reliable, and where? | Satellite errors grow over orography and coasts; reanalysis errors grow in convective regimes | **Triple collocation** (error variances without ground truth) | Error-variance maps per product |
 | RQ6 (stretch) | How much predictive value do geospatial features add? | Static terrain + land-cover features reduce RMSE most in hilly and coastal cells | Grouped-feature ablation + grouped permutation importance | Ablation table and map |
 
@@ -60,7 +60,7 @@ Each question has a hypothesis, a method and a measurable output. RQ1–RQ4 are 
 | **IMD gridded temperature** (Srivastava et al. 2009) | Daily Tmax / Tmin | 1°, 1951– | `imdlib` | Coarse. Station network shrinks to ~180 stations after 2008, so **trend artefacts are possible** and must be checked |
 | **ERA5** (ECMWF reanalysis) | t2m max/min/mean, d2m, u10/v10, msl, sp, tp, tcwv, swvl1, CAPE; 850 hPa u/v/q | 0.25°, 1940– (daily aggregates) | CDS API (`derived-era5-single-levels-daily-statistics`), or Google's ARCO-ERA5 Zarr on GCS **[verify path]** to avoid CDS queues | Consistent truth for all six variables. CC-BY licence |
 | **ERA5-Land** | t2m, d2m, soil moisture, tp | 0.1°, 1950– | CDS (`reanalysis-era5-land`) | Downscaling target for temperature (RQ4). Split requests by month to avoid "request too large" errors |
-| **Open-Meteo** | (a) ERA5 point time series; (b) **Previous Runs API**: archived ECMWF IFS / GFS / AIFS forecasts at fixed lead times | Point queries; previous runs from **Jan 2024** | Free, no key, CC-BY 4.0, non-commercial fair use | Gives the **real NWP baseline and training pairs** for RQ3 at the ~500 training locations. Batch many coordinates per call |
+| **Open-Meteo** | (a) ERA5 point time series; (b) **Previous Runs API**: archived ECMWF IFS / GFS / AIFS forecasts at fixed lead times | Point queries; ECMWF IFS previous runs from **3 Feb 2024** (leads 1–7 complete from 10 Feb 2024) | Free, no key, CC-BY 4.0, non-commercial fair use | Gives the **real NWP baseline and training pairs** for RQ3 at the ~500 training locations. Batch many coordinates per call |
 | **ECMWF open data** (IFS 0.25° + AIFS) | Live gridded forecasts, 4 runs/day, to 15 days | 0.25° | `ecmwf-opendata` Python client (ECMWF portal or AWS/Azure/GCP mirrors), CC-BY 4.0 | **Live input for the website.** Gridded, so the ML correction can run on every Indian cell, with no API rate limits. The ECMWF portal keeps only ~4 days, the cloud mirrors much longer |
 | **Copernicus DEM GLO-30** | Elevation | 30 m | GEE `COPERNICUS/DEM/GLO30` | Aggregate to grid: mean, std (roughness), slope, aspect, TPI. Attribution required |
 | **ESA WorldCover / MODIS MCD12Q1** | Land cover | 10 m / 500 m | GEE | Fractions per cell (urban, cropland, forest, water) |
@@ -155,7 +155,7 @@ flowchart LR
 |---|---|---|---|
 | Statistics (RQ1–2, RQ5) | All IMD land cells at 0.25° (~4–5k cells) | 1951–2025 | Full spatial coverage for trend maps |
 | Forecasting (RQ3) | ~500 **locations**: stratified sample of grid cells by subdivision × elevation band × coast distance, plus district HQs and station sites | 500 × 35 y × 365 d ≈ 6.4 M rows | A table this size fits LightGBM in 16 GB RAM. The trained model is then applied to **every** 0.25° cell for the website; spatial CV is what justifies applying it to cells it never saw |
-| Downscaling (RQ4) | Western Ghats box (≈ 8–21 °N, 72–78 °E) as image patches | 0.25° → 0.1° | Fits a small U-Net on a Kaggle T4 |
+| Downscaling (RQ4) | Northeast India + West Bengal box (≈ 21.5–29.5 °N, 85.8–97.5 °E) as image patches | 0.25° → 0.1° | Fits a small U-Net on a Kaggle T4 |
 
 ---
 
@@ -163,7 +163,7 @@ flowchart LR
 
 ### 4.1 Collection (Week 1)
 
-- One script per source in `src/meghdrishti/data/`, idempotent (skip files already downloaded), logging and retries.
+- One script per source in `src/meghdristi/data/`, idempotent (skip files already downloaded), logging and retries.
 - `make data` rebuilds everything from scratch, and a `data/catalog.yaml` records the source URL, version, licence,
   download date and checksum of every file.
 - **Start CDS requests on Day 1.** CDS queues can take hours, so run them in the background while you do the rest.
@@ -194,8 +194,8 @@ flowchart LR
 - **Spatial autocorrelation:** Moran's I and semivariograms of rainfall and temperature anomalies. The
   autocorrelation range sets the **block size for spatial CV** (Roberts et al. 2017).
 - Temporal autocorrelation: ACF/PACF, which sets lag features and the block-bootstrap length.
-- Dataset intercomparison: IMD vs ERA5 vs IMERG bias maps, especially over the Western Ghats and Northeast.
-- Case studies: Kerala floods (Aug 2018), the 2024 north India heatwave, a cyclone landfall.
+- Dataset intercomparison: IMD vs ERA5 vs IMERG bias maps, especially over Northeast India, West Bengal and the Western Ghats.
+- Case studies: Assam/Meghalaya floods (June 2022) and Cyclone Remal over West Bengal (May 2024) for the deep dive; Kerala floods (Aug 2018), the 2024 north India heatwave.
 
 ### 4.4 Statistical analysis and hypothesis testing
 
@@ -218,7 +218,7 @@ flowchart LR
 - Elevation (mean, max, std = roughness), slope, aspect (as sin/cos), Topographic Position Index (cell vs 5 km and 25 km
   neighbourhoods), **height above the coastal plain**.
 - **Orographic exposure index:** slope component facing the climatological monsoon wind, `∇z · û_JJAS`. This is a
-  physically motivated feature for windward vs leeward rain, which suits the Western Ghats deep-dive.
+  physically motivated feature for windward vs leeward rain, which suits the Meghalaya plateau and Himalayan-foothill deep-dive.
 - Distance to coast, distance to the nearest major water body, continentality.
 - Land-cover fractions (urban, cropland, forest, water), NDVI climatology, MODIS LST climatology, urban fraction (GHSL).
 - Location: avoid raw lat/lon as the only spatial signal (it encourages memorising). Use it together with the physical
@@ -265,7 +265,7 @@ training fold only. NWP features use the forecast as issued, never the analysis.
 | Uncertainty | **Conformal prediction** (split/CQR, adaptive per season) on top of quantile models | Intervals with guaranteed coverage | Laptop |
 
 **Out of scope by design (and say so in the write-up):** training a global ML weather model (GraphCast, Pangu, AIFS
-class). Those need hundreds of GPU-days. MeghDrishti *uses* ECMWF's AIFS/IFS output as an input and baseline, which is
+class). Those need hundreds of GPU-days. MeghDristi *uses* ECMWF's AIFS/IFS output as an input and baseline, which is
 the realistic industry pattern (ML post-processing). Diffusion downscaling (e.g. CorrDiff) is listed as future work.
 
 ### 4.8 Hyperparameter optimisation
@@ -279,7 +279,7 @@ the realistic industry pattern (ML post-processing). Diffusion downscaling (e.g.
 **Splits**
 
 - Temporal: train 1981–2018 · validation 2019–2021 · **test 2022–2025 (touched once)**.
-- NWP post-processing (only 2024+ NWP archive): rolling-origin CV by month blocks over 2024–2025, with a 7-day embargo
+- NWP post-processing (only 2024+ NWP archive): rolling-origin CV by month blocks over Feb 2024 – Nov 2026 (~33 months), with a 7-day embargo
   between train and test.
 - Spatial: **blocked CV** with blocks ≥ the residual autocorrelation range from the semivariogram, and
   **leave-region-out** (e.g. hold out all of the Northeast) for downscaling generalisation claims.
@@ -305,7 +305,7 @@ cases where ML *loses* to NWP too: that honesty is part of the value.
 - **Physics sanity checks**
   - Lapse rate: the slope of SHAP(elevation) for Tmax should be ≈ −6.5 °C/km (environmental lapse rate). Report
     what the model learned.
-  - Orographic rain: SHAP(exposure index) should be positive on the windward Western Ghats in JJAS.
+  - Orographic rain: SHAP(exposure index) should be positive on the windward Meghalaya plateau and Himalayan foothills in JJAS.
   - Urban heat island: SHAP(urban fraction) on Tmin should be positive, strongest in pre-monsoon nights.
 - **TFT attention** over lags (which past days matter at each lead).
 - **U-Net:** integrated gradients / occlusion on DEM channels (stretch).
@@ -427,11 +427,11 @@ Plan:
 
 | Route | Page | What you can check there |
 |---|---|---|
-| `/` | **Forecast map** (home) | Full-screen India map. Variable switcher (Tmax, Tmin, rain, RH, wind, MSLP), **lead-time slider with play** (day 1–7), MeghDrishti vs raw ECMWF toggle, "anomaly vs normal" mode. Hover shows values; click opens the **place panel** |
+| `/` | **Forecast map** (home) | Full-screen India map. Variable switcher (Tmax, Tmin, rain, RH, wind, MSLP), **lead-time slider with play** (day 1–7), MeghDristi vs raw ECMWF toggle, "anomaly vs normal" mode. Hover shows values; click opens the **place panel** |
 | (panel) | **Place panel** | 7-day chart with P10–P90 band, ML vs ECMWF; risk badges; "how unusual" (percentile vs 1991–2020 climatology); **"why" drivers** (top SHAP features in plain language); recent live accuracy for this region |
 | `/risk` | **Extreme-weather risk** | Heavy-rain probability (IMD categories), heatwave and humid-heat (wet-bulb) risk; district choropleth; ranked "top districts at risk in the next 3 days" table |
 | `/climate` | **Climate explorer** (RQ1–2) | Trend maps with significance stippling; **time machine** year slider (1951–2025) for annual/monsoon rainfall and heat days; extreme-rain frequency chart (Roxy replication); ENSO/IOD correlation maps and rolling correlation |
-| `/downscaling` | **Western Ghats lab** (RQ4) | **Swipe comparison** of ERA5 vs ML downscaled vs IMD observed (e.g. Aug 2018 Kerala floods) with terrain hillshade underneath |
+| `/downscaling` | **Northeast & Bengal lab** (RQ4) | **Swipe comparison** of ERA5 vs ML downscaled vs IMD observed (e.g. June 2022 Assam floods) with terrain hillshade underneath |
 | `/models` | **Model lab** | Leaderboard with CIs and DM-test results; skill maps by lead; skill by region, season, elevation; reliability diagrams; **live verification track record**; SHAP summary; ablation (RQ6) |
 | `/data` | **Data trust** (RQ5) | Triple-collocation error maps for IMD / IMERG / ERA5; dataset catalogue with sources, licences, update times |
 | `/district/[slug]` | **District pages** (~800, server-rendered, revalidated daily) | Forecast, risk, climate trend and live accuracy for one district; indexable by search engines and shareable with a preview image |
@@ -508,7 +508,7 @@ set these records to "DNS only" (grey cloud) so the platforms can issue their ce
 ## 6. Repository and engineering standards
 
 ```
-MeghDrishti/
+MeghDristi/
 ├─ README.md                 # results-first: headline numbers, maps, live link
 ├─ docs/BLUEPRINT.md         # this file
 ├─ docs/REPORT.md            # final paper-style technical report
@@ -516,7 +516,7 @@ MeghDrishti/
 ├─ configs/                  # YAML: regions, periods, features, model params
 ├─ data/                     # (git-ignored) raw/ interim/ features/ + catalog.yaml
 ├─ notebooks/                # 01_eda ... 09_xai, narrative only; logic lives in src/
-├─ src/meghdrishti/
+├─ src/meghdristi/
 │   ├─ data/                 # downloaders, QC, regridding
 │   ├─ features/             # static + dynamic features, leakage-safe
 │   ├─ stats/                # trends, field significance, DM test, bootstrap, triple collocation
@@ -563,7 +563,7 @@ time runs short.
 | Day | Work | Done when |
 |---|---|---|
 | 1 | Accounts (CDS, GEE, Kaggle, Vercel, Render, Neon; MOSDAC if wanted). Repo scaffold, `uv`, CI, Makefile. **Kick off ERA5/ERA5-Land downloads** | CDS jobs queued; CI green |
-| 2 | IMD rain + temp via `imdlib`; climate indices; Open-Meteo previous-runs pull for ~500 locations (2024–2025) | Raw files + catalog entries |
+| 2 | IMD rain + temp via `imdlib`; climate indices; Open-Meteo previous-runs pull for 100 to 500 locations, staged by API quota (Feb 2024 – Nov 2026) | Raw files + catalog entries |
 | 3 | GEE exports: DEM stats, WorldCover fractions, MODIS NDVI/LST climatology, GHSL, *IMERG daily* | Static feature COGs |
 | 4 | Regridding to the IMD 0.25° grid, unit harmonisation, UTC↔IST alignment, Zarr cubes | `interim/` cubes load in < 10 s |
 | 5 | QC suite + homogeneity tests + data-quality report; location sampling for the forecasting track | QC report HTML |
@@ -586,7 +586,7 @@ time runs short.
 |---|---|---|
 | 15–16 | **RQ3:** LightGBM post-processing for 6 targets × leads 1–7; quantile + conformal; Optuna tuning | Beats raw NWP on ≥ some targets, with DM tests |
 | 17 | TFT or N-HiTS on Kaggle; *Chronos-Bolt zero-shot*; GWR | Model comparison table |
-| 18–19 | **RQ4:** U-Net downscaling on Kaggle vs bilinear and BCSD; leave-region-out test; Aug 2018 case study | Downscaling metrics + figures |
+| 18–19 | **RQ4:** U-Net downscaling on Kaggle vs bilinear and BCSD; leave-region-out test; June 2022 Assam floods case study | Downscaling metrics + figures |
 | 20 | Extreme-event classifiers (heavy rain, heatwave, humid heat); reliability + PR-AUC | Risk models saved |
 | 21 | **XAI:** SHAP global/spatial maps, lapse-rate check, *RQ6 ablation*; *RQ5 triple collocation* | XAI notebook + figures |
 
@@ -650,7 +650,7 @@ Ranked by resume value per hour of effort.
 5. **Cyclone-risk layer** from IBTrACS (landfall frequency and intensity by coastal district).
 6. **CMIP6 future projections** (NEX-GDDP-CMIP6 on GEE): "heat risk in 2050 under SSP2-4.5 vs SSP5-8.5", reusing the
    bias-correction methods from RQ4.
-7. **Flood link:** rainfall extremes → GloFAS river discharge for one basin (Periyar for the Kerala deep-dive).
+7. **Flood link:** rainfall extremes → GloFAS river discharge for one basin (Brahmaputra or Teesta for the deep-dive).
 8. **INSAT-3D nowcasting** (0–6 h rain from IR imagery with ConvLSTM): impressive but data access and time are
    uncertain; a follow-up project rather than part of this month.
 9. **Publish the curated "India Weather Cube"** as a Kaggle/HF dataset with a starter notebook: visibility and citations.
@@ -660,13 +660,13 @@ Ranked by resume value per hour of effort.
 
 ## 10. Resume framing (target bullets, fill numbers in at the end)
 
-- Built **MeghDrishti**, an end-to-end geospatial ML platform for India that fuses 40+ years of IMD, ERA5, satellite
+- Built **MeghDristi**, an end-to-end geospatial ML platform for India that fuses 40+ years of IMD, ERA5, satellite
   (GPM IMERG, MODIS) and 30 m terrain data (~X GB) into a reproducible pipeline and a public, auto-updating
   full-stack website (Next.js, MapLibre/deck.gl, FastAPI, PostGIS) serving daily forecasts for ~4,500 grid cells
   and ~800 districts at zero hosting cost.
 - Improved ECMWF 1–7 day forecasts of 2 m temperature by **X% RMSE** (Diebold–Mariano p < 0.01) using a LightGBM
   post-processing model with terrain-aware features and **conformal intervals with Y% empirical coverage**.
-- Downscaled monsoon rainfall over the Western Ghats with a terrain-conditioned U-Net, improving extreme-rain (R95p)
+- Downscaled monsoon rainfall over Northeast India and West Bengal with a terrain-conditioned U-Net, improving extreme-rain (R95p)
   skill by **X%** over quantile mapping under leave-region-out validation.
 - Replicated and extended a *Nature Communications* finding to 2025, showing a **X-fold** rise in widespread extreme rain
   events (field-significant, FDR-controlled), and quantified the weakening ENSO–monsoon link.
@@ -676,14 +676,16 @@ Ranked by resume value per hour of effort.
 
 ## 11. Decisions needed from you
 
-1. **Deep-dive region.** Recommendation: **Western Ghats (Kerala–Karnataka coast)**: strongest terrain–rain signal,
-   known reanalysis biases, the Aug 2018 floods case study, and prior IMD downscaling literature to compare against.
-   Alternatives: Northeast India (Meghalaya, extreme orographic rain, sparse data), Indo-Gangetic plain / Delhi (heat
-   waves, UHI), Uttarakhand Himalaya (cloudbursts; hardest).
+1. **Deep-dive region: decided, Northeast India + West Bengal.** The strongest orographic rain on Earth (Meghalaya),
+   the Himalayan foothills and Brahmaputra floods, plus the Bengal delta and cyclone coast in one box. Caveats: IMD
+   gauge density is low in the Northeast (a data-quality finding in itself, and a reason to check IMERG there), and
+   the box includes parts of Bangladesh, Bhutan and Myanmar where IMD gridded data is empty, so IMD-based training
+   and scoring mask to Indian cells. Other candidates that were considered: Western Ghats, Indo-Gangetic plain / Delhi,
+   Uttarakhand Himalaya.
 2. **Accounts.** You need to create CDS, Earth Engine, Kaggle, Vercel, Render and Neon accounts yourself (Day 1).
-3. **Public GitHub repo** name. A public repo gets free GitHub Actions minutes for the daily pipeline.
-4. **Web address: decided.** `meghdristi.debz.in` (Vercel) and `api.meghdristi.debz.in` (Render), set up per §5.7. Note the domain is spelled
-   *meghdristi* while the project folder is *MeghDrishti*; pick one spelling for the repo, title and domain.
+3. **GitHub repo: decided.** `MeghDristi` (private for now). A public repo gets free GitHub Actions minutes for the daily pipeline.
+4. **Web address and spelling: decided.** `meghdristi.debz.in` (Vercel) and `api.meghdristi.debz.in` (Render), set up per §5.7.
+   The project is spelled **MeghDristi** (Latin script) everywhere: repo, Python package `meghdristi`, site title and domain.
 5. **INSAT-3D (MOSDAC):** register now if you want the option, since approval can take time; otherwise drop it.
 
 ---

@@ -9,8 +9,8 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from meghdrishti.config import data_dir
-from meghdrishti.data import catalog
+from meghdristi.config import data_dir
+from meghdristi.data import catalog
 
 log = logging.getLogger(__name__)
 

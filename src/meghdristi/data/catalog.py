@@ -11,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-from meghdrishti.config import project_root
+from meghdristi.config import project_root
 
 
 def catalog_path() -> Path:

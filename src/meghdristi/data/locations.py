@@ -12,12 +12,14 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from meghdrishti.config import data_dir
-from meghdrishti.data.grid import land_cells
+from meghdristi.config import data_dir
+from meghdristi.data.grid import land_cells
 
 
 def farthest_point_sample(cells: np.ndarray, n: int) -> np.ndarray:
     """Pick n row indices of `cells` ([lat, lon] rows) so that points are spread out. Deterministic.
+
+    Returned in selection order, so the first k indices are the best-spread k-subset (staged downloads).
 
     Longitude is scaled by cos(mean latitude) so that distances are roughly isotropic over India.
     """
@@ -33,7 +35,7 @@ def farthest_point_sample(cells: np.ndarray, n: int) -> np.ndarray:
         nxt = int(np.argmax(dist))
         chosen.append(nxt)
         dist = np.minimum(dist, ((xy - xy[nxt]) ** 2).sum(axis=1))
-    return np.array(sorted(chosen))
+    return np.array(chosen)  # selection order: every prefix is itself a well-spread subset
 
 
 def build_locations(n: int = 500, year: int = 2023, out: Path | None = None) -> Path:

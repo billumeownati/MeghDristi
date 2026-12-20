@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from meghdrishti.data.locations import farthest_point_sample
-from meghdrishti.data.openmeteo import HOURLY, LEADS, hourly_to_daily
+from meghdristi.data.locations import farthest_point_sample
+from meghdristi.data.openmeteo import HOURLY, LEADS, hourly_to_daily
 
 
 def _payload(hours: int = 48, hole: int | None = None) -> dict:
@@ -21,7 +21,7 @@ def _payload(hours: int = 48, hole: int | None = None) -> dict:
 
 def test_daily_aggregation_values():
     df = hourly_to_daily(_payload())
-    d = df[(df.lead == 0) & (df.date == "2025-08-01")].iloc[0]
+    d = df[(df.lead == 1) & (df.date == "2025-08-01")].iloc[0]
     assert d.tmax == 23 and d.tmin == 0
     assert d.rain == sum(range(24))
     assert d.rh == pytest.approx(11.5)
@@ -54,3 +54,25 @@ def test_farthest_point_sample_is_spread_and_deterministic():
 def test_farthest_point_sample_n_larger_than_cells_returns_all():
     cells = np.array([[10.0, 70.0], [11.0, 71.0]])
     assert farthest_point_sample(cells, 5).tolist() == [0, 1]
+
+
+def test_prefix_of_sample_is_itself_spread_out():
+    lat, lon = np.meshgrid(np.arange(10.0, 20.0, 0.25), np.arange(70.0, 80.0, 0.25), indexing="ij")
+    cells = np.column_stack([lat.ravel(), lon.ravel()])
+    first = cells[farthest_point_sample(cells, 40)][:10]
+    d = np.hypot(*(first[:, None, :] - first[None, :, :]).transpose(2, 0, 1))
+    np.fill_diagonal(d, np.inf)
+    assert d.min() > 2.5  # 10 points over a 10x10 degree box, still far apart
+
+
+def test_empty_month_is_rejected_not_cached(tmp_path, monkeypatch):
+    from meghdristi.data import openmeteo
+
+    monkeypatch.setenv("MEGHDRISTI_ROOT", str(tmp_path))
+    nan_rows = pd.DataFrame({"loc_id": [0], "date": ["2024-01-01"], "lead": [1],
+                             "tmax": [np.nan], "rain": [np.nan], "mslp": [np.nan]})
+    monkeypatch.setattr(openmeteo, "_fetch_locations", lambda *a, **k: nan_rows)
+    locs = pd.DataFrame({"loc_id": [0], "lat": [10.0], "lon": [70.0]})
+    with pytest.raises(openmeteo.EmptyMonth):
+        openmeteo.fetch_month(locs, 2024, 1)
+    assert not list(tmp_path.rglob("*.parquet"))

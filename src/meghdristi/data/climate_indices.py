@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from meghdrishti.config import data_dir
-from meghdrishti.data import catalog
-from meghdrishti.data.http import download
+from meghdristi.config import data_dir
+from meghdristi.data import catalog
+from meghdristi.data.http import download
 
 log = logging.getLogger(__name__)
 

@@ -5,7 +5,7 @@ setup:
 	uv sync --extra geo --extra stats --extra ml
 
 data:
-	uv run meghdrishti data indices
+	uv run meghdristi data indices
 
 test:
 	uv run pytest -m "not network"

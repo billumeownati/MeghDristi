@@ -4,9 +4,10 @@ india:
   bbox: [66.0, 6.0, 100.5, 38.75]
   grid_deg: 0.25
 
-# Deep-dive region is still an open decision (docs/BLUEPRINT.md §11). Western Ghats is the working default.
+# Deep-dive region: Northeast India + West Bengal (decided 2026-12-20). The box also covers parts of Bangladesh,
+# Bhutan and Myanmar; IMD gridded data is empty there, so IMD-based training and scoring mask to Indian cells.
 deep_dive:
-  name: western_ghats
-  bbox: [72.0, 8.0, 78.0, 21.0]
+  name: northeast_west_bengal
+  bbox: [85.8, 21.5, 97.5, 29.5]
   coarse_deg: 0.25
   fine_deg: 0.1

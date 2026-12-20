@@ -5,5 +5,5 @@ splits:
   train: [1981, 2018]
   validation: [2019, 2021]
   test: [2022, 2025]
-nwp_archive_start: 2024-01-01
+nwp_archive_start: 2024-02-10  # ECMWF IFS leads 1-7 all available from here (probed 2026-12-20)
 nwp_embargo_days: 7

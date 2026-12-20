@@ -1,4 +1,4 @@
-"""Command-line entry point: `uv run meghdrishti <command>`."""
+"""Command-line entry point: `uv run meghdristi <command>`."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import logging
 
 import typer
 
-app = typer.Typer(help="MeghDrishti pipeline commands.", no_args_is_help=True)
+app = typer.Typer(help="MeghDristi pipeline commands.", no_args_is_help=True)
 data_app = typer.Typer(help="Download and prepare data.", no_args_is_help=True)
 app.add_typer(data_app, name="data")
 
@@ -19,7 +19,7 @@ def main(verbose: bool = typer.Option(False, "--verbose", "-v")) -> None:
 @data_app.command("indices")
 def indices(force: bool = typer.Option(False, help="Re-download even if present.")) -> None:
     """Niño-3.4 and DMI monthly indices."""
-    from meghdrishti.data.climate_indices import fetch_indices
+    from meghdristi.data.climate_indices import fetch_indices
 
     df = fetch_indices(force=force)
     typer.echo(df.tail(3).to_string())
@@ -32,7 +32,7 @@ def imd_cmd(
     end: int = typer.Option(2025, help="Last year."),
 ) -> None:
     """IMD gridded daily data, one year at a time (resumable)."""
-    from meghdrishti.data.imd import fetch_range
+    from meghdristi.data.imd import fetch_range
 
     paths = fetch_range(var, start, end)
     typer.echo(f"{len(paths)} yearly files in data/interim/imd/{var}/")
@@ -41,7 +41,7 @@ def imd_cmd(
 @data_app.command("cells")
 def cells_cmd(year: int = typer.Option(2023, help="IMD rainfall year used to derive the land mask.")) -> None:
     """Export the IMD land-cell list to web/data/cells.json (needs `data imd rain` for that year)."""
-    from meghdrishti.data.grid import export_cells_json
+    from meghdristi.data.grid import export_cells_json
 
     typer.echo(str(export_cells_json(year)))
 
@@ -49,34 +49,61 @@ def cells_cmd(year: int = typer.Option(2023, help="IMD rainfall year used to der
 @data_app.command("locations")
 def locations_cmd(n: int = typer.Option(500, help="Number of training locations.")) -> None:
     """Sample forecasting locations spread over the IMD land grid -> data/interim/locations.csv."""
-    from meghdrishti.data.locations import build_locations
+    from meghdristi.data.locations import build_locations
 
     typer.echo(str(build_locations(n)))
 
 
 @data_app.command("openmeteo")
 def openmeteo_cmd(
-    start: str = typer.Option("2024-01", help="First month, YYYY-MM (archive begins 2024-01)."),
-    end: str = typer.Option("2025-12", help="Last month, YYYY-MM."),
-    limit: int = typer.Option(0, help="Only the first N locations (0 = all); for trial runs."),
+    start: str = typer.Option("2024-02", help="First month, YYYY-MM (the archive begins 2024-02)."),
+    end: str = typer.Option("", help="Last month, YYYY-MM (default: last full month)."),
+    limit: int = typer.Option(150, help="Use the first N locations (farthest-point order). 0 = all."),
 ) -> None:
-    """Archived ECMWF IFS forecasts at leads 0-7 for the sampled locations (resumable, one file per month)."""
+    """Archived ECMWF IFS forecasts at leads 1-7 for the sampled locations (resumable, incremental).
+
+    The free API allows ~1,300 location-months per day, so raise --limit gradually over several days.
+    """
     import pandas as pd
 
-    from meghdrishti.config import data_dir
-    from meghdrishti.data.openmeteo import fetch_range
+    from meghdristi.config import data_dir
+    from meghdristi.data.openmeteo import DailyLimitReached, EmptyMonth, fetch_range, last_full_month
 
     locs = pd.read_csv(data_dir("interim") / "locations.csv")
     if limit:
         locs = locs.head(limit)
-    paths = fetch_range(locs, start, end)
+    try:
+        paths = fetch_range(locs, start, end or last_full_month())
+    except DailyLimitReached as exc:
+        typer.echo(f"Open-Meteo daily limit reached ({exc}). Finished work is saved; rerun tomorrow.")
+        raise typer.Exit(code=2) from exc
+    except EmptyMonth as exc:
+        typer.echo(f"Archive has no data: {exc}")
+        raise typer.Exit(code=3) from exc
     typer.echo(f"{len(paths)} monthly files in data/raw/openmeteo/previous_runs/")
+
+
+@data_app.command("era5")
+def era5_cmd(
+    group: str = typer.Argument(..., help="mean | max | min | sum | land_max | land_min"),
+    start: int = typer.Option(1981, help="First year."),
+    end: int = typer.Option(0, help="Last year (default: this year; incomplete months are skipped)."),
+) -> None:
+    """ERA5 / ERA5-Land daily statistics (IST days) from CDS, one request at a time (resumable)."""
+    import pandas as pd
+
+    from meghdristi.data.era5 import GROUPS, fetch_range
+
+    if group not in GROUPS:
+        raise typer.BadParameter(f"group must be one of {', '.join(GROUPS)}")
+    paths = fetch_range(group, start, end or pd.Timestamp.now().year)
+    typer.echo(f"{len(paths)} files in data/raw/era5/{group}/")
 
 
 @data_app.command("catalog-check")
 def catalog_check_cmd() -> None:
     """List raw files that are missing from data/catalog.yaml (e.g. after an interrupted download)."""
-    from meghdrishti.data.catalog import untracked_files
+    from meghdristi.data.catalog import untracked_files
 
     missing = untracked_files()
     typer.echo("\n".join(missing) if missing else "all raw files are cataloged")

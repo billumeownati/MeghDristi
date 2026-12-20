@@ -1,4 +1,4 @@
-# MeghDrishti (मेघदृष्टि)
+# MeghDristi (मेघदृष्टि)
 
 Geospatial ML platform for India: weather forecasting, downscaling and extreme-weather risk, with a public map website.
 The plan is in [docs/BLUEPRINT.md](docs/BLUEPRINT.md).
@@ -7,7 +7,7 @@ The plan is in [docs/BLUEPRINT.md](docs/BLUEPRINT.md).
 
 ```powershell
 uv sync --extra geo --extra stats --extra ml
-uv run meghdrishti data indices
+uv run meghdristi data indices
 uv run pytest
 ```
 

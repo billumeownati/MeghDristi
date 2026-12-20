@@ -11,8 +11,8 @@ import yaml
 
 
 def project_root() -> Path:
-    """Repository root. Override with MEGHDRISHTI_ROOT (useful for tests and Kaggle)."""
-    env = os.environ.get("MEGHDRISHTI_ROOT")
+    """Repository root. Override with MEGHDRISTI_ROOT (useful for tests and Kaggle)."""
+    env = os.environ.get("MEGHDRISTI_ROOT")
     if env:
         return Path(env)
     return Path(__file__).resolve().parents[2]
