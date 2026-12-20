@@ -1,3 +1,83 @@
+data/raw/boundaries/datameet/country/india-composite.geojson:
+  bytes: 10761294
+  downloaded_utc: '2026-12-20T17:39:58Z'
+  licence: CC0 (DataMeet india-composite; LSIB, Alhasan Systems, Natural Earth sources)
+  note: stand-in for Survey of India boundaries
+  sha256: 5e44c39b18aa8fe57267d8018fa4ad4a10eaa3aa4cb7cb7382a1813ef8eb8c53
+  source_url: https://raw.githubusercontent.com/datameet/maps/master/Country/india-composite.geojson
+  version: datameet master
+data/raw/boundaries/datameet/districts/2011_Dist.dbf:
+  bytes: 54678
+  downloaded_utc: '2026-12-20T17:41:04Z'
+  licence: CC BY 2.5 India (DataMeet, Census of India 2011 districts)
+  note: stand-in for Survey of India boundaries
+  sha256: 2c7b03578fdf41a4c4e29941a564fa90bf0b0e4f865f5e54481ef7ac8494eb7d
+  source_url: https://raw.githubusercontent.com/datameet/maps/master/Districts/Census_2011/2011_Dist.dbf
+  version: datameet master
+data/raw/boundaries/datameet/districts/2011_Dist.prj:
+  bytes: 145
+  downloaded_utc: '2026-12-20T17:41:25Z'
+  licence: CC BY 2.5 India (DataMeet, Census of India 2011 districts)
+  note: stand-in for Survey of India boundaries
+  sha256: a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4
+  source_url: https://raw.githubusercontent.com/datameet/maps/master/Districts/Census_2011/2011_Dist.prj
+  version: datameet master
+data/raw/boundaries/datameet/districts/2011_Dist.shp:
+  bytes: 10220732
+  downloaded_utc: '2026-12-20T17:40:21Z'
+  licence: CC BY 2.5 India (DataMeet, Census of India 2011 districts)
+  note: stand-in for Survey of India boundaries
+  sha256: 3636e627a519f67b4615b6a97df48c2b279e8c7b2566d3bfbc3eda1d06e33206
+  source_url: https://raw.githubusercontent.com/datameet/maps/master/Districts/Census_2011/2011_Dist.shp
+  version: datameet master
+data/raw/boundaries/datameet/districts/2011_Dist.shx:
+  bytes: 5228
+  downloaded_utc: '2026-12-20T17:40:42Z'
+  licence: CC BY 2.5 India (DataMeet, Census of India 2011 districts)
+  note: stand-in for Survey of India boundaries
+  sha256: 12b6028dfac9e3f20686b3d0a44f9d3989acfdb3f3cda853881d1cf2d8579eab
+  source_url: https://raw.githubusercontent.com/datameet/maps/master/Districts/Census_2011/2011_Dist.shx
+  version: datameet master
+data/raw/boundaries/datameet/states/Admin2.cpg:
+  bytes: 5
+  downloaded_utc: '2026-12-20T17:43:15Z'
+  licence: CC BY 4.0 (DataMeet maps repository default licence)
+  note: stand-in for Survey of India boundaries
+  sha256: 3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824
+  source_url: https://raw.githubusercontent.com/datameet/maps/master/States/Admin2.cpg
+  version: datameet master
+data/raw/boundaries/datameet/states/Admin2.dbf:
+  bytes: 1902
+  downloaded_utc: '2026-12-20T17:42:32Z'
+  licence: CC BY 4.0 (DataMeet maps repository default licence)
+  note: stand-in for Survey of India boundaries
+  sha256: 4ec2f9b83263c85781bc9abf0d281d441b5e02377be124bda6b5d87bd9dc4ccd
+  source_url: https://raw.githubusercontent.com/datameet/maps/master/States/Admin2.dbf
+  version: datameet master
+data/raw/boundaries/datameet/states/Admin2.prj:
+  bytes: 145
+  downloaded_utc: '2026-12-20T17:42:54Z'
+  licence: CC BY 4.0 (DataMeet maps repository default licence)
+  note: stand-in for Survey of India boundaries
+  sha256: a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4
+  source_url: https://raw.githubusercontent.com/datameet/maps/master/States/Admin2.prj
+  version: datameet master
+data/raw/boundaries/datameet/states/Admin2.shp:
+  bytes: 17142832
+  downloaded_utc: '2026-12-20T17:41:49Z'
+  licence: CC BY 4.0 (DataMeet maps repository default licence)
+  note: stand-in for Survey of India boundaries
+  sha256: b61ebc11a7487ce1c340d55fc9d0c1a2b63af1f73191fef691c11693c726130d
+  source_url: https://raw.githubusercontent.com/datameet/maps/master/States/Admin2.shp
+  version: datameet master
+data/raw/boundaries/datameet/states/Admin2.shx:
+  bytes: 388
+  downloaded_utc: '2026-12-20T17:42:11Z'
+  licence: CC BY 4.0 (DataMeet maps repository default licence)
+  note: stand-in for Survey of India boundaries
+  sha256: dc428a44ed20384b02c3c5971f2b200b15d429923b6cc770cae940d0af21016a
+  source_url: https://raw.githubusercontent.com/datameet/maps/master/States/Admin2.shx
+  version: datameet master
 data/raw/imd/rain/1951.grd:
   bytes: 25425900
   downloaded_utc: '2026-12-20T15:58:24Z'

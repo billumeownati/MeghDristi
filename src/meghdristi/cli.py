@@ -100,6 +100,16 @@ def era5_cmd(
     typer.echo(f"{len(paths)} files in data/raw/era5/{group}/")
 
 
+@data_app.command("boundaries")
+def boundaries_cmd() -> None:
+    """India country, state and district boundaries from DataMeet (stand-in for Survey of India data)."""
+    import json
+
+    from meghdristi.data.boundaries import fetch_boundaries, summarize
+
+    typer.echo(json.dumps(summarize(fetch_boundaries()), indent=2))
+
+
 @data_app.command("catalog-check")
 def catalog_check_cmd() -> None:
     """List raw files that are missing from data/catalog.yaml (e.g. after an interrupted download)."""
