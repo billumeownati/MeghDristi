@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   title: "MeghDristi · India weather & extreme-risk map",
   description:
     "Experimental research product: ML-corrected weather forecasts, extreme-weather risk and climate trends for India.",
+  // Placeholder data for now: keep search engines away until real forecasts are live (remove at launch).
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
