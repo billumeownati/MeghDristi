@@ -97,7 +97,7 @@ export function PointPanel() {
       {isPending && <p className="py-4 text-xs text-white/60">Loading…</p>}
       {error instanceof NoForecast && (
         <p className="py-2 text-xs text-white/70">
-          No forecast here: the grid covers India's land only (not open sea, neighbouring countries or the smallest islands).
+          No forecast here: the grid covers India&apos;s land only (not open sea, neighbouring countries or the smallest islands).
         </p>
       )}
       {error && !(error instanceof NoForecast) && (
