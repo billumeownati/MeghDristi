@@ -30,11 +30,20 @@ function subtitle(p: Place): string {
 
 export function SearchBox() {
   const set = useMapStore((s) => s.set);
+  const pointName = useMapStore((s) => s.point?.name ?? null);
   const listId = useId();
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const q = useDebounced(text.trim(), 200);
+
+  // Keep the box in step with the selected place: a shared link fills it in, a map click or closing the panel clears
+  // it. Adjusting state while rendering (not in an effect) is React's pattern for state that follows a prop.
+  const [shownName, setShownName] = useState(pointName);
+  if (pointName !== shownName) {
+    setShownName(pointName);
+    setText(pointName ?? "");
+  }
 
   const { data, isFetching, isError } = useQuery({
     queryKey: ["search", q],
