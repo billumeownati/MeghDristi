@@ -11,6 +11,8 @@ data_app = typer.Typer(help="Download and prepare data.", no_args_is_help=True)
 app.add_typer(data_app, name="data")
 qc_app = typer.Typer(help="Data quality control.", no_args_is_help=True)
 app.add_typer(qc_app, name="qc")
+db_app = typer.Typer(help="Postgres (Neon): migrations and seed data.", no_args_is_help=True)
+app.add_typer(db_app, name="db")
 
 
 @app.callback()
@@ -129,6 +131,66 @@ def qc_imd_cmd() -> None:
     from meghdristi.data.imd_qc_report import write_report
 
     typer.echo(str(write_report(run_qc())))
+
+
+def _db_connection():
+    from meghdristi.db.migrate import MissingDatabaseUrl, connect
+
+    try:
+        return connect()
+    except MissingDatabaseUrl as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=2) from None
+
+
+@db_app.command("migrate")
+def db_migrate_cmd() -> None:
+    """Apply pending SQL migrations (uses DATABASE_URL, a direct non-pooled Neon connection string)."""
+    from meghdristi.db.migrate import migrate
+
+    with _db_connection() as conn:
+        ran = migrate(conn)
+    typer.echo(f"applied: {', '.join(ran)}" if ran else "nothing to apply")
+
+
+@db_app.command("grants")
+def db_grants_cmd() -> None:
+    """Give the read-only role web_reader SELECT on every table (no-op if the role does not exist)."""
+    from meghdristi.db.migrate import apply_grants
+
+    with _db_connection() as conn:
+        apply_grants(conn)
+    typer.echo("grants applied")
+
+
+@db_app.command("status")
+def db_status_cmd() -> None:
+    """Applied and pending migrations and the row count of every table."""
+    from meghdristi.db.migrate import status
+
+    with _db_connection() as conn:
+        info = status(conn)
+    typer.echo(f"applied: {info['applied']}  pending: {info['pending']}")
+    for table, n in info["rows"].items():  # type: ignore[union-attr]
+        typer.echo(f"  {table:<20} {n:>8}")
+
+
+@db_app.command("seed")
+def db_seed_cmd(
+    only: str = typer.Option("", help="geography or mock (default both)."),
+    force: bool = typer.Option(False, help="Reload geography even though real forecasts exist (deletes them)."),
+) -> None:
+    """Load states, districts, cells and places, then the placeholder forecast the website shows until models exist."""
+    from meghdristi.db.seed import seed_geography, seed_mock
+
+    if only not in {"", "geography", "mock"}:
+        raise typer.BadParameter("only must be geography or mock")
+    with _db_connection() as conn:
+        if only in {"", "geography"}:
+            typer.echo(f"geography: {seed_geography(conn, force=force)}")
+        if only in {"", "mock"}:
+            typer.echo(f"mock forecast: {seed_mock(conn)}")
+        conn.commit()
 
 
 @data_app.command("catalog-check")
