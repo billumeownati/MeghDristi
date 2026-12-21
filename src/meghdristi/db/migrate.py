@@ -62,7 +62,8 @@ def database_url() -> str:
 def connect() -> psycopg.Connection:
     import psycopg
 
-    return psycopg.connect(database_url(), autocommit=False)
+    # prepare_threshold=None: no server-side prepared statements, so a pooled (pgbouncer) URL works as well.
+    return psycopg.connect(database_url(), autocommit=False, prepare_threshold=None)
 
 
 def migration_files(directory: Path = MIGRATIONS_DIR) -> list[Migration]:
