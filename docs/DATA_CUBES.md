@@ -13,6 +13,20 @@ Conventions: dims `(time, lat, lon)`, float32, a continuous daily calendar (a da
 and a `cell_id` layer (-1 = not a land cell) that is the `cells` table id and the position in `web/data/cells.json`.
 Chunks are 365 days x 43 x 45 cells. Full load of one IMD variable (27,394 days) takes about 3 s.
 
+## ERA5-Land cube: status and checks
+
+Built 2026-12-21 from the first file only (`land_max` 1981), so it holds `tmax_land` for 1981 and `tmin_land` is empty.
+Rebuild with `data cube era5land` as `land_max` and `land_min` files arrive (a rebuild takes seconds).
+
+- Grid: 33 x 47 cells (21.5-29.5 N, 86.0-97.5 E), 1,504 with data. Cells with less than half their area covered by valid
+  land stay NaN; two IMD land cells fall in that group (coastal cells in the Bay of Bengal).
+- Correctness: matches an independent brute-force average (each 0.1 degree cell split into 400 sub-cells) to within
+  0.001 C on 148 random cells; the regridder is also tested against the same brute force on synthetic fields.
+- Against IMD tmax in 1981 (IMD is the 1 degree product): bias ERA5-Land minus IMD is -0.8 C below 200 m, -2.8 C at
+  200-1000 m, -9.3 C at 1000-2500 m and -22.7 C above 2500 m. The same mountain disagreement seen between ERA5 and IMD.
+  ERA5 and ERA5-Land are not independent of each other, so this is a strong hint about IMD temperature in the mountains,
+  not proof; stations would settle it.
+
 ## Things to keep in mind
 
 - **Temperatures outside the land mask exist** (the 1 degree cells straddle coasts). Select `cell_id >= 0` for analysis.

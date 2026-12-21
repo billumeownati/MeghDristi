@@ -61,6 +61,31 @@ def test_conservative_nan_cover_threshold():
     assert np.allclose(out.values[:, 2:], 5.0)  # fully valid cells keep their value
 
 
+def test_conservative_matches_brute_force_supersampling():
+    """Independent method: split every 0.1 cell into 20 x 20 sub-cells and average those inside each target cell."""
+    rng = np.random.default_rng(7)
+    src_lat = 20.0 + 0.1 * np.arange(30)
+    src_lon = 80.0 + 0.1 * np.arange(40)
+    field = rng.normal(size=(2, 30, 40))
+    da = xr.DataArray(
+        field, dims=("time", "lat", "lon"), coords={"time": [0, 1], "lat": src_lat, "lon": src_lon}
+    )  # fmt: skip
+    dst_lat = np.array([20.5, 21.0, 21.5])  # cells [20.375, 20.625) etc. do not line up with the 0.1 cells
+    dst_lon = np.array([80.75, 81.5, 82.25])
+    out = regrid.conservative(da, "lat", "lon", 0.1, dst_lat, dst_lon)
+    f = 20
+    fine = np.repeat(np.repeat(field, f, axis=1), f, axis=2)
+    step = 0.1 / f
+    fine_lat = src_lat[0] - 0.05 + step / 2 + step * np.arange(fine.shape[1])
+    fine_lon = src_lon[0] - 0.05 + step / 2 + step * np.arange(fine.shape[2])
+    for a, la in enumerate(dst_lat):
+        for b, lo in enumerate(dst_lon):
+            mi = np.abs(fine_lat - la) < 0.125
+            mj = np.abs(fine_lon - lo) < 0.125
+            ref = fine[:, mi][:, :, mj].mean(axis=(1, 2))
+            assert out.values[:, a, b] == pytest.approx(ref, abs=1e-5)
+
+
 def test_conservative_edge_cell_with_partial_cover_is_masked():
     src = 0.1 * np.arange(10) + 0.05
     da = _da(np.full((10, 10), 3.0), src, src)
