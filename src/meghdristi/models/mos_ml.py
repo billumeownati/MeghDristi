@@ -234,6 +234,9 @@ class Setup:
     clim: np.ndarray
     window: np.ndarray  # (days,) True inside the scored period
     low: np.ndarray  # (1, locations) True below 1000 m
+    lat: np.ndarray  # (locations,)
+    lon: np.ndarray  # (locations,)
+    elev: np.ndarray  # (locations,) mean elevation of the cell, m
 
 
 def iter_setups(leads: tuple[int, ...], variables: tuple[str, ...], window: tuple[str, str]):
@@ -264,4 +267,7 @@ def iter_setups(leads: tuple[int, ...], variables: tuple[str, ...], window: tupl
             z_src = np.where((src >= 0)[:, None], z[np.maximum(src, 0)][:, cids], np.nan)
             obs_n, clim_n = obs[pos][:, cids], clim_all[pos][:, cids]
             table = build_table(var, lead, nwp, obs_n, clim_n, clim.sigma[cids], z_src, cells)
-            yield Setup(var, lead, rain, table, nwp, obs_n, clim_n, in_window, low)
+            yield Setup(
+                var, lead, rain, table, nwp, obs_n, clim_n, in_window, low,
+                cells["lat"].to_numpy(), cells["lon"].to_numpy(), cells["elev_mean"].to_numpy(),
+            )  # fmt: skip

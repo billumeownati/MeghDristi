@@ -1,0 +1,61 @@
+variable,lead,group,share
+tmax,1,ECMWF forecast of the target,0.3243
+tmax,1,Other ECMWF variables,0.19271
+tmax,1,Terrain,0.23535
+tmax,1,Land cover,0.097249
+tmax,1,Season and local climate,0.15039
+tmax,3,ECMWF forecast of the target,0.29998
+tmax,3,Other ECMWF variables,0.21364
+tmax,3,Terrain,0.20237
+tmax,3,Land cover,0.10142
+tmax,3,Season and local climate,0.18259
+tmax,5,ECMWF forecast of the target,0.29196
+tmax,5,Other ECMWF variables,0.20491
+tmax,5,Terrain,0.20702
+tmax,5,Land cover,0.09505
+tmax,5,Season and local climate,0.20106
+tmax,7,ECMWF forecast of the target,0.26798
+tmax,7,Other ECMWF variables,0.21344
+tmax,7,Terrain,0.18907
+tmax,7,Land cover,0.09772
+tmax,7,Season and local climate,0.23178
+tmin,1,ECMWF forecast of the target,0.30966
+tmin,1,Other ECMWF variables,0.12915
+tmin,1,Terrain,0.22001
+tmin,1,Land cover,0.1448
+tmin,1,Season and local climate,0.19638
+tmin,3,ECMWF forecast of the target,0.29068
+tmin,3,Other ECMWF variables,0.12882
+tmin,3,Terrain,0.21997
+tmin,3,Land cover,0.14106
+tmin,3,Season and local climate,0.21947
+tmin,5,ECMWF forecast of the target,0.28935
+tmin,5,Other ECMWF variables,0.11548
+tmin,5,Terrain,0.22468
+tmin,5,Land cover,0.13233
+tmin,5,Season and local climate,0.23815
+tmin,7,ECMWF forecast of the target,0.26863
+tmin,7,Other ECMWF variables,0.11664
+tmin,7,Terrain,0.21202
+tmin,7,Land cover,0.13234
+tmin,7,Season and local climate,0.27036
+rain,1,ECMWF forecast of the target,0.26396
+rain,1,Other ECMWF variables,0.44401
+rain,1,Terrain,0.066394
+rain,1,Land cover,0.083591
+rain,1,Season and local climate,0.14205
+rain,3,ECMWF forecast of the target,0.27766
+rain,3,Other ECMWF variables,0.40227
+rain,3,Terrain,0.077695
+rain,3,Land cover,0.09438
+rain,3,Season and local climate,0.148
+rain,5,ECMWF forecast of the target,0.28278
+rain,5,Other ECMWF variables,0.38348
+rain,5,Terrain,0.084687
+rain,5,Land cover,0.10046
+rain,5,Season and local climate,0.1486
+rain,7,ECMWF forecast of the target,0.26301
+rain,7,Other ECMWF variables,0.34162
+rain,7,Terrain,0.097817
+rain,7,Land cover,0.13276
+rain,7,Season and local climate,0.1648

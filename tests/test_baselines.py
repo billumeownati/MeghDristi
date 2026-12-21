@@ -341,3 +341,12 @@ def test_quantile_cv_has_no_crossing_and_ignores_future_labels():
         got = a[m][:, dec]
         ok = np.isfinite(got).all(axis=0)
         assert (np.diff(got[:, ok], axis=0) >= -1e-6).all(), f"{m} quantiles cross"
+
+
+def test_explain_input_groups_partition_the_operational_features():
+    from meghdristi.models import explain as E
+    from meghdristi.models.operational import FEATURES
+
+    grouped = [c for cols in E.GROUPS.values() for c in cols]
+    assert sorted(grouped) == sorted(FEATURES)  # every input in exactly one group, none invented
+    assert len(grouped) == len(set(grouped))

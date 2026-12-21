@@ -249,6 +249,17 @@ def models_train_operational_cmd() -> None:
     typer.echo(str(train_operational()))
 
 
+@models_app.command("explain")
+def models_explain_cmd() -> None:
+    """Where the LightGBM post-processing helps (elevation, region, season) and what it uses (reports/explain.md)."""
+    from meghdristi.models.explain import contributions, stratified_skill
+    from meghdristi.models.explain_report import write_report
+
+    strata, per_loc = stratified_skill()
+    groups, corr = contributions()
+    typer.echo(str(write_report(strata, per_loc, groups, corr)))
+
+
 @models_app.command("ablation")
 def models_ablation_cmd() -> None:
     """Drop one input group at a time from the LightGBM post-processing; writes reports/baselines_ablation.csv."""
