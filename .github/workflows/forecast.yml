@@ -1,0 +1,29 @@
+name: forecast
+
+# Daily forecast job: fetch today's ECMWF run, post-process it, write a new live issue to the database.
+# Off until the repository variable FORECAST_ENABLED is set to "true" (and the secret DATABASE_URL exists);
+# "Run workflow" in the Actions tab always works, for a manual run.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 9 * * *" # 15:00 IST: the 00 UTC ECMWF run is on Open-Meteo by about 09:00 UTC
+
+concurrency:
+  group: forecast
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.FORECAST_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --extra ml --extra db
+      - name: Fetch, post-process and publish
+        run: uv run --no-sync meghdristi pipeline forecast --publish
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

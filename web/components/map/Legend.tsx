@@ -15,6 +15,11 @@ export function Legend({ meta }: { meta: VariableMeta }) {
       </div>
       <p className="mt-2 text-[10px] leading-snug text-white/50">
         Boundaries: DataMeet community data (CC0, CC BY 2.5 India), not Survey of India data; for orientation only.
+        Weather: ECMWF IFS open data via{" "}
+        <a href="https://open-meteo.com/" className="underline" target="_blank" rel="noreferrer">
+          Open-Meteo.com
+        </a>{" "}
+        (CC BY 4.0).
       </p>
     </div>
   );

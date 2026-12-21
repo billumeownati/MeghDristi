@@ -9,6 +9,8 @@ export const ForecastLatestSchema = z.object({
   variables: z.array(z.enum(VARIABLES)),
   leads: z.array(z.number()),
   products: z.array(z.enum(PRODUCTS)),
+  /** Which products exist for each variable (rh, wind and pressure have no MeghDristi model yet). */
+  productsByVariable: z.partialRecord(z.enum(VARIABLES), z.array(z.enum(PRODUCTS))),
 });
 export type ForecastLatest = z.infer<typeof ForecastLatestSchema>;
 

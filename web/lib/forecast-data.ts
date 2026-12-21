@@ -33,6 +33,7 @@ export async function loadLatest(): Promise<{ data: ForecastLatest; source: Sour
       variables: [...VARIABLES],
       leads: [...LEADS],
       products: [...PRODUCTS],
+      productsByVariable: Object.fromEntries(VARIABLES.map((v) => [v, [...PRODUCTS]])),
     };
     return { data, source: "builtin-mock" };
   }
@@ -40,7 +41,8 @@ export async function loadLatest(): Promise<{ data: ForecastLatest; source: Sour
     select i.issued_at, i.model_version, i.is_mock,
            array_agg(distinct g.variable) as variables,
            array_agg(distinct g.lead::int) as leads,
-           array_agg(distinct g.product) as products
+           array_agg(distinct g.product) as products,
+           array_agg(distinct g.variable || ':' || g.product) as pairs
     from latest_issue i
     join forecast_grids g on g.issue_id = i.issue_id
     group by i.issued_at, i.model_version, i.is_mock`;
@@ -56,6 +58,12 @@ export async function loadLatest(): Promise<{ data: ForecastLatest; source: Sour
       variables: has(VARIABLES, row.variables),
       leads: has(LEADS, row.leads),
       products: has(PRODUCTS, row.products),
+      productsByVariable: Object.fromEntries(
+        has(VARIABLES, row.variables).map((v) => [
+          v,
+          PRODUCTS.filter((p) => (row.pairs as string[]).includes(`${v}:${p}`)),
+        ]),
+      ),
     },
     source: "neon",
   };

@@ -2,13 +2,16 @@
 
 import { useEffect } from "react";
 import { searchFromState, stateFromSearch, useMapStore } from "@/lib/store";
+import { useEffectiveProduct, useLatest } from "@/lib/use-latest";
 import { SearchBox } from "./SearchBox";
 import { LEADS, PRODUCTS, VARIABLES, VARIABLE_META } from "@/lib/variables";
 
 const PRODUCT_LABEL = { ml_p50: "MeghDristi", ecmwf_raw: "Raw ECMWF" } as const;
 
 export function Controls({ loading }: { loading: boolean }) {
-  const { variable, lead, product, playing, set } = useMapStore();
+  const { variable, lead, playing, set } = useMapStore();
+  const { product, available } = useEffectiveProduct();
+  const isMock = useLatest().data?.isMock ?? true;
 
   // URL <-> state: every view is a shareable link. Read once on mount, then keep the address bar in sync.
   // Apply the incoming link first, then subscribe: the subscription only fires on later changes, so it can
@@ -33,8 +36,9 @@ export function Controls({ loading }: { loading: boolean }) {
   return (
     <>
       <div className="absolute inset-x-0 top-0 z-20 bg-amber-500/95 px-3 py-1.5 text-center text-xs font-medium text-black">
-        Placeholder data: these are synthetic fields for building the interface, not forecasts. For official
-        warnings see IMD.
+        {isMock
+          ? "Placeholder data: these are synthetic fields for building the interface, not forecasts. For official warnings see IMD."
+          : "Experimental research forecast, not an official warning or advisory. For official warnings see IMD."}
       </div>
 
       <aside className="absolute left-4 top-12 z-10 w-72 rounded-lg bg-black/70 p-4 text-white backdrop-blur">
@@ -90,8 +94,10 @@ export function Controls({ loading }: { loading: boolean }) {
               key={p}
               type="button"
               aria-pressed={product === p}
+              disabled={available !== null && !available.includes(p)}
+              title={available !== null && !available.includes(p) ? "Not available for this variable yet" : undefined}
               onClick={() => set({ product: p })}
-              className={`rounded px-2 py-1 ${product === p ? "bg-white text-black" : "text-white/80 hover:bg-white/10"}`}
+              className={`rounded px-2 py-1 disabled:cursor-not-allowed disabled:opacity-40 ${product === p ? "bg-white text-black" : "text-white/80 hover:bg-white/10"}`}
             >
               {PRODUCT_LABEL[p]}
             </button>

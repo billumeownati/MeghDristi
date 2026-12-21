@@ -1,0 +1,42 @@
+# Daily forecast pipeline
+
+`meghdristi pipeline forecast` (GitHub Actions workflow `forecast.yml`, 15:00 IST) does four things:
+
+1. **Fetch** today's ECMWF IFS 0.25° forecast for every one of the 4,964 grid cells from Open-Meteo
+   (`src/meghdristi/data/openmeteo_live.py`). Same model and the same hourly-to-daily rules as the training archive.
+   One call per cell: about 5,000 of the free 10,000 a day, paced by the 600-a-minute limit, so ~25 minutes.
+2. **Post-process** with the bundle in `models/operational/` (`src/meghdristi/models/operational.py`): P10, P50, P90 of
+   max temperature, min temperature and rain for leads 1-7. Rh, wind and pressure are raw ECMWF only.
+3. **Check**: every layer must have at least 90% of cells and the quantiles must not cross, otherwise nothing is
+   published.
+4. **Publish** one `forecast_issues` row plus its `forecast_grids` in a single transaction, make it `live`, retire the
+   previous one and prune issues older than 90 days. The website picks it up through the `latest_issue` view; the
+   placeholder issue is never shown again once a real one exists.
+
+## Run it
+
+```powershell
+uv run --no-sync meghdristi pipeline forecast               # dry run: saves data/processed/forecast/*.npz only
+uv run --no-sync meghdristi pipeline forecast --publish     # also writes to the database
+uv run --no-sync meghdristi pipeline forecast --reuse data/processed/forecast/raw_2026-12-21.npz --publish
+```
+
+`--reuse` publishes a saved fetch without spending quota again. Retrain the bundle with
+`meghdristi models train-operational` (needs the IMD cube and the Open-Meteo archive; the bundle is committed so the
+daily job needs neither).
+
+## To switch it on (your steps)
+
+1. GitHub repository, Settings, Secrets and variables, Actions: add the secret `DATABASE_URL` (a connection string
+   that can write, e.g. the owner login's pooled URL) and the variable `FORECAST_ENABLED` = `true`.
+2. Run the workflow once by hand ("Run workflow") and check the site.
+
+## Known differences between training and running
+
+- No observation input at run time (IMD arrives days late); the research models used the newest observed anomaly.
+- Run-time lead 1 is the forecast for tomorrow from today's 00 UTC run; the archive's `previous_dayN` series is the same
+  idea but each hour comes from a run issued exactly N days earlier, so run-time forecasts are on average a few hours
+  older than their training counterparts.
+- Trained on about 100 locations and 18 months of NWP; applied everywhere. See `reports/quantiles.md` (unseen
+  locations) for what that costs.
+- Open-Meteo is a free, non-commercial service (CC BY 4.0); keep the credit on the site.

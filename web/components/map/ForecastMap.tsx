@@ -10,6 +10,7 @@ import { setWorkerUrl, type StyleSpecification } from "maplibre-gl";
 import { colorFor } from "@/lib/colors";
 import { CellsSchema, GridSchema } from "@/lib/schema";
 import { useMapStore } from "@/lib/store";
+import { useEffectiveProduct } from "@/lib/use-latest";
 import { VARIABLE_META } from "@/lib/variables";
 import { Controls } from "./Controls";
 import { Legend } from "./Legend";
@@ -40,7 +41,8 @@ interface Hover {
 }
 
 export default function ForecastMap() {
-  const { variable, lead, product, point, set } = useMapStore();
+  const { variable, lead, point, set } = useMapStore();
+  const { product } = useEffectiveProduct();
   const mapRef = useRef<MapRef>(null);
   const [mapReady, setMapReady] = useState(false);
   const meta = VARIABLE_META[variable];

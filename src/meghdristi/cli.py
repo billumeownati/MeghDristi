@@ -8,6 +8,7 @@ import typer
 
 app = typer.Typer(help="MeghDristi pipeline commands.", no_args_is_help=True)
 data_app = typer.Typer(help="Download and prepare data.", no_args_is_help=True)
+pipeline_app = typer.Typer(help="Daily forecast job.")
 app.add_typer(data_app, name="data")
 qc_app = typer.Typer(help="Data quality control.", no_args_is_help=True)
 app.add_typer(qc_app, name="qc")
@@ -17,6 +18,7 @@ models_app = typer.Typer(help="Baseline and forecast models.", no_args_is_help=T
 app.add_typer(models_app, name="models")
 eda_app = typer.Typer(help="Exploratory analysis.", no_args_is_help=True)
 app.add_typer(eda_app, name="eda")
+app.add_typer(pipeline_app, name="pipeline")
 
 
 @app.callback()
@@ -239,6 +241,14 @@ def models_quantiles_cmd() -> None:
     typer.echo(str(write_quantile_report(scores, tests)))
 
 
+@models_app.command("train-operational")
+def models_train_operational_cmd() -> None:
+    """Fit the models used by the daily forecast job and write models/operational/."""
+    from meghdristi.models.operational import train_operational
+
+    typer.echo(str(train_operational()))
+
+
 @models_app.command("ablation")
 def models_ablation_cmd() -> None:
     """Drop one input group at a time from the LightGBM post-processing; writes reports/baselines_ablation.csv."""
@@ -284,6 +294,20 @@ def catalog_check_cmd() -> None:
     missing = untracked_files()
     typer.echo("\n".join(missing) if missing else "all raw files are cataloged")
     raise typer.Exit(code=1 if missing else 0)
+
+
+@pipeline_app.command("forecast")
+def pipeline_forecast_cmd(
+    publish: bool = typer.Option(False, "--publish", help="Write the issue to the database and make it live."),
+    reuse: str = typer.Option("", help="Reuse a saved raw fetch (data/processed/forecast/raw_<date>.npz)."),
+) -> None:
+    """Fetch today's ECMWF, post-process, save; with --publish also write the new live issue to the database."""
+    from pathlib import Path
+
+    from meghdristi.pipeline import run_forecast
+
+    result = run_forecast(do_publish=publish, reuse=Path(reuse) if reuse else None)
+    typer.echo(result)
 
 
 if __name__ == "__main__":
