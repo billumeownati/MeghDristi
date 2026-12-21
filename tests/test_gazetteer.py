@@ -106,3 +106,26 @@ def test_build_places_dedupes_district_entries_and_drops_towns_outside():
     town = places[places["kind"] == "town"].iloc[0]
     assert (town["district_id"], town["state_id"]) == (10, 1)
     assert places["alt_names"].eq("").all() or places["alt_names"].notna().all()
+
+
+def test_web_boundaries_cover_the_claimed_extent():
+    """The site's outline must follow India's official depiction (includes Ladakh and the north-west)."""
+    import json
+
+    from meghdristi.config import project_root
+    from meghdristi.data.boundaries_web import CLAIMED_EXTENT
+
+    path = project_root() / "web" / "public" / "data" / "india-boundaries.json"
+    fc = json.loads(path.read_text(encoding="utf-8"))
+    outline = next(f for f in fc["features"] if f["properties"]["kind"] == "outline")
+
+    def points(c):
+        return [c] if isinstance(c[0], (int, float)) else [p for part in c for p in points(part)]
+
+    pts = points(outline["geometry"]["coordinates"])
+    lon_min, lon_max = min(p[0] for p in pts), max(p[0] for p in pts)
+    lat_min, lat_max = min(p[1] for p in pts), max(p[1] for p in pts)
+    west, south, east, north = CLAIMED_EXTENT
+    assert west <= lon_min < 68.5 and 97.0 < lon_max <= east
+    assert south <= lat_min < 7.5 and 36.5 < lat_max <= north
+    assert sum(f["properties"]["kind"] == "state" for f in fc["features"]) == 36

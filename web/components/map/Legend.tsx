@@ -13,6 +13,9 @@ export function Legend({ meta }: { meta: VariableMeta }) {
         <span>{lo}</span>
         <span>{hi}</span>
       </div>
+      <p className="mt-2 text-[10px] leading-snug text-white/50">
+        Boundaries: DataMeet community data (CC0, CC BY 2.5 India), not Survey of India data; for orientation only.
+      </p>
     </div>
   );
 }

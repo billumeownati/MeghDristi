@@ -3,7 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import { useQuery } from "@tanstack/react-query";
-import { PolygonLayer } from "deck.gl";
+import { GeoJsonLayer, PolygonLayer } from "deck.gl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Map as MapView, Marker, useControl, type MapRef } from "react-map-gl/maplibre";
 import { setWorkerUrl, type StyleSpecification } from "maplibre-gl";
@@ -18,8 +18,9 @@ import { PointPanel } from "./PointPanel";
 // The bundler relocates maplibre's worker; serve our own copy (scripts/copy-maplibre-worker.mjs).
 setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
-// No third-party basemap on purpose: default web basemaps draw India's boundary differently from Survey of
-// India data (blueprint §5.3). Until the SoI-based PMTiles basemap exists, the map shows only our grid cells.
+// No third-party basemap on purpose: default web basemaps draw India's boundary differently from India's official
+// depiction (blueprint §5.3). We draw the outline and state lines ourselves from DataMeet's community data
+// (public/data/india-boundaries.json, made by `meghdristi data web-boundaries`).
 const BLANK_STYLE: StyleSpecification = {
   version: 8,
   sources: {},
@@ -59,6 +60,17 @@ export default function ForecastMap() {
     placeholderData: (prev) => prev,
   });
 
+  const boundariesQ = useQuery({
+    queryKey: ["boundaries"],
+    queryFn: async () => {
+      const r = await fetch("/data/india-boundaries.json");
+      if (!r.ok) throw new Error(`boundaries ${r.status}`);
+      return (await r.json()) as GeoJSON.FeatureCollection;
+    },
+    staleTime: Infinity,
+  });
+  const boundaries = boundariesQ.data;
+
   const cells = cellsQ.data;
   const grid = gridQ.data;
   const half = cells ? cells.resolution / 2 : 0;
@@ -75,6 +87,20 @@ export default function ForecastMap() {
   const layers = useMemo(() => {
     if (!cells || !grid) return [];
     const m = VARIABLE_META[grid.variable];
+    const lines = boundaries
+      ? [
+          new GeoJsonLayer({
+            id: "boundaries",
+            data: boundaries,
+            filled: false,
+            stroked: true,
+            pickable: false,
+            lineWidthUnits: "pixels",
+            getLineWidth: (f: GeoJSON.Feature) => (f.properties?.kind === "outline" ? 1.6 : 0.6),
+            getLineColor: (f: GeoJSON.Feature) => (f.properties?.kind === "outline" ? [240, 244, 250, 235] : [240, 244, 250, 90]),
+          }),
+        ]
+      : [];
     return [
       new PolygonLayer<number>({
         id: "grid",
@@ -99,8 +125,9 @@ export default function ForecastMap() {
         transitions: { getFillColor: 250 },
         onHover: (info) => setHover(info.index >= 0 ? { x: info.x, y: info.y, index: info.index } : null),
       }),
+      ...lines,
     ];
-  }, [cells, grid, indices, half]);
+  }, [cells, grid, indices, half, boundaries]);
 
   const hoverRaw = hover && grid ? grid.values[hover.index] : undefined;
   const hoverValue = hover && grid && hoverRaw !== undefined && hoverRaw !== grid.missing ? hoverRaw * grid.scale + grid.offset : null;

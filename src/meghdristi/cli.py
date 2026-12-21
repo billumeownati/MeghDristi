@@ -258,6 +258,14 @@ def gazetteer_cmd(force: bool = typer.Option(False, help="Re-download.")) -> Non
     typer.echo(f"{len(df)} places: {df['kind'].value_counts().to_dict()}")
 
 
+@data_app.command("web-boundaries")
+def web_boundaries_cmd() -> None:
+    """Simplified India outline and state lines for the website (web/public/data/india-boundaries.json)."""
+    from meghdristi.data.boundaries_web import write_boundaries
+
+    typer.echo(str(write_boundaries()))
+
+
 @data_app.command("catalog-check")
 def catalog_check_cmd() -> None:
     """List raw files that are missing from data/catalog.yaml (e.g. after an interrupted download)."""

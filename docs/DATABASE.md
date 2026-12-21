@@ -38,7 +38,11 @@ cells and places, and refuses to run once real forecasts exist unless `--force` 
 - The site reads only the newest `forecast_issues` row with `status = 'live'` (view `latest_issue`). The mock issue is
   dated 2000-01-01, so the first real issue replaces it automatically.
 - Never edit an applied migration (its checksum is stored); add `0002_*.sql` instead.
-- The boundary files are community-made stand-ins (DataMeet) until Survey of India data is available.
+- Boundaries come from DataMeet (community-made; the composite outline follows India's official claim, extent
+  68.1-97.4 E, 6.7-37.1 N). Survey of India data was not obtainable, so DataMeet is the working source, credited on the
+  site and not presented as official. Google Maps data and tiles are not an option: their terms forbid extracting
+  geometry, and they draw India's border differently by viewer location. If SoI data ever becomes available, swap the
+  files in `data/raw/boundaries` and rerun `meghdristi db seed` and `meghdristi data web-boundaries`.
 
 ## Place search and point forecast
 
