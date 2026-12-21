@@ -1,8 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { dayNumber, leadDate, weekdayShort } from "@/lib/dates";
 import { PointSchema, type PointLead } from "@/lib/schema";
 import { useMapStore } from "@/lib/store";
+import { useLatest } from "@/lib/use-latest";
 import { VARIABLE_META } from "@/lib/variables";
 
 class NoForecast extends Error {}
@@ -16,12 +18,17 @@ function pct(v: number, lo: number, hi: number): number {
   return hi > lo ? Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100)) : 50;
 }
 
-function LeadRow({ row, lo, hi, digits, active }: { row: PointLead; lo: number; hi: number; digits: number; active: boolean }) {
+function dayLabel(issue: string | undefined, lead: number): string {
+  const d = leadDate(issue, lead);
+  return d ? `${weekdayShort(d)} ${dayNumber(d)}` : `Day ${lead}`;
+}
+
+function LeadRow({ row, lo, hi, digits, active, label }: { row: PointLead; lo: number; hi: number; digits: number; active: boolean; label: string }) {
   const hasBand = row.p10 !== null && row.p90 !== null;
   return (
-    <tr className={active ? "bg-white/10" : ""}>
-      <th scope="row" className="whitespace-nowrap py-1 pl-1 pr-2 text-left font-normal text-white/60">
-        Day {row.lead}
+    <tr className={active ? "bg-sky-400/15" : ""}>
+      <th scope="row" className="whitespace-nowrap py-1 pl-1 pr-2 text-left font-normal text-slate-400">
+        {label}
       </th>
       <td className="w-full pr-2">
         <div className="relative h-3" aria-hidden="true">
@@ -52,6 +59,7 @@ function LeadRow({ row, lo, hi, digits, active }: { row: PointLead; lo: number; 
 export function PointPanel() {
   const { point, variable, lead, set } = useMapStore();
   const meta = VARIABLE_META[variable];
+  const issue = useLatest().data?.issue;
 
   const { data, isPending, error } = useQuery({
     queryKey: ["point", point?.lat, point?.lon],
@@ -77,26 +85,26 @@ export function PointPanel() {
   return (
     <section
       aria-label="Forecast for the selected place"
-      className="absolute bottom-4 right-4 z-10 w-[min(20rem,calc(100vw-2rem))] rounded-lg bg-black/75 p-4 text-sm text-white backdrop-blur"
+      className="absolute bottom-4 right-3 z-10 w-[min(20.5rem,calc(100vw-1.5rem))] rounded-2xl border border-white/10 bg-slate-950/75 p-4 text-sm text-slate-100 shadow-2xl shadow-black/50 backdrop-blur-xl"
     >
       <div className="mb-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="truncate text-base font-semibold leading-tight">{title}</h2>
-          {where && <p className="truncate text-xs text-white/60">{where}</p>}
+          {where && <p className="truncate text-xs text-slate-400">{where}</p>}
         </div>
         <button
           type="button"
           aria-label="Close forecast panel"
           onClick={() => set({ point: null })}
-          className="h-6 w-6 shrink-0 rounded bg-white/10 text-xs hover:bg-white/20"
+          className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs text-slate-400 transition hover:bg-white/10 hover:text-white"
         >
           ✕
         </button>
       </div>
 
-      {isPending && <p className="py-4 text-xs text-white/60">Loading…</p>}
+      {isPending && <p className="py-4 text-xs text-slate-400">Loading…</p>}
       {error instanceof NoForecast && (
-        <p className="py-2 text-xs text-white/70">
+        <p className="py-2 text-xs text-slate-300">
           No forecast here: the grid covers India&apos;s land only (not open sea, neighbouring countries or the smallest islands).
         </p>
       )}
@@ -108,26 +116,26 @@ export function PointPanel() {
 
       {data && (
         <>
-          <p className="mb-1 text-xs text-white/70">
+          <p className="mb-1 text-xs text-slate-300">
             {meta.label} ({meta.unit}) · cell {data.cell.lat.toFixed(2)}°N {data.cell.lon.toFixed(2)}°E
             {data.cell.elevationM !== null ? `, ${data.cell.elevationM} m` : ""}
           </p>
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-white/45">
+              <tr className="text-slate-500">
                 <th className="pl-1 text-left font-normal" />
                 <th className="text-left font-normal">
                   <span className="text-amber-300">▮</span> P50 · <span className="text-amber-400/60">▬</span> P10–P90
                 </th>
-                <th className="pr-1 text-right font-normal">P50</th>
-                <th className="pr-1 text-right font-normal">
+                <th className="whitespace-nowrap pr-2 text-right font-normal">P50</th>
+                <th className="whitespace-nowrap pr-1 text-right font-normal">
                   <span className="text-sky-300">●</span> ECMWF
                 </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <LeadRow key={r.lead} row={r} lo={lo} hi={hi} digits={digits} active={r.lead === lead} />
+                <LeadRow key={r.lead} row={r} lo={lo} hi={hi} digits={digits} active={r.lead === lead} label={dayLabel(issue, r.lead)} />
               ))}
             </tbody>
           </table>

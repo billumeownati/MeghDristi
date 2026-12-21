@@ -3,11 +3,11 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import { useQuery } from "@tanstack/react-query";
-import { GeoJsonLayer, PolygonLayer } from "deck.gl";
+import { BitmapLayer, GeoJsonLayer, PolygonLayer } from "deck.gl";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Map as MapView, Marker, useControl, type MapRef } from "react-map-gl/maplibre";
+import { Map as MapView, Marker, NavigationControl, useControl, type MapRef } from "react-map-gl/maplibre";
 import { setWorkerUrl, type StyleSpecification } from "maplibre-gl";
-import { colorFor } from "@/lib/colors";
+import { buildRaster } from "@/lib/raster";
 import { CellsSchema, GridSchema } from "@/lib/schema";
 import { useMapStore } from "@/lib/store";
 import { useEffectiveProduct } from "@/lib/use-latest";
@@ -25,7 +25,7 @@ setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 const BLANK_STYLE: StyleSpecification = {
   version: 8,
   sources: {},
-  layers: [{ id: "bg", type: "background", paint: { "background-color": "#0b1220" } }],
+  layers: [{ id: "bg", type: "background", paint: { "background-color": "#070d1a" } }],
 };
 
 function DeckOverlay(props: ConstructorParameters<typeof MapboxOverlay>[0]) {
@@ -86,26 +86,61 @@ export default function ForecastMap() {
     set({ point: { ...point, fly: false } });
   }, [mapReady, point, set]);
 
+  // The smooth picture of the forecast: rebuilt only when the grid or the outline changes.
+  const raster = useMemo(
+    () => (cells && grid ? buildRaster(cells, grid, VARIABLE_META[grid.variable], boundaries) : null),
+    [cells, grid, boundaries],
+  );
+
   const layers = useMemo(() => {
     if (!cells || !grid) return [];
-    const m = VARIABLE_META[grid.variable];
-    const lines = boundaries
-      ? [
-          new GeoJsonLayer({
-            id: "boundaries",
-            data: boundaries,
-            filled: false,
-            stroked: true,
-            pickable: false,
-            lineWidthUnits: "pixels",
-            getLineWidth: (f: GeoJSON.Feature) => (f.properties?.kind === "outline" ? 1.6 : 0.6),
-            getLineColor: (f: GeoJSON.Feature) => (f.properties?.kind === "outline" ? [240, 244, 250, 235] : [240, 244, 250, 90]),
-          }),
-        ]
-      : [];
+    const outline = boundaries?.features.filter((f) => f.properties?.kind === "outline");
+    const isOutline = (f: GeoJSON.Feature) => f.properties?.kind === "outline";
     return [
+      // Land under the data, so cells without a value (for example mountains for temperature) still read as land.
+      ...(outline?.length
+        ? [
+            new GeoJsonLayer({
+              id: "land",
+              data: { type: "FeatureCollection", features: outline } as GeoJSON.FeatureCollection,
+              filled: true,
+              stroked: false,
+              pickable: false,
+              getFillColor: [58, 64, 78, 255],
+            }),
+          ]
+        : []),
+      ...(raster
+        ? [
+            new BitmapLayer({
+              id: "forecast",
+              image: raster.canvas,
+              bounds: raster.bounds,
+              pickable: false,
+              opacity: 0.96,
+            }),
+          ]
+        : []),
+      ...(boundaries
+        ? [
+            // State lines, then the crisp outline.
+            new GeoJsonLayer({
+              id: "boundaries",
+              data: boundaries,
+              filled: false,
+              stroked: true,
+              pickable: false,
+              lineWidthUnits: "pixels",
+              jointRounded: true,
+              capRounded: true,
+              getLineWidth: (f: GeoJSON.Feature) => (isOutline(f) ? 1.2 : 0.5),
+              getLineColor: (f: GeoJSON.Feature) => (isOutline(f) ? [232, 238, 248, 215] : [255, 255, 255, 62]),
+            }),
+          ]
+        : []),
+      // Invisible cells on top: they only catch the pointer (value tooltip and the highlighted cell).
       new PolygonLayer<number>({
-        id: "grid",
+        id: "cells",
         data: indices,
         getPolygon: (i) => {
           const lat = cells.lat[i];
@@ -117,19 +152,16 @@ export default function ForecastMap() {
             [lon - half, lat + half],
           ];
         },
-        getFillColor: (i) =>
-          grid.values[i] === grid.missing ? [0, 0, 0, 0] : colorFor(m, grid.values[i] * grid.scale + grid.offset),
+        getFillColor: (i) => (grid.values[i] === grid.missing ? [0, 0, 0, 0] : [0, 0, 0, 1]),
+        updateTriggers: { getFillColor: [grid] },
         stroked: false,
         pickable: true,
         autoHighlight: true,
-        highlightColor: [255, 255, 255, 90],
-        updateTriggers: { getFillColor: [grid] },
-        transitions: { getFillColor: 250 },
+        highlightColor: [255, 255, 255, 46],
         onHover: (info) => setHover(info.index >= 0 ? { x: info.x, y: info.y, index: info.index } : null),
       }),
-      ...lines,
     ];
-  }, [cells, grid, indices, half, boundaries]);
+  }, [cells, grid, indices, half, boundaries, raster]);
 
   const hoverRaw = hover && grid ? grid.values[hover.index] : undefined;
   const hoverValue = hover && grid && hoverRaw !== undefined && hoverRaw !== grid.missing ? hoverRaw * grid.scale + grid.offset : null;
@@ -149,41 +181,47 @@ export default function ForecastMap() {
             },
           })
         }
-        initialViewState={{ longitude: 82.5, latitude: 22.5, zoom: 3.9 }}
+        initialViewState={{ longitude: 82.5, latitude: 22.5, zoom: window.innerWidth < 640 ? 3 : 3.9 }}
         minZoom={3}
         maxZoom={9}
         mapStyle={BLANK_STYLE}
         style={{ width: "100%", height: "100%" }}
         attributionControl={false}
       >
+        <NavigationControl position="top-right" showCompass={false} />
         <DeckOverlay interleaved={false} layers={layers} />
         {point && (
-          <Marker longitude={point.lon} latitude={point.lat} anchor="center">
-            <div className="h-4 w-4 rounded-full border-2 border-white bg-black/50 shadow ring-2 ring-black/50" />
+          <Marker longitude={point.lon} latitude={point.lat} anchor="center" style={{ zIndex: 10 }}>
+            <div className="relative h-4 w-4">
+              <span className="absolute inset-0 animate-ping rounded-full bg-sky-300/60" />
+              <span className="absolute inset-0 rounded-full border-2 border-white bg-sky-500 shadow-lg shadow-black/50" />
+            </div>
           </Marker>
         )}
       </MapView>
 
-      <Controls loading={gridQ.isFetching} />
-      <Legend meta={meta} />
+      <Controls loading={gridQ.isFetching}>
+        <Legend meta={meta} />
+      </Controls>
       <PointPanel />
 
       {hover && hoverValue !== null && cells && (
         <div
-          className="pointer-events-none absolute z-20 rounded-md bg-black/80 px-2.5 py-1.5 text-xs text-white shadow"
-          style={{ left: hover.x + 12, top: hover.y + 12 }}
+          className="pointer-events-none absolute z-20 rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2 text-xs text-slate-100 shadow-xl shadow-black/40 backdrop-blur"
+          style={{ left: hover.x + 14, top: hover.y + 14 }}
         >
-          <div className="font-medium">
-            {hoverValue.toFixed(1)} {meta.unit}
+          <div className="text-base font-semibold tabular-nums">
+            {hoverValue.toFixed(1)} <span className="text-xs font-normal text-slate-400">{meta.unit}</span>
           </div>
-          <div className="text-white/60">
+          <div className="text-slate-400">
             {cells.lat[hover.index].toFixed(2)}°N, {cells.lon[hover.index].toFixed(2)}°E
           </div>
+          <div className="mt-1 text-[10px] uppercase tracking-wide text-slate-500">Click for 7-day forecast</div>
         </div>
       )}
 
       {(cellsQ.isError || gridQ.isError) && (
-        <div role="alert" className="absolute left-1/2 top-16 z-30 -translate-x-1/2 rounded bg-red-900 px-3 py-2 text-sm text-white">
+        <div role="alert" className="absolute left-1/2 top-16 z-30 -translate-x-1/2 rounded-xl bg-red-950/90 px-4 py-2 text-sm text-red-100 shadow-lg ring-1 ring-red-400/30">
           Could not load forecast data. Please try again.
         </div>
       )}

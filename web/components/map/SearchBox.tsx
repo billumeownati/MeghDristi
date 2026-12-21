@@ -83,8 +83,8 @@ export function SearchBox() {
   }
 
   return (
-    <div className="relative mb-3">
-      <label className="mb-1 block text-xs text-white/70" htmlFor="place-search">
+    <div className="relative mb-4">
+      <label className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400" htmlFor="place-search">
         Search a place
       </label>
       <input
@@ -108,14 +108,14 @@ export function SearchBox() {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className="w-full rounded bg-white/10 px-2 py-1.5 text-sm placeholder:text-white/40"
+        className="w-full rounded-xl border border-white/5 bg-white/5 px-3 py-2 text-sm outline-none transition placeholder:text-slate-500 focus:border-sky-300/50 focus:bg-white/10"
       />
       {showList && (
         <ul
           id={listId}
           role="listbox"
           aria-label="Matching places"
-          className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-md bg-neutral-900 py-1 text-sm shadow-lg ring-1 ring-white/15"
+          className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-xl bg-slate-900 py-1 text-sm shadow-2xl ring-1 ring-white/15"
         >
           {results.map((p, i) => (
             <li

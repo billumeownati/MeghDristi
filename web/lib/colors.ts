@@ -34,3 +34,12 @@ export function legendGradient(meta: VariableMeta): string {
   const parts = meta.stops.map((c, k) => `${c} ${(Math.pow(k / n, 2) * 100).toFixed(1)}%`);
   return `linear-gradient(to right, ${parts.join(", ")})`;
 }
+
+/** Five evenly spaced labels along the colour bar (in colour space, so they follow a sqrt scale too). */
+export function legendTicks(meta: VariableMeta): { at: number; label: string }[] {
+  const [lo, hi] = meta.domain;
+  return [0, 0.25, 0.5, 0.75, 1].map((t) => {
+    const v = lo + (meta.sqrt ? t * t : t) * (hi - lo);
+    return { at: t * 100, label: Math.abs(v) < 10 && !Number.isInteger(v) ? v.toFixed(1) : String(Math.round(v)) };
+  });
+}

@@ -9,6 +9,8 @@ export const LEADS = [1, 2, 3, 4, 5, 6, 7] as const;
 export interface VariableMeta {
   id: VariableId;
   label: string;
+  /** Short name for the variable buttons. */
+  short: string;
   unit: string;
   /** Colour-scale domain in physical units. */
   domain: [number, number];
@@ -20,54 +22,64 @@ export interface VariableMeta {
   scale: number;
 }
 
+// Colour scales are made for a dark map: low values stay dim or cool, high values get brighter or hotter.
+// Temperature uses one palette for both variables so a colour means the same thing on either map.
+const TEMPERATURE_STOPS = ["#2b4c9b", "#3f8fc9", "#8fd1d6", "#f3f0b0", "#f6b95b", "#e8693a", "#a3122f"];
+
 export const VARIABLE_META: Record<VariableId, VariableMeta> = {
   tmax: {
     id: "tmax",
     label: "Max temperature",
+    short: "Max temp",
     unit: "°C",
-    domain: [20, 48],
-    stops: ["#000004", "#420a68", "#932667", "#dd513a", "#fca50a", "#fcffa4"],
+    domain: [10, 46],
+    stops: TEMPERATURE_STOPS,
     scale: 0.01,
   },
   tmin: {
     id: "tmin",
     label: "Min temperature",
+    short: "Min temp",
     unit: "°C",
-    domain: [0, 32],
-    stops: ["#440154", "#3b528b", "#21908d", "#5dc863", "#fde725"],
+    domain: [0, 36],
+    stops: TEMPERATURE_STOPS,
     scale: 0.01,
   },
   rain: {
     id: "rain",
     label: "Rainfall",
+    short: "Rain",
     unit: "mm/day",
     domain: [0, 100],
-    stops: ["#ffffd9", "#c7e9b4", "#41b6c4", "#225ea8", "#081d58"],
+    stops: ["#18365f", "#21649f", "#2aa5b8", "#8fd45f", "#f4d03f", "#ee6a2f", "#b0125b"],
     sqrt: true,
     scale: 0.1,
   },
   rh: {
     id: "rh",
     label: "Relative humidity",
+    short: "Humidity",
     unit: "%",
     domain: [10, 100],
-    stops: ["#8c510a", "#d8b365", "#f6e8c3", "#5ab4ac", "#01665e"],
+    stops: ["#b07a3b", "#d9b36c", "#efe2b8", "#7cc6bd", "#1f8a8a", "#0b4f6c"],
     scale: 0.1,
   },
   wind: {
     id: "wind",
     label: "10 m wind speed",
+    short: "Wind",
     unit: "m/s",
     domain: [0, 15],
-    stops: ["#fcfbfd", "#bcbddc", "#807dba", "#54278f", "#3f007d"],
+    stops: ["#1a2440", "#2b5f9e", "#22a6a6", "#9bd96a", "#f7f5a6"],
     scale: 0.01,
   },
   mslp: {
     id: "mslp",
     label: "Sea-level pressure",
+    short: "Pressure",
     unit: "hPa",
     domain: [990, 1020],
-    stops: ["#2166ac", "#f7f7f7", "#b2182b"],
+    stops: ["#2b6cb0", "#9cc3e6", "#f1f0ec", "#eba57d", "#b2182b"],
     scale: 0.1,
   },
 };
