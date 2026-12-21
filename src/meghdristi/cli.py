@@ -229,6 +229,16 @@ def models_baselines_cmd(
     typer.echo(str(write_report(run_scorecard(leads=lead_list, with_nwp=not no_nwp, ml_leads=ml))))
 
 
+@models_app.command("quantiles")
+def models_quantiles_cmd() -> None:
+    """Forecast bands (P10-P90) from LightGBM quantile models, conformally calibrated; scored with pinball/coverage."""
+    from meghdristi.models.quantiles import run_quantiles
+    from meghdristi.models.quantiles_report import write_quantile_report
+
+    scores, tests = run_quantiles()
+    typer.echo(str(write_quantile_report(scores, tests)))
+
+
 @models_app.command("ablation")
 def models_ablation_cmd() -> None:
     """Drop one input group at a time from the LightGBM post-processing; writes reports/baselines_ablation.csv."""

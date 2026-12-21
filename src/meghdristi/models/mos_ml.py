@@ -30,6 +30,7 @@ import pandas as pd
 
 from meghdristi.config import data_dir
 from meghdristi.evaluation.splits import EMBARGO_DAYS, rolling_origin_months
+from meghdristi.models import nwp as N
 from meghdristi.models.baselines import TWO_PI, solve_ridge
 from meghdristi.models.nwp import MOS_LAMBDA, NwpData
 
@@ -218,3 +219,49 @@ def run_mos_cv(
             store("ridge_blocked", te_b, _fit_predict_ridge(feats.iloc[tr_b], table.z_obs[tr_b], feats.iloc[te_b]))
             store("lgbm_blocked", te_b, boosted.fit_predict(lg.iloc[tr_b], table.z_obs[tr_b], lg.iloc[te_b]))
     return out, boosted.mean_importance()
+
+
+@dataclass
+class Setup:
+    """Everything a post-processing experiment needs for one (variable, lead), all on the NWP calendar."""
+
+    variable: str
+    lead: int
+    rain: bool
+    table: MosTable
+    nwp: NwpData
+    obs: np.ndarray  # (days, locations)
+    clim: np.ndarray
+    window: np.ndarray  # (days,) True inside the scored period
+    low: np.ndarray  # (1, locations) True below 1000 m
+
+
+def iter_setups(leads: tuple[int, ...], variables: tuple[str, ...], window: tuple[str, str]):
+    """Yield a `Setup` per (variable, lead): the shared preparation of the scorecard, the ablation and the quantiles."""
+    from meghdristi.evaluation.splits import TRAIN, check_periods, period_mask
+    from meghdristi.models import baselines as B
+    from meghdristi.models.truth import load_truth
+
+    check_periods()
+    truth = load_truth(variables=variables)
+    dates = truth.dates
+    train_idx = np.flatnonzero(period_mask(dates, TRAIN))
+    nwp = N.load_nwp(truth.cells, NWP_VARIABLES)
+    cids = nwp.cell_ids
+    pos = dates.get_indexer(nwp.dates)
+    cells = truth.cells.iloc[cids].reset_index(drop=True)
+    in_window = np.asarray((nwp.dates >= pd.Timestamp(window[0])) & (nwp.dates <= pd.Timestamp(window[1])))
+    low = (cells["elev_mean"].to_numpy() < 1000)[None, :]
+    for var in variables:
+        rain = var == "rain"
+        obs = truth.data[var]
+        k = B.choose_harmonics(obs, dates, var)
+        clim = B.Climatology(k, non_negative=rain).fit(obs[train_idx], dates[train_idx])
+        clim_all = clim.predict(dates)
+        z = ((obs - clim_all) / clim.sigma[None, :]).astype(np.float32)
+        for lead in leads:
+            src = B.source_index(pos, lead)
+            z_src = np.where((src >= 0)[:, None], z[np.maximum(src, 0)][:, cids], np.nan)
+            obs_n, clim_n = obs[pos][:, cids], clim_all[pos][:, cids]
+            table = build_table(var, lead, nwp, obs_n, clim_n, clim.sigma[cids], z_src, cells)
+            yield Setup(var, lead, rain, table, nwp, obs_n, clim_n, in_window, low)

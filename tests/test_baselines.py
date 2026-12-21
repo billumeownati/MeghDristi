@@ -290,3 +290,54 @@ def test_blocked_cv_never_trains_on_the_held_out_block():
     np.testing.assert_allclose(a["lgbm_blocked"][dec][:, cols], b["lgbm_blocked"][dec][:, cols], rtol=1e-6, atol=1e-6)
     np.testing.assert_allclose(a["ridge_blocked"][dec][:, cols], b["ridge_blocked"][dec][:, cols], rtol=1e-6, atol=1e-6)
     assert np.isfinite(a["lgbm_blocked"][dec][:, cols]).any()
+
+
+# --- quantile forecasts ---------------------------------------------------------------------------------------------
+
+
+def test_pinball_and_coverage_by_hand():
+    from meghdristi.models import quantiles as Q
+
+    # one day, one location, observation 3; every quantile predicted as 1: diff = +2, so pinball = tau * 2
+    q = np.ones((5, 1, 1))
+    d = Q.day_losses(q, np.array([[3.0]]), np.array([[True]]))
+    np.testing.assert_allclose(d.pin_sum[:, 0], np.array(Q.TAUS) * 2.0)
+    assert d.cover50[0] == 0 and d.cover80[0] == 0 and d.n[0] == 1
+    assert Q.quantile_score(d) == pytest.approx(2.0 * np.mean(np.array(Q.TAUS) * 2.0))
+    # invalid pairs contribute nothing
+    d2 = Q.day_losses(q, np.array([[3.0]]), np.array([[False]]))
+    assert d2.n[0] == 0 and d2.pin_sum.sum() == 0
+
+
+def test_conformal_shift_widens_a_too_narrow_band_to_the_nominal_coverage():
+    from meghdristi.models import quantiles as Q
+
+    rng = np.random.default_rng(1)
+    y = rng.normal(0, 1, 4000)
+    narrow = np.stack([np.full(y.size, v) for v in (-0.5, -0.2, 0.0, 0.2, 0.5)])  # true 80% half-width is 1.28
+    shift = Q.conformal_shift(narrow[:, :2000], y[:2000])
+    assert shift[4] > 0.5 and shift[0] < -0.5 and shift[2] == 0
+    q = narrow[:, 2000:] + shift[:, None]
+    cover80 = np.mean((y[2000:] >= q[0]) & (y[2000:] <= q[4]))
+    cover50 = np.mean((y[2000:] >= q[1]) & (y[2000:] <= q[3]))
+    assert cover80 == pytest.approx(0.8, abs=0.03) and cover50 == pytest.approx(0.5, abs=0.03)
+
+
+def test_quantile_cv_has_no_crossing_and_ignores_future_labels():
+    pytest.importorskip("lightgbm")
+    from meghdristi.models import mos_ml as ML
+    from meghdristi.models import quantiles as Q
+
+    table, dates = _synthetic_table()
+    a = Q.run_quantile_cv(table, dates, 1, "2024-12", "2025-01", False)
+    changed = table.z_obs.copy()
+    changed[dates[table.day] >= pd.Timestamp("2024-12-01")] += 50.0
+    table2 = ML.MosTable(**{**table.__dict__, "z_obs": changed})
+    b = Q.run_quantile_cv(table2, dates, 1, "2024-12", "2024-12", False)
+    dec = (dates >= "2024-12-01") & (dates <= "2024-12-31")
+    for m in ("lgbm_time", "lgbm_time_cal", "lgbm_blocked_cal", "ridge_spread", "climatology"):
+        assert np.isfinite(a[m][:, dec]).any(), m
+        np.testing.assert_allclose(a[m][:, dec], b[m][:, dec], rtol=1e-5, atol=1e-5, err_msg=m)
+        got = a[m][:, dec]
+        ok = np.isfinite(got).all(axis=0)
+        assert (np.diff(got[:, ok], axis=0) >= -1e-6).all(), f"{m} quantiles cross"
