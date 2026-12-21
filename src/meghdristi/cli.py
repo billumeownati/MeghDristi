@@ -13,6 +13,8 @@ qc_app = typer.Typer(help="Data quality control.", no_args_is_help=True)
 app.add_typer(qc_app, name="qc")
 db_app = typer.Typer(help="Postgres (Neon): migrations and seed data.", no_args_is_help=True)
 app.add_typer(db_app, name="db")
+eda_app = typer.Typer(help="Exploratory analysis.", no_args_is_help=True)
+app.add_typer(eda_app, name="eda")
 
 
 @app.callback()
@@ -206,6 +208,14 @@ def db_seed_cmd(
         if only in {"", "mock"}:
             typer.echo(f"mock forecast: {seed_mock(conn)}")
         conn.commit()
+
+
+@eda_app.command("imd")
+def eda_imd_cmd() -> None:
+    """IMD cube: climatologies, distributions, autocorrelation, EOFs, case studies; writes reports/eda_imd.md."""
+    from meghdristi.stats.eda_report import run_eda, write_report
+
+    typer.echo(str(write_report(run_eda())))
 
 
 @data_app.command("catalog-check")
