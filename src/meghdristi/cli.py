@@ -13,6 +13,8 @@ qc_app = typer.Typer(help="Data quality control.", no_args_is_help=True)
 app.add_typer(qc_app, name="qc")
 db_app = typer.Typer(help="Postgres (Neon): migrations and seed data.", no_args_is_help=True)
 app.add_typer(db_app, name="db")
+models_app = typer.Typer(help="Baseline and forecast models.", no_args_is_help=True)
+app.add_typer(models_app, name="models")
 eda_app = typer.Typer(help="Exploratory analysis.", no_args_is_help=True)
 app.add_typer(eda_app, name="eda")
 
@@ -210,6 +212,19 @@ def db_seed_cmd(
         if only in {"", "mock"}:
             typer.echo(f"mock forecast: {seed_mock(conn)}")
         conn.commit()
+
+
+@models_app.command("baselines")
+def models_baselines_cmd(
+    leads: str = typer.Option("1,2,3,4,5,6,7", help="Comma-separated lead days."),
+    no_nwp: bool = typer.Option(False, "--no-nwp", help="Skip the ECMWF comparison (part B)."),
+) -> None:
+    """Score climatology, persistence, ridge and the ECMWF baselines; writes reports/baselines.md."""
+    from meghdristi.models.scorecard import run_scorecard
+    from meghdristi.models.scorecard_report import write_report
+
+    lead_list = tuple(int(x) for x in leads.split(",") if x.strip())
+    typer.echo(str(write_report(run_scorecard(leads=lead_list, with_nwp=not no_nwp))))
 
 
 @eda_app.command("imd")
