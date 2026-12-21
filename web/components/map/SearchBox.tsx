@@ -28,7 +28,8 @@ function subtitle(p: Place): string {
     .join(" · ");
 }
 
-export function SearchBox() {
+export function SearchBox({ variant = "field" }: { variant?: "field" | "pill" }) {
+  const pill = variant === "pill";
   const set = useMapStore((s) => s.set);
   const pointName = useMapStore((s) => s.point?.name ?? null);
   const listId = useId();
@@ -63,6 +64,7 @@ export function SearchBox() {
     setText(p.name);
     setOpen(false);
     setActive(-1);
+    (document.activeElement as HTMLElement | null)?.blur(); // closes the phone keyboard
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -83,8 +85,8 @@ export function SearchBox() {
   }
 
   return (
-    <div className="relative mb-5">
-      <label className="mb-2 block text-xs font-medium text-muted" htmlFor="place-search">
+    <div className={pill ? "relative min-w-0 flex-1" : "relative mb-5"}>
+      <label className={pill ? "sr-only" : "mb-2 block text-xs font-medium text-muted"} htmlFor="place-search">
         Search a place
       </label>
       <input
@@ -98,7 +100,7 @@ export function SearchBox() {
         autoComplete="off"
         spellCheck={false}
         maxLength={60}
-        placeholder="Town, district or state"
+        placeholder={pill ? "Search a place in India" : "Town, district or state"}
         value={text}
         onChange={(e) => {
           setText(e.target.value);
@@ -108,14 +110,20 @@ export function SearchBox() {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20"
+        className={
+          pill
+            ? "w-full bg-transparent py-2 text-base text-ink outline-none placeholder:text-muted" // 16 px: iOS zooms smaller inputs
+            : "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20"
+        }
       />
       {showList && (
         <ul
           id={listId}
           role="listbox"
           aria-label="Matching places"
-          className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-lg bg-surface py-1 text-sm text-ink shadow-lg ring-1 ring-line"
+          className={`absolute top-full z-30 max-h-[50dvh] overflow-auto rounded-lg bg-surface py-1 text-sm text-ink shadow-lg ring-1 ring-line ${
+            pill ? "-left-11 -right-3 mt-3" : "inset-x-0 mt-1"
+          }`}
         >
           {results.map((p, i) => (
             <li

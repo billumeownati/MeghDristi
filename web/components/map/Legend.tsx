@@ -2,18 +2,17 @@
 
 import { issueLabel } from "@/lib/dates";
 import { legendGradient, legendTicks } from "@/lib/colors";
-import { useMapStore } from "@/lib/store";
 import { useEffectiveProduct, useLatest } from "@/lib/use-latest";
 import type { VariableMeta } from "@/lib/variables";
+import { CARD } from "./parts";
 
-export function Legend({ meta }: { meta: VariableMeta }) {
+export function Legend({ meta, bare = false }: { meta: VariableMeta; bare?: boolean }) {
   const { product } = useEffectiveProduct();
-  const hasPoint = useMapStore((s) => s.point !== null);
   const latest = useLatest().data;
   const temperature = meta.id === "tmax" || meta.id === "tmin";
   const issued = issueLabel(latest?.issue);
   return (
-    <div className={`rounded-xl ${hasPoint ? "max-sm:hidden" : ""} bg-surface p-3.5 text-ink shadow-[0_1px_2px_rgba(60,64,67,0.3),0_2px_6px_2px_rgba(60,64,67,0.15)]`}>
+    <div className={bare ? "text-ink" : `rounded-xl p-3.5 text-ink ${CARD}`}>
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <span className="text-[13px] font-semibold">{meta.label}</span>
         <span className="text-xs text-muted">{meta.unit}</span>
@@ -32,10 +31,12 @@ export function Legend({ meta }: { meta: VariableMeta }) {
       </div>
       {temperature && product === "ml_p50" && (
         <p className="mt-1.5 text-[11px] leading-snug text-muted">
-          Grey: no MeghDristi temperature above 1,000 m (the observations are unreliable there). Raw ECMWF shows it.
+          {bare
+            ? "Grey: no MeghDristi temperature above 1,000 m."
+            : "Grey: no MeghDristi temperature above 1,000 m (the observations are unreliable there). Raw ECMWF shows it."}
         </p>
       )}
-      {issued && (
+      {!bare && issued && (
         <p className="mt-2 border-t border-line pt-2 text-[11px] text-muted">
           Issued {issued}
           {latest && !latest.isMock ? ` · ${latest.modelVersion}` : ""}
@@ -43,9 +44,11 @@ export function Legend({ meta }: { meta: VariableMeta }) {
       )}
       <details className="group mt-1.5 text-[11px] text-muted">
         <summary className="cursor-pointer select-none list-none text-muted transition hover:text-ink">
-          <span className="inline-block transition-transform group-open:rotate-90">›</span> Data &amp; credits
+          <span className="inline-block transition-transform group-open:rotate-90">›</span>{" "}
+          {bare && issued ? `Issued ${issued} · Details` : "Data & credits"}
         </summary>
         <p className="mt-1.5 leading-snug">
+          {bare && latest && !latest.isMock ? `Model ${latest.modelVersion}. ` : ""}
           Boundaries: DataMeet community data (CC0, CC BY 2.5 India), not Survey of India data; for orientation only. Weather: ECMWF IFS open
           data via{" "}
           <a href="https://open-meteo.com/" className="underline underline-offset-2 hover:text-ink" target="_blank" rel="noreferrer">

@@ -22,7 +22,8 @@ from meghdristi.models.operational import PRODUCT, TARGETS, OperationalModels
 
 log = logging.getLogger(__name__)
 
-LEADS = tuple(range(1, 8))
+LEADS = tuple(range(1, 8))  # days with the MeghDristi correction (tomorrow .. day 7)
+TODAY = 0  # the issue day: raw ECMWF only, the correction model is trained for days 1-7
 IST = "Asia/Kolkata"
 MIN_VALID_SHARE = 0.9  # refuse to publish a layer with more than 10% missing cells
 MIN_VALID_SHARE_ML_TEMPERATURE = 0.8  # the MeghDristi temperature layers leave out cells above 1,000 m (~15%)
@@ -39,12 +40,14 @@ def build_grids(
 ) -> dict[tuple[str, int, str], np.ndarray]:
     """{(variable, lead, product): (cells,) in website units}. Day 0 of `dates` is the issue day."""
     grids: dict[tuple[str, int, str], np.ndarray] = {}
-    for lead in LEADS:
+    for lead in (TODAY, *LEADS):
         valid = dates[lead]
         today = {v: raw[v][:, lead] for v in live.VARIABLES}
         for var in live.VARIABLES:
             display = live.to_display(var, today[var])
             grids[(var, lead, "ecmwf_raw")] = np.maximum(display, 0.0) if var == "rain" else display  # tiny negatives
+        if lead == TODAY:
+            continue
         for var in TARGETS:
             q = models.predict(var, lead, valid, today)
             for i, tau in enumerate(sorted(PRODUCT)):

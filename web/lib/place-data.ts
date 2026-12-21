@@ -130,8 +130,8 @@ export async function pointForecast(lat: number, lon: number): Promise<Point | n
     forecast: Object.fromEntries(
       VARIABLES.filter((v) => forecast[v]).map((v) => [
         v,
-        leads.map((lead) => {
-          const s = forecast[v][lead] ?? {};
+        leads.filter((lead) => forecast[v][lead]).map((lead) => {
+          const s = forecast[v][lead];
           return { lead, p10: s.ml_p10 ?? null, p50: s.ml_p50 ?? null, p90: s.ml_p90 ?? null, raw: s.ecmwf_raw ?? null };
         }),
       ]),

@@ -12,9 +12,11 @@ import { CellsSchema, GridSchema } from "@/lib/schema";
 import { useMapStore } from "@/lib/store";
 import { useTheme } from "@/components/theme";
 import { useEffectiveProduct } from "@/lib/use-latest";
+import { useIsMobile } from "@/lib/use-mobile";
 import { VARIABLE_META } from "@/lib/variables";
 import { Controls } from "./Controls";
 import { Legend } from "./Legend";
+import { LocateButton } from "./LocateButton";
 import { PointPanel } from "./PointPanel";
 
 // The bundler relocates maplibre's worker; serve our own copy (scripts/copy-maplibre-worker.mjs).
@@ -45,6 +47,7 @@ export default function ForecastMap() {
   const { variable, lead, point, set } = useMapStore();
   const { product } = useEffectiveProduct();
   const dark = useTheme() === "dark";
+  const isMobile = useIsMobile();
   const mapRef = useRef<MapRef>(null);
   const [mapReady, setMapReady] = useState(false);
   const meta = VARIABLE_META[variable];
@@ -84,9 +87,15 @@ export default function ForecastMap() {
   useEffect(() => {
     if (!mapReady || !point?.fly || !mapRef.current) return;
     const map = mapRef.current;
-    map.flyTo({ center: [point.lon, point.lat], zoom: Math.max(map.getZoom(), 6.5), duration: 1200 });
+    // On a phone the forecast sheet covers the lower part of the screen: keep the place above it.
+    map.flyTo({
+      center: [point.lon, point.lat],
+      zoom: Math.max(map.getZoom(), 6.5),
+      duration: 1200,
+      padding: isMobile ? { top: 110, bottom: 330, left: 0, right: 0 } : { top: 0, bottom: 0, left: 0, right: 0 },
+    });
     set({ point: { ...point, fly: false } });
-  }, [mapReady, point, set]);
+  }, [mapReady, point, set, isMobile]);
 
   // The smooth picture of the forecast: rebuilt only when the grid or the outline changes.
   const raster = useMemo(
@@ -190,7 +199,7 @@ export default function ForecastMap() {
         style={{ width: "100%", height: "100%" }}
         attributionControl={false}
       >
-        <NavigationControl position="top-right" showCompass={false} />
+        {!isMobile && <NavigationControl position="top-right" showCompass={false} />}
         <DeckOverlay interleaved={false} layers={layers} />
         {point && (
           <Marker longitude={point.lon} latitude={point.lat} anchor="center" style={{ zIndex: 10 }}>
@@ -206,6 +215,7 @@ export default function ForecastMap() {
         <Legend meta={meta} />
       </Controls>
       <PointPanel />
+      <LocateButton className="absolute right-[10px] top-[7.75rem] z-10 max-sm:hidden" />
 
       {hover && hoverValue !== null && cells && (
         <div
@@ -218,7 +228,7 @@ export default function ForecastMap() {
           <div className="text-paper/60">
             {cells.lat[hover.index].toFixed(2)}°N, {cells.lon[hover.index].toFixed(2)}°E
           </div>
-          <div className="mt-1 text-[11px] text-paper/50">Click for the 7-day forecast</div>
+          <div className="mt-1 text-[11px] text-paper/50">Click for the forecast of this place</div>
         </div>
       )}
 

@@ -118,3 +118,11 @@ aside {
   scrollbar-width: thin;
   scrollbar-color: rgb(28 27 25 / 0.25) transparent;
 }
+
+/* Horizontally scrolling rows (the variable pills on a phone) without a visible scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

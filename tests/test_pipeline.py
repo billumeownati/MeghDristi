@@ -161,3 +161,20 @@ def test_live_fetch_retries_a_network_timeout(monkeypatch):
     monkeypatch.setattr(live.time, "sleep", lambda s: None)
     assert live._get({}, 0.0) == [{"ok": 1}]
     assert len(calls) == 2
+
+
+def test_today_is_published_as_raw_ecmwf_only():
+    n, days = 6, 8
+    dates = pd.date_range("2026-12-21", periods=days)
+    raw = {v: np.tile(np.arange(days, dtype=float), (n, 1)) for v in live.VARIABLES}
+
+    class FakeModels:
+        def predict(self, var, lead, valid, today):
+            return np.stack([today[var] - 1, today[var], today[var] + 1])
+
+    grids = pipeline.build_grids(dates, raw, FakeModels())
+    assert {p for (_, lead, p) in grids if lead == pipeline.TODAY} == {"ecmwf_raw"}
+    assert {lead for (_, lead, _) in grids} == {0, *pipeline.LEADS}
+    assert (grids[("tmax", 0, "ecmwf_raw")] == 0).all()
+    assert (grids[("tmax", 3, "ml_p50")] == 3).all()
+    pipeline.check_grids(grids, n)

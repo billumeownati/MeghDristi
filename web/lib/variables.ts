@@ -4,7 +4,9 @@ export type VariableId = (typeof VARIABLES)[number];
 export const PRODUCTS = ["ml_p50", "ecmwf_raw"] as const;
 export type ProductId = (typeof PRODUCTS)[number];
 
-export const LEADS = [1, 2, 3, 4, 5, 6, 7] as const;
+/** Lead 0 is the issue day ("Today"): raw ECMWF only. Leads 1-7 also have the MeghDristi correction. */
+export const TODAY = 0;
+export const LEADS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 
 export interface VariableMeta {
   id: VariableId;

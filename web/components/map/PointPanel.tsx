@@ -5,7 +5,9 @@ import { dayNumber, leadDate, weekdayShort } from "@/lib/dates";
 import { PointSchema, type PointLead } from "@/lib/schema";
 import { useMapStore } from "@/lib/store";
 import { useLatest } from "@/lib/use-latest";
-import { VARIABLE_META } from "@/lib/variables";
+import { TODAY, VARIABLE_META } from "@/lib/variables";
+import { LocateButton } from "./LocateButton";
+import { CARD } from "./parts";
 
 class NoForecast extends Error {}
 
@@ -19,16 +21,25 @@ function pct(v: number, lo: number, hi: number): number {
 }
 
 function dayLabel(issue: string | undefined, lead: number): string {
+  if (lead === TODAY) return "Today";
   const d = leadDate(issue, lead);
   return d ? `${weekdayShort(d)} ${dayNumber(d)}` : `Day ${lead}`;
 }
 
-function LeadRow({ row, lo, hi, digits, active, label }: { row: PointLead; lo: number; hi: number; digits: number; active: boolean; label: string }) {
+function LeadRow({ row, lo, hi, digits, active, label, onSelect }: { row: PointLead; lo: number; hi: number; digits: number; active: boolean; label: string; onSelect: () => void }) {
   const hasBand = row.p10 !== null && row.p90 !== null;
   return (
     <tr className={active ? "bg-accent-soft" : ""}>
-      <th scope="row" className="whitespace-nowrap py-1 pl-1.5 pr-2 text-left font-normal text-muted">
-        {label}
+      <th scope="row" className="whitespace-nowrap py-0.5 pl-1 pr-2 text-left font-normal">
+        <button
+          type="button"
+          onClick={onSelect}
+          aria-pressed={active}
+          title="Show this day on the map"
+          className={`rounded px-1 py-1 text-left hover:text-ink max-sm:py-1.5 ${active ? "font-medium text-accent-ink" : "text-muted"}`}
+        >
+          {label}
+        </button>
       </th>
       <td className="w-full pr-2">
         <div className="relative h-3" aria-hidden="true">
@@ -85,8 +96,10 @@ export function PointPanel() {
   return (
     <section
       aria-label="Forecast for the selected place"
-      className="absolute bottom-4 right-3 z-10 w-[min(20.5rem,calc(100vw-1.5rem))] rounded-xl bg-surface p-4 text-sm text-ink shadow-[0_1px_2px_rgba(60,64,67,0.3),0_2px_6px_2px_rgba(60,64,67,0.15)]"
+      className={`absolute z-10 text-sm text-ink max-sm:inset-x-0 max-sm:bottom-0 max-sm:rounded-t-2xl sm:bottom-4 sm:right-3 sm:w-[20.5rem] sm:rounded-xl ${CARD}`}
     >
+      <LocateButton className="absolute -top-14 right-3 sm:hidden" />
+      <div className="p-4 max-sm:max-h-[58dvh] max-sm:overflow-y-auto max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div className="mb-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="truncate text-base font-semibold leading-tight">{title}</h2>
@@ -135,13 +148,26 @@ export function PointPanel() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <LeadRow key={r.lead} row={r} lo={lo} hi={hi} digits={digits} active={r.lead === lead} label={dayLabel(issue, r.lead)} />
+                <LeadRow
+                  key={r.lead}
+                  row={r}
+                  lo={lo}
+                  hi={hi}
+                  digits={digits}
+                  active={r.lead === lead}
+                  label={dayLabel(issue, r.lead)}
+                  onSelect={() => set({ lead: r.lead, playing: false })}
+                />
               ))}
             </tbody>
           </table>
+          {rows.some((r) => r.lead === TODAY) && (
+            <p className="mt-2 text-[11px] leading-snug text-muted">Today is the ECMWF forecast as issued; the corrected value and band start tomorrow.</p>
+          )}
           {data.isMock && <p className="mt-2 text-[11px] text-warn-ink">Placeholder numbers, not a forecast.</p>}
         </>
       )}
+      </div>
     </section>
   );
 }
