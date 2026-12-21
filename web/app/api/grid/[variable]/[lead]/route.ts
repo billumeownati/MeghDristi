@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
-import { mockGrid } from "@/lib/mock";
+import { CACHE, dbError, notFound, ok } from "@/lib/api";
+import { loadGrid } from "@/lib/forecast-data";
 import { isProduct, isVariable, LEADS } from "@/lib/variables";
 
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/grid/[variable]/[lead]">) {
@@ -13,7 +14,11 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/grid/[variab
   }
   if (!isProduct(product)) return Response.json({ error: `unknown product: ${product}` }, { status: 400 });
 
-  return Response.json(mockGrid(variable, leadNum, product), {
-    headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200" },
-  });
+  try {
+    const grid = await loadGrid(variable, leadNum, product);
+    if (!grid) return notFound("no such layer in the live forecast");
+    return ok(grid.data, CACHE.grid, grid.source);
+  } catch (err) {
+    return dbError(err);
+  }
 }

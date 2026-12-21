@@ -31,6 +31,8 @@ export const GridSchema = z.object({
   scale: z.number(),
   offset: z.number(),
   isMock: z.boolean(),
+  /** Raw value that marks a cell with no data (absent in older responses). */
+  missing: z.number().int().optional(),
   values: z.array(z.number().int()),
 });
 export type Grid = z.infer<typeof GridSchema>;

@@ -78,7 +78,8 @@ export default function ForecastMap() {
             [lon - half, lat + half],
           ];
         },
-        getFillColor: (i) => colorFor(m, grid.values[i] * grid.scale + grid.offset),
+        getFillColor: (i) =>
+          grid.values[i] === grid.missing ? [0, 0, 0, 0] : colorFor(m, grid.values[i] * grid.scale + grid.offset),
         stroked: false,
         pickable: true,
         autoHighlight: true,
@@ -90,7 +91,8 @@ export default function ForecastMap() {
     ];
   }, [cells, grid, indices, half]);
 
-  const hoverValue = hover && grid ? grid.values[hover.index] * grid.scale + grid.offset : null;
+  const hoverRaw = hover && grid ? grid.values[hover.index] : undefined;
+  const hoverValue = hover && grid && hoverRaw !== undefined && hoverRaw !== grid.missing ? hoverRaw * grid.scale + grid.offset : null;
 
   return (
     <div className="relative h-dvh w-full">

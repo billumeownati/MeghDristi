@@ -1,15 +1,14 @@
-import { MOCK_ISSUE } from "@/lib/mock";
-import type { ForecastLatest } from "@/lib/schema";
-import { LEADS, PRODUCTS, VARIABLES } from "@/lib/variables";
+import { connection } from "next/server";
+import { CACHE, dbError, ok } from "@/lib/api";
+import { loadLatest } from "@/lib/forecast-data";
 
 export async function GET() {
-  const body: ForecastLatest = {
-    issue: MOCK_ISSUE,
-    modelVersion: "mock-0",
-    isMock: true,
-    variables: [...VARIABLES],
-    leads: [...LEADS],
-    products: [...PRODUCTS],
-  };
-  return Response.json(body, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } });
+  await connection();
+  try {
+    const latest = await loadLatest();
+    if (!latest) return Response.json({ error: "no live forecast issue" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    return ok(latest.data, CACHE.latest, latest.source);
+  } catch (err) {
+    return dbError(err);
+  }
 }
