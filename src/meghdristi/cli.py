@@ -124,6 +124,21 @@ def static_features_cmd(
     typer.echo(str(export_static_features([g for g in groups.split(",") if g] or None)))
 
 
+@data_app.command("cube")
+def cube_cmd(name: str = typer.Argument("imd", help="imd | era5 | era5land | all")) -> None:
+    """Build Zarr cubes on the IMD 0.25 degree grid under data/interim/cube/ (rebuilds from scratch)."""
+    from meghdristi.data.cube import BUILDERS
+
+    names = list(BUILDERS) if name == "all" else [name]
+    for n in names:
+        if n not in BUILDERS:
+            raise typer.BadParameter(f"unknown cube {n!r}; choose from {', '.join(BUILDERS)} or all")
+        try:
+            typer.echo(f"{n}: {BUILDERS[n]()}")
+        except FileNotFoundError as err:
+            typer.echo(f"{n}: skipped ({err})")
+
+
 @qc_app.command("imd")
 def qc_imd_cmd() -> None:
     """Quality-control and homogeneity checks on the IMD rain/tmax/tmin files; writes reports/imd_qc.md."""

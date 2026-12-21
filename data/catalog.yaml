@@ -78,6 +78,15 @@ data/raw/boundaries/datameet/states/Admin2.shx:
   sha256: dc428a44ed20384b02c3c5971f2b200b15d429923b6cc770cae940d0af21016a
   source_url: https://raw.githubusercontent.com/datameet/maps/master/States/Admin2.shx
   version: datameet master
+data/raw/era5/min/2024.nc:
+  bytes: 13427983
+  downloaded_utc: '2026-12-21T08:48:47Z'
+  licence: Copernicus ERA5, CC-BY 4.0 (Hersbach et al. 2020); contains modified Copernicus
+    Climate Change Service information
+  note: 'daily_minimum IST days; vars: 2m_temperature'
+  sha256: 0cd710b5664372626ebcdb2e5fc7d6a44d2c2c9131c1a5946e70f04ecfee6655
+  source_url: cds:derived-era5-single-levels-daily-statistics
+  version: ERA5
 data/raw/gee/built/batch_000.json:
   bytes: 13202
   downloaded_utc: '2026-12-20T17:52:29Z'
@@ -3018,5 +3027,29 @@ data/raw/openmeteo/previous_runs/2024-07.parquet:
   licence: CC-BY 4.0 Open-Meteo.com (ECMWF IFS open data); non-commercial use
   note: IST daily aggregates of hourly
   sha256: 5e882a2085c0409bfeda8ea6ab8b1dc1f59e66a4ef6c60263df52335354049ef
+  source_url: https://previous-runs-api.open-meteo.com/v1/forecast
+  version: ecmwf_ifs025
+data/raw/openmeteo/previous_runs/2024-08.parquet:
+  bytes: 334526
+  downloaded_utc: '2026-12-21T08:57:12Z'
+  licence: CC-BY 4.0 Open-Meteo.com (ECMWF IFS open data); non-commercial use
+  note: IST daily aggregates of hourly
+  sha256: 5a8503a0abe7ea10c30880224807bc749ecf75a76848ac1dd9192d864b748d88
+  source_url: https://previous-runs-api.open-meteo.com/v1/forecast
+  version: ecmwf_ifs025
+data/raw/openmeteo/previous_runs/2024-09.parquet:
+  bytes: 311544
+  downloaded_utc: '2026-12-21T09:04:16Z'
+  licence: CC-BY 4.0 Open-Meteo.com (ECMWF IFS open data); non-commercial use
+  note: IST daily aggregates of hourly
+  sha256: 397b4cac2519a11f870fd08996df2a9da39c7e8c23bcda9d2222719e30f3b171
+  source_url: https://previous-runs-api.open-meteo.com/v1/forecast
+  version: ecmwf_ifs025
+data/raw/openmeteo/previous_runs/2024-10.parquet:
+  bytes: 294278
+  downloaded_utc: '2026-12-21T09:09:18Z'
+  licence: CC-BY 4.0 Open-Meteo.com (ECMWF IFS open data); non-commercial use
+  note: IST daily aggregates of hourly
+  sha256: 54c4773a7ddc3a58ad90da40772002ac836527a89d7fd42605572d22b3e2bc82
   source_url: https://previous-runs-api.open-meteo.com/v1/forecast
   version: ecmwf_ifs025
