@@ -40,7 +40,12 @@ def to_display(variable: str, values: np.ndarray) -> np.ndarray:
 def _get(params: dict, next_cost: float, retries: int = 6) -> list[dict]:
     """One request; afterwards waits for the rate-limit window to reset only if the next request would not fit in it."""
     for attempt in range(1, retries + 1):
-        r = httpx.get(URL, params=params, timeout=120)
+        try:
+            r = httpx.get(URL, params=params, timeout=120)
+        except httpx.TransportError as exc:  # connect/read timeouts and resets happen now and then on shared runners
+            log.warning("network error (attempt %d/%d): %s", attempt, retries, exc)
+            time.sleep(min(120, 5 * 2**attempt))
+            continue
         if r.status_code == 429:
             text = r.text[:200].lower()
             log.warning("HTTP 429: %s", text)

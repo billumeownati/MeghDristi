@@ -134,3 +134,30 @@ def test_models_bundle_predicts_ordered_quantiles_on_a_summer_day():
 def test_output_directory_is_a_valid_data_stage(tmp_path):
     d = pipeline.out_dir()
     assert d.exists() and d.name == "forecast" and d.parent.name == "interim"
+
+
+def test_live_fetch_retries_a_network_timeout(monkeypatch):
+    import httpx
+
+    calls = []
+
+    class Ok:
+        status_code = 200
+        headers: dict = {}
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"ok": 1}
+
+    def fake_get(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise httpx.ConnectTimeout("handshake timed out")
+        return Ok()
+
+    monkeypatch.setattr(live.httpx, "get", fake_get)
+    monkeypatch.setattr(live.time, "sleep", lambda s: None)
+    assert live._get({}, 0.0) == [{"ok": 1}]
+    assert len(calls) == 2
