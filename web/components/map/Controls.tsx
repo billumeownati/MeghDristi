@@ -6,6 +6,8 @@ import { legendGradient } from "@/lib/colors";
 import { searchFromState, stateFromSearch, useMapStore } from "@/lib/store";
 import { useEffectiveProduct, useLatest } from "@/lib/use-latest";
 import { LEADS, PRODUCTS, VARIABLES, VARIABLE_META } from "@/lib/variables";
+import Link from "next/link";
+import { LogoMark } from "@/components/Logo";
 import { SearchBox } from "./SearchBox";
 
 const PRODUCT_LABEL = { ml_p50: "MeghDristi", ecmwf_raw: "Raw ECMWF" } as const;
@@ -15,23 +17,6 @@ const PRODUCT_NOTE = {
 } as const;
 
 const SECTION = "mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400";
-
-function Logo() {
-  return (
-    <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden="true">
-      <defs>
-        <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#38bdf8" />
-          <stop offset="1" stopColor="#6366f1" />
-        </linearGradient>
-      </defs>
-      <rect width="40" height="40" rx="11" fill="url(#logo-bg)" />
-      <path d="M7 21c4-6 9-9 13-9s9 3 13 9c-4 6-9 9-13 9S11 27 7 21Z" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="20" cy="21" r="4.5" fill="#fff" />
-      <path d="M13 11.5c1.2-2.6 4.2-3.6 6.4-2.2 1.6-1.8 5-1.4 6 1" fill="none" stroke="#fff" strokeOpacity=".75" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 /** The left column: the controls panel, with whatever is passed as children (the legend) pinned below it. */
 export function Controls({ loading, children }: { loading: boolean; children?: ReactNode }) {
@@ -65,7 +50,7 @@ export function Controls({ loading, children }: { loading: boolean; children?: R
 
   return (
     <>
-      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-center gap-2 border-b border-amber-300/20 bg-slate-950/80 px-3 py-1.5 text-[11px] text-amber-100/90 backdrop-blur">
+      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-center gap-2 border-b border-amber-300/20 bg-slate-950/80 py-1.5 pl-3 pr-24 text-[11px] text-amber-100/90 backdrop-blur">
         <span className="rounded bg-amber-400/90 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-slate-950">
           {isMock ? "Placeholder" : "Experimental"}
         </span>
@@ -74,12 +59,18 @@ export function Controls({ loading, children }: { loading: boolean; children?: R
             ? "Synthetic fields for building the interface, not forecasts. For official warnings see IMD."
             : "Research forecast, not an official warning or advisory. For official warnings see IMD."}
         </span>
+        <Link
+          href="/research"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full border border-sky-300/30 bg-sky-400/10 px-2.5 py-0.5 text-[11px] font-medium text-sky-200 transition hover:bg-sky-400/20 hover:text-white"
+        >
+          Research
+        </Link>
       </div>
 
       <div className="pointer-events-none absolute bottom-4 left-3 top-11 z-10 flex w-[min(19.5rem,calc(100vw-1.5rem))] flex-col justify-between gap-3">
       <aside className="pointer-events-auto relative min-h-0 overflow-y-auto rounded-2xl border border-white/10 bg-slate-950/70 p-4 text-slate-100 shadow-2xl shadow-black/50 backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <Logo />
+          <LogoMark size={38} idPrefix="ctl" className="shrink-0" />
           <div className="min-w-0 flex-1">
             <h1 className="text-[17px] font-semibold leading-tight tracking-tight">MeghDristi</h1>
             <p className="truncate text-xs text-slate-400">मेघदृष्टि · India weather &amp; risk map</p>
@@ -189,6 +180,19 @@ export function Controls({ loading, children }: { loading: boolean; children?: R
             })}
           </div>
           <p className="mt-2 text-[11px] leading-snug text-slate-500">{PRODUCT_NOTE[product]}</p>
+
+          <Link
+            href="/research"
+            className="group mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-gradient-to-r from-sky-400/10 to-indigo-400/10 px-3 py-2.5 text-[13px] text-slate-200 transition hover:border-sky-300/40 hover:text-white"
+          >
+            <span>
+              <span className="block font-medium">How good is it?</span>
+              <span className="block text-[11px] text-slate-400">Skill, uncertainty and 75 years of rain trends</span>
+            </span>
+            <span aria-hidden="true" className="text-sky-300 transition group-hover:translate-x-0.5">
+              →
+            </span>
+          </Link>
         </div>
 
         <div className="pointer-events-none absolute inset-x-4 top-0 h-px overflow-hidden" aria-hidden="true">
