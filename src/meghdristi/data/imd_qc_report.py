@@ -81,6 +81,35 @@ def write_figure(res: dict, path: Path) -> Path:
     return path
 
 
+def _zero_filled_section(zf: dict, years: list[int]) -> str:
+    cells, by_year = zf["cells"], zf["by_year"]
+    always = cells[cells["always_zero"]]
+    lines = ["### Zero-filled rainfall (a whole year of exactly 0 mm)\n"]
+    lines.append(
+        "No real cell gets 0 mm in a full year, so such a cell-year is a gap that the grid filled with zero, and "
+        "a zero in these cells cannot be trusted as a dry day.\n"
+    )
+    lines.append(
+        f"- {len(cells)} cells have at least one such year "
+        f"({int(by_year.sum())} cell-years in {years[0]}-{years[-1]}).\n"
+        f"- Worst years: "
+        + ", ".join(f"{int(y)} ({int(n)} cells)" for y, n in by_year.sort_values(ascending=False).head(5).items())
+        + ".\n"
+        f"- {len(always)} cells are zero in at least {q.ZERO_ALWAYS_SHARE:.0%} of the years, so they effectively have "
+        "no data.\n"
+    )
+    if len(always):
+        lines.append(
+            _table(
+                ["lat", "lon", "zero years"],
+                [[f"{c.lat:.2f}", f"{c.lon:.2f}", str(int(c.zero_years))] for c in always.head(12).itertuples()],
+            )
+            + "\n"
+        )
+    lines.append("Full list: `data/interim/qc/imd_zero_filled_cells.csv`.\n")
+    return "\n".join(lines)
+
+
 def build_report(res: dict, figure_name: str = "imd_qc.png") -> str:
     scan: q.Scan = res["scan"]
     rows = scan.rows
@@ -115,6 +144,7 @@ def build_report(res: dict, figure_name: str = "imd_qc.png") -> str:
         ["rain < 0 mm", str(int(r.n_negative.sum()))],
         [f"rain > {q.RAIN_MAX_MM:.0f} mm/day (cell-days)", str(int(r.n_over_max.sum()))],
         [f"rain: same positive value >= {q.STUCK_RAIN_DAYS} days (cell-years)", str(int(r.stuck_cells.sum()))],
+        ["rain: whole year exactly 0 mm (cell-years, zero-filled gaps)", str(int(r.zero_year_cells.sum()))],
         [f"tmax outside {q.TMAX_RANGE}", str(int(tx.n_out_of_range.sum()))],
         [f"tmin outside {q.TMIN_RANGE}", str(int(tn.n_out_of_range.sum()))],
         ["tmin > tmax (cell-days)", str(int(tx.n_tmin_gt_tmax.sum()))],
@@ -129,6 +159,7 @@ def build_report(res: dict, figure_name: str = "imd_qc.png") -> str:
         + ".\n"
     )
 
+    out.append(_zero_filled_section(res["zero_filled"], yrs))
     out.append("### Largest daily rainfall values (to verify against known events)\n")
     ev = scan.events.head(10)
     out.append(

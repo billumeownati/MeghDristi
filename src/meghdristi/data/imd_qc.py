@@ -43,6 +43,8 @@ STUCK_RAIN_DAYS = 3
 MIN_VALID_DAY_SHARE = 0.8
 ALPHA = 0.01
 MONSOON = (6, 7, 8, 9)
+# A cell whose rain is exactly zero for a whole year is treated as zero-filled missing input (no real cell is that dry).
+ZERO_ALWAYS_SHARE = 0.9  # zero in at least this share of the scanned years: effectively no data at all
 
 
 def longest_run(a: np.ndarray, positive_only: bool = False) -> np.ndarray:
@@ -93,6 +95,7 @@ def scan_rain_year(year: int) -> dict:
             "n_negative": int((a < 0).sum()),
             "n_over_max": int((a > RAIN_MAX_MM).sum()),
             "stuck_cells": int((longest_run(a, positive_only=True) >= STUCK_RAIN_DAYS)[ever].sum()),
+            "zero_year_cells": int((np.nansum(a, axis=0) == 0)[ever].sum()),
             "max_value": float(np.nanmax(a)),
         },
         "annual": np.where(ever, np.nansum(a, axis=0), np.nan),
@@ -176,6 +179,36 @@ def scan_all(years: range | list[int] | None = None) -> Scan:
         lon={"rain": lon_r, "temp": lon_t},
         events=pd.DataFrame(events).sort_values("mm", ascending=False).reset_index(drop=True),
     )
+
+
+def zero_filled_years(annual: np.ndarray) -> np.ndarray:
+    """Boolean (year, lat, lon): True where a cell has data but its whole-year rainfall is exactly 0 mm."""
+    return np.asarray(annual) == 0
+
+
+def zero_filled_cells(annual: np.ndarray, lat: np.ndarray, lon: np.ndarray, years: list[int]) -> pd.DataFrame:
+    """One row per cell with at least one all-zero year: counts, share of years, first and last such year."""
+    zero = zero_filled_years(annual)
+    count = zero.sum(axis=0)
+    iy, ix = np.nonzero(count > 0)
+    ys = np.asarray(years)
+    rows = []
+    for i, j in zip(iy, ix, strict=True):
+        hit = ys[zero[:, i, j]]
+        rows.append(
+            {
+                "lat": float(lat[i]),
+                "lon": float(lon[j]),
+                "zero_years": int(count[i, j]),
+                "share_of_years": float(count[i, j] / len(years)),
+                "first_year": int(hit[0]),
+                "last_year": int(hit[-1]),
+            }
+        )
+    cols = ["lat", "lon", "zero_years", "share_of_years", "first_year", "last_year"]
+    frame = pd.DataFrame(rows, columns=cols)
+    frame["always_zero"] = frame["share_of_years"] >= ZERO_ALWAYS_SHARE
+    return frame.sort_values(["zero_years", "lat", "lon"], ascending=[False, True, True]).reset_index(drop=True)
 
 
 def area_anomaly(series: np.ndarray, lat: np.ndarray) -> np.ndarray:
@@ -276,7 +309,18 @@ def run_qc(years: range | list[int] | None = None) -> dict:
     scan.rows.to_csv(out_dir / "imd_yearly_checks.csv", index=False)
     scan.events.head(25).to_csv(out_dir / "imd_top_rain_events.csv", index=False)
 
-    result: dict = {"scan": scan, "homogeneity": {}}
+    zero_cells = zero_filled_cells(scan.annual["rain_annual"], scan.lat["rain"], scan.lon["rain"], scan.years)
+    zero_cells.to_csv(out_dir / "imd_zero_filled_cells.csv", index=False)
+    result: dict = {
+        "scan": scan,
+        "homogeneity": {},
+        "zero_filled": {
+            "cells": zero_cells,
+            "by_year": pd.Series(
+                zero_filled_years(scan.annual["rain_annual"]).sum(axis=(1, 2)), index=scan.years, name="cells"
+            ),
+        },
+    }
     names = {"rain_annual": "rain", "rain_jjas": "rain", "tmax": "temp", "tmin": "temp"}
     for name, grid in names.items():
         series = scan.annual[name]

@@ -76,3 +76,27 @@ def test_network_changes_lists_only_large_jumps():
     )
     c = q.network_changes(rows)
     assert c["year"].tolist() == [2002, 2004] and c["change"].tolist() == [9, -5]
+
+
+def test_zero_filled_cells_counts_years_and_flags_always_zero():
+    years = [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009]
+    annual = np.full((10, 2, 2), 800.0)
+    annual[:, 0, 0] = 0.0  # zero every year: no data at all
+    annual[3, 0, 1] = 0.0  # one zero year
+    annual[:, 1, 1] = np.nan  # outside the mask: NaN is not a zero
+    lat = np.array([10.0, 10.25])
+    lon = np.array([70.0, 70.25])
+    cells = q.zero_filled_cells(annual, lat, lon, years)
+    assert len(cells) == 2
+    top = cells.iloc[0]
+    assert (top.lat, top.lon, top.zero_years, bool(top.always_zero)) == (10.0, 70.0, 10, True)
+    one = cells.iloc[1]
+    got = (one.lon, one.zero_years, one.first_year, one.last_year, bool(one.always_zero))
+    assert got == (70.25, 1, 2003, 2003, False)
+    assert q.zero_filled_years(annual).sum(axis=(1, 2)).tolist() == [1, 1, 1, 2, 1, 1, 1, 1, 1, 1]
+
+
+def test_zero_filled_cells_empty_when_every_year_has_rain():
+    annual = np.full((5, 2, 2), 500.0)
+    out = q.zero_filled_cells(annual, np.array([1.0, 2.0]), np.array([3.0, 4.0]), [1, 2, 3, 4, 5])
+    assert out.empty and "always_zero" in out.columns
