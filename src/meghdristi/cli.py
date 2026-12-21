@@ -194,17 +194,19 @@ def db_status_cmd() -> None:
 
 @db_app.command("seed")
 def db_seed_cmd(
-    only: str = typer.Option("", help="geography or mock (default both)."),
+    only: str = typer.Option("", help="geography, places or mock (default geography and mock)."),
     force: bool = typer.Option(False, help="Reload geography even though real forecasts exist (deletes them)."),
 ) -> None:
     """Load states, districts, cells and places, then the placeholder forecast the website shows until models exist."""
-    from meghdristi.db.seed import seed_geography, seed_mock
+    from meghdristi.db.seed import seed_geography, seed_mock, seed_places
 
-    if only not in {"", "geography", "mock"}:
-        raise typer.BadParameter("only must be geography or mock")
+    if only not in {"", "geography", "places", "mock"}:
+        raise typer.BadParameter("only must be geography, places or mock")
     with _db_connection() as conn:
         if only in {"", "geography"}:
             typer.echo(f"geography: {seed_geography(conn, force=force)}")
+        if only == "places":
+            typer.echo(f"places: {seed_places(conn)}")
         if only in {"", "mock"}:
             typer.echo(f"mock forecast: {seed_mock(conn)}")
         conn.commit()
@@ -216,6 +218,15 @@ def eda_imd_cmd() -> None:
     from meghdristi.stats.eda_report import run_eda, write_report
 
     typer.echo(str(write_report(run_eda())))
+
+
+@data_app.command("gazetteer")
+def gazetteer_cmd(force: bool = typer.Option(False, help="Re-download.")) -> None:
+    """Indian towns and villages from GeoNames (for place search)."""
+    from meghdristi.data.gazetteer import load_gazetteer
+
+    df = load_gazetteer(force=force)
+    typer.echo(f"{len(df)} places: {df['kind'].value_counts().to_dict()}")
 
 
 @data_app.command("catalog-check")

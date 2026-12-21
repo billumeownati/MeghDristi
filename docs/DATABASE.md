@@ -39,3 +39,18 @@ cells and places, and refuses to run once real forecasts exist unless `--force` 
   dated 2000-01-01, so the first real issue replaces it automatically.
 - Never edit an applied migration (its checksum is stored); add `0002_*.sql` instead.
 - The boundary files are community-made stand-ins (DataMeet) until Survey of India data is available.
+
+## Place search and point forecast
+
+- `places` holds 36 states, 214 districts (only those whose name is not already a town in the same state) and
+  7,244 GeoNames towns and villages (`cities1000`, India: places with at least 1,000 people). Kinds by population:
+  city 100,000 or more, town 10,000 or more, otherwise village. `alt_names` has plain-ASCII alternate spellings
+  (Calcutta, Bombay) so old names find the right place. **GeoNames is CC BY 4.0: show "GeoNames (geonames.org)"
+  wherever search results are shown.**
+- Reload only this table with `meghdristi db seed --only places` (nothing points at it, forecasts are untouched).
+- `GET /api/search?q=&limit=` ranks exact name, then prefix, then trigram match on the name or an alternate
+  spelling; ties go to the larger place. Results are cacheable for a day.
+- `GET /api/point?lat=&lon=` returns the nearest grid cell (rejected beyond 35 km, so open sea and the Lakshadweep
+  and Andaman islands, which have no 0.25 degree land cell, answer 404), the district and state the point itself
+  lies in, and for each variable and lead 1-7 the P10/P50/P90 and raw ECMWF values read straight from that cell's
+  two bytes in every layer. One database round trip.

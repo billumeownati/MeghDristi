@@ -167,17 +167,79 @@ def build_cells(districts: gpd.GeoDataFrame) -> pd.DataFrame:
     return out.reset_index(drop=True)
 
 
-def build_places(districts: gpd.GeoDataFrame) -> pd.DataFrame:
-    """Search gazetteer, for now one entry per district at its inner point."""
+def build_places(
+    districts: gpd.GeoDataFrame, states: gpd.GeoDataFrame | None = None, gazetteer: pd.DataFrame | None = None
+) -> pd.DataFrame:
+    """Search gazetteer: every district and state at an inner point, plus GeoNames towns when given.
+
+    A town gets its district and state from the boundary it falls in (or the nearest within 30 km); towns outside
+    every boundary are dropped. A district entry is skipped when a town of the same name exists in the same state
+    (Kolkata the district and Kolkata the city are one search hit, the city).
+    """
+    import geopandas as gpd
+
+    columns = [
+        "name",
+        "kind",
+        "state_id",
+        "district_id",
+        "population",
+        "geoname_id",
+        "alt_names",
+        "source",
+        "lon",
+        "lat",
+    ]
     points = districts.geometry.representative_point()
-    return pd.DataFrame(
-        {
-            "name": districts["name"].to_numpy(),
-            "kind": "district",
-            "state_id": districts["state_id"].to_numpy(),
-            "district_id": districts["district_id"].to_numpy(),
-            "source": "datameet-districts-2011",
-            "lon": points.x.to_numpy(),
-            "lat": points.y.to_numpy(),
-        }
-    )
+    frames = [
+        pd.DataFrame(
+            {
+                "name": districts["name"].to_numpy(),
+                "kind": "district",
+                "state_id": districts["state_id"].to_numpy(),
+                "district_id": districts["district_id"].to_numpy(),
+                "source": "datameet-districts-2011",
+                "lon": points.x.to_numpy(),
+                "lat": points.y.to_numpy(),
+            }
+        )
+    ]
+    if states is not None:
+        sp = states.geometry.representative_point()
+        frames.append(
+            pd.DataFrame(
+                {
+                    "name": states["name"].to_numpy(),
+                    "kind": "state",
+                    "state_id": states["state_id"].to_numpy(),
+                    "source": "datameet-states",
+                    "lon": sp.x.to_numpy(),
+                    "lat": sp.y.to_numpy(),
+                }
+            )
+        )
+    if gazetteer is not None and len(gazetteer):
+        pts = gpd.GeoDataFrame(geometry=gpd.points_from_xy(gazetteer["lon"], gazetteer["lat"]), crs=4326)
+        pts.index = gazetteer.index
+        district_id = assign_polygon_id(pts, districts, "district_id")
+        state_of = districts.set_index("district_id")["state_id"]
+        towns = gazetteer.assign(
+            district_id=district_id, state_id=district_id.map(state_of).astype("Int64"), source="geonames"
+        )
+        towns = towns[towns["state_id"].notna()]
+        taken = {(int(st), _key(nm)) for st, nm in zip(towns["state_id"], towns["name"], strict=True)}
+        keep = [
+            (int(st), _key(nm)) not in taken for st, nm in zip(frames[0]["state_id"], frames[0]["name"], strict=True)
+        ]
+        frames[0] = frames[0][keep]
+        frames.append(towns)
+    out = pd.concat(frames, ignore_index=True)
+    for col in columns:
+        if col not in out:
+            out[col] = None
+    out["alt_names"] = out["alt_names"].fillna("")
+    return out[columns]
+
+
+def _key(name: str) -> str:
+    return slugify(name)

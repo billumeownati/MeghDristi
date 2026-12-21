@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pandas as pd
 
+from meghdristi.data import gazetteer
 from meghdristi.db import geography, mock
 
 if TYPE_CHECKING:
@@ -39,7 +40,7 @@ def seed_geography(conn: psycopg.Connection, *, force: bool = False) -> dict[str
     states = geography.load_states()
     districts = geography.load_districts(states)
     cells = geography.build_cells(districts)
-    places = geography.build_places(districts)
+    places = geography.build_places(districts, states, gazetteer.load_gazetteer())
     log.info(
         "prepared %d states, %d districts, %d cells, %d places", len(states), len(districts), len(cells), len(places)
     )
@@ -83,14 +84,7 @@ def seed_geography(conn: psycopg.Connection, *, force: bool = False) -> dict[str
                     for r in cells.itertuples()
                 ],
             )
-            cur.executemany(
-                "insert into places (name, kind, state_id, district_id, source, geom) "
-                "values (%s, %s, %s, %s, %s, st_setsrid(st_makepoint(%s, %s), 4326))",
-                [
-                    (r.name, r.kind, int(r.state_id), int(r.district_id), r.source, float(r.lon), float(r.lat))
-                    for r in places.itertuples()
-                ],
-            )
+            _insert_places(cur, places)
     return {"states": len(states), "districts": len(districts), "cells": len(cells), "places": len(places)}
 
 
@@ -148,3 +142,33 @@ def seed_mock(conn: psycopg.Connection) -> dict[str, int]:
             )
         conn.execute("update forecast_issues set status = 'live', loaded_at = now() where issue_id = %s", (issue_id,))
     return {"issue_id": issue_id, "grids": len(grids), "districts": len(payloads)}
+
+
+def _insert_places(cur, places: pd.DataFrame) -> None:
+    cur.executemany(
+        "insert into places (name, kind, state_id, district_id, population, geoname_id, alt_names, source, geom) "
+        "values (%s, %s, %s, %s, %s, %s, %s, %s, st_setsrid(st_makepoint(%s, %s), 4326))",
+        [
+            (
+                r.name, r.kind, _none(r.state_id), _none(r.district_id), _none(r.population), _none(r.geoname_id),
+                r.alt_names, r.source, float(r.lon), float(r.lat),
+            )
+            for r in places.itertuples()
+        ],
+    )  # fmt: skip
+
+
+def seed_places(conn: psycopg.Connection) -> dict[str, int]:
+    """Replace only the search gazetteer; nothing else points at places, so forecasts are untouched."""
+    states = geography.load_states()
+    districts = geography.load_districts(states)
+    places = geography.build_places(districts, states, gazetteer.load_gazetteer())
+    # Ids of the existing rows must match what the boundaries say, or the new places would point at wrong districts.
+    db_districts = conn.execute("select count(*) from districts").fetchone()[0]  # type: ignore[index]
+    if db_districts != len(districts):
+        raise RuntimeError(f"database has {db_districts} districts but the boundary files give {len(districts)}")
+    with conn.transaction():
+        conn.execute("truncate places restart identity")
+        with conn.cursor() as cur:
+            _insert_places(cur, places)
+    return {"places": len(places), **places["kind"].value_counts().to_dict()}

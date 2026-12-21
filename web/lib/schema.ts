@@ -36,3 +36,51 @@ export const GridSchema = z.object({
   values: z.array(z.number().int()),
 });
 export type Grid = z.infer<typeof GridSchema>;
+
+/** One hit of GET /api/search. */
+export const PlaceSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  kind: z.enum(["state", "district", "city", "town", "village"]),
+  state: z.string().nullable(),
+  district: z.string().nullable(),
+  population: z.number().nullable(),
+  lat: z.number(),
+  lon: z.number(),
+});
+export type Place = z.infer<typeof PlaceSchema>;
+
+export const SearchSchema = z.object({ q: z.string(), results: z.array(PlaceSchema) });
+export type SearchResult = z.infer<typeof SearchSchema>;
+
+const NamedSchema = z.object({ id: z.number().int(), slug: z.string(), name: z.string() });
+
+/** One lead of one variable at a point: P10/P50/P90 from the ML model, and the raw ECMWF value. Null = missing. */
+export const PointLeadSchema = z.object({
+  lead: z.number().int(),
+  p10: z.number().nullable(),
+  p50: z.number().nullable(),
+  p90: z.number().nullable(),
+  raw: z.number().nullable(),
+});
+export type PointLead = z.infer<typeof PointLeadSchema>;
+
+/** Response of GET /api/point?lat=&lon=. */
+export const PointSchema = z.object({
+  issue: z.string(),
+  modelVersion: z.string(),
+  isMock: z.boolean(),
+  query: z.object({ lat: z.number(), lon: z.number() }),
+  cell: z.object({
+    id: z.number().int(),
+    lat: z.number(),
+    lon: z.number(),
+    elevationM: z.number().nullable(),
+    distanceKm: z.number(),
+  }),
+  district: NamedSchema.nullable(),
+  state: NamedSchema.nullable(),
+  units: z.record(z.string(), z.string()),
+  forecast: z.record(z.string(), z.array(PointLeadSchema)),
+});
+export type Point = z.infer<typeof PointSchema>;
