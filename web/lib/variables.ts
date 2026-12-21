@@ -22,9 +22,9 @@ export interface VariableMeta {
   scale: number;
 }
 
-// Colour scales are made for a dark map: low values stay dim or cool, high values get brighter or hotter.
+// Colour scales are ColorBrewer palettes (familiar from weather maps, colour-blind safe, made for a light map).
 // Temperature uses one palette for both variables so a colour means the same thing on either map.
-const TEMPERATURE_STOPS = ["#2b4c9b", "#3f8fc9", "#8fd1d6", "#f3f0b0", "#f6b95b", "#e8693a", "#a3122f"];
+const TEMPERATURE_STOPS = ["#313695", "#4575b4", "#74add1", "#abd9e9", "#fee090", "#fdae61", "#f46d43", "#d73027", "#a50026"];
 
 export const VARIABLE_META: Record<VariableId, VariableMeta> = {
   tmax: {
@@ -51,7 +51,7 @@ export const VARIABLE_META: Record<VariableId, VariableMeta> = {
     short: "Rain",
     unit: "mm/day",
     domain: [0, 100],
-    stops: ["#18365f", "#21649f", "#2aa5b8", "#8fd45f", "#f4d03f", "#ee6a2f", "#b0125b"],
+    stops: ["#ffffd9", "#edf8b1", "#c7e9b4", "#7fcdbb", "#41b6c4", "#1d91c0", "#225ea8", "#253494", "#081d58"],
     sqrt: true,
     scale: 0.1,
   },
@@ -61,7 +61,7 @@ export const VARIABLE_META: Record<VariableId, VariableMeta> = {
     short: "Humidity",
     unit: "%",
     domain: [10, 100],
-    stops: ["#b07a3b", "#d9b36c", "#efe2b8", "#7cc6bd", "#1f8a8a", "#0b4f6c"],
+    stops: ["#a6611a", "#dfc27d", "#f5f5f5", "#80cdc1", "#018571"],
     scale: 0.1,
   },
   wind: {
@@ -70,7 +70,7 @@ export const VARIABLE_META: Record<VariableId, VariableMeta> = {
     short: "Wind",
     unit: "m/s",
     domain: [0, 15],
-    stops: ["#1a2440", "#2b5f9e", "#22a6a6", "#9bd96a", "#f7f5a6"],
+    stops: ["#fff7fb", "#d0d1e6", "#a6bddb", "#74a9cf", "#3690c0", "#0570b0", "#034e7b"],
     scale: 0.01,
   },
   mslp: {
@@ -79,7 +79,7 @@ export const VARIABLE_META: Record<VariableId, VariableMeta> = {
     short: "Pressure",
     unit: "hPa",
     domain: [990, 1020],
-    stops: ["#2b6cb0", "#9cc3e6", "#f1f0ec", "#eba57d", "#b2182b"],
+    stops: ["#2166ac", "#67a9cf", "#f7f7f7", "#ef8a62", "#b2182b"],
     scale: 0.1,
   },
 };

@@ -83,8 +83,8 @@ export function SearchBox() {
   }
 
   return (
-    <div className="relative mb-4">
-      <label className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400" htmlFor="place-search">
+    <div className="relative mb-5">
+      <label className="mb-2 block text-xs font-medium text-muted" htmlFor="place-search">
         Search a place
       </label>
       <input
@@ -108,14 +108,14 @@ export function SearchBox() {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className="w-full rounded-xl border border-white/5 bg-white/5 px-3 py-2 text-sm outline-none transition placeholder:text-slate-500 focus:border-sky-300/50 focus:bg-white/10"
+        className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20"
       />
       {showList && (
         <ul
           id={listId}
           role="listbox"
           aria-label="Matching places"
-          className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-xl bg-slate-900 py-1 text-sm shadow-2xl ring-1 ring-white/15"
+          className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-lg bg-surface py-1 text-sm text-ink shadow-lg ring-1 ring-line"
         >
           {results.map((p, i) => (
             <li
@@ -129,18 +129,18 @@ export function SearchBox() {
                 choose(p);
               }}
               onMouseEnter={() => setActive(i)}
-              className={`cursor-pointer px-3 py-1.5 ${i === active ? "bg-white/15" : ""}`}
+              className={`cursor-pointer px-3 py-1.5 ${i === active ? "bg-accent-soft" : ""}`}
             >
               <div className="font-medium">{p.name}</div>
-              <div className="text-xs text-white/55">{subtitle(p)}</div>
+              <div className="text-xs text-muted">{subtitle(p)}</div>
             </li>
           ))}
           {results.length === 0 && (
-            <li role="presentation" className="px-3 py-2 text-xs text-white/55">
+            <li role="presentation" className="px-3 py-2 text-xs text-muted">
               {isError ? "Search is unavailable right now." : isFetching ? "Searching…" : "No place found."}
             </li>
           )}
-          <li role="presentation" className="border-t border-white/10 px-3 pt-1.5 pb-1 text-[10px] text-white/40">
+          <li role="presentation" className="border-t border-line px-3 pt-1.5 pb-1 text-[11px] text-muted">
             Place names: GeoNames (geonames.org), CC BY 4.0
           </li>
         </ul>

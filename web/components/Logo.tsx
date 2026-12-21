@@ -98,10 +98,10 @@ export function Wordmark({ size = 36 }: { size?: number }) {
     <span className="inline-flex items-center gap-2.5">
       <LogoMark size={size} />
       <span className="leading-none">
-        <span className="block text-[17px] font-semibold tracking-tight text-white">
-          Megh<span className="text-sky-300">Dristi</span>
+        <span className="block text-[17px] font-semibold tracking-tight text-ink">
+          MeghDristi
         </span>
-        <span className="mt-1 block text-[11px] text-slate-400">मेघदृष्टि · India weather &amp; risk map</span>
+        <span className="mt-1 block text-[11px] text-muted">मेघदृष्टि · India weather &amp; risk map</span>
       </span>
     </span>
   );

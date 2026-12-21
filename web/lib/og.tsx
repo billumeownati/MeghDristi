@@ -25,35 +25,10 @@ export function ogImage({ kicker, title, subtitle, chips }: Opts) {
           height: "100%",
           display: "flex",
           position: "relative",
-          background: "linear-gradient(135deg, #0b1560 0%, #070d3a 45%, #040719 100%)",
-          color: "#ffffff",
+          background: "#f6f5f2",
+          color: "#1c1b19",
         }}
       >
-        {/* soft glows */}
-        <div
-          style={{
-            position: "absolute",
-            right: -120,
-            top: -160,
-            width: 760,
-            height: 760,
-            borderRadius: 760,
-            background: "radial-gradient(circle, rgba(56,189,248,0.34) 0%, rgba(56,189,248,0) 68%)",
-            display: "flex",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            left: -200,
-            bottom: -300,
-            width: 700,
-            height: 700,
-            borderRadius: 700,
-            background: "radial-gradient(circle, rgba(99,102,241,0.30) 0%, rgba(99,102,241,0) 70%)",
-            display: "flex",
-          }}
-        />
         {/* India, coloured like the temperature map: cool north to warm south */}
         <svg
           width={mapW}
@@ -63,14 +38,14 @@ export function ogImage({ kicker, title, subtitle, chips }: Opts) {
         >
           <defs>
             <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#3f8fc9" />
-              <stop offset=".3" stopColor="#8fd1d6" />
-              <stop offset=".55" stopColor="#f3f0b0" />
-              <stop offset=".8" stopColor="#f6b95b" />
-              <stop offset="1" stopColor="#e8693a" />
+              <stop offset="0" stopColor="#4575b4" />
+              <stop offset=".25" stopColor="#abd9e9" />
+              <stop offset=".5" stopColor="#fee090" />
+              <stop offset=".75" stopColor="#f46d43" />
+              <stop offset="1" stopColor="#d73027" />
             </linearGradient>
           </defs>
-          <path d={d} fill="url(#fill)" fillOpacity=".92" stroke="#ffffff" strokeOpacity=".7" strokeWidth="9" strokeLinejoin="round" />
+          <path d={d} fill="url(#fill)" stroke="#1c1b19" strokeOpacity=".85" strokeWidth="8" strokeLinejoin="round" />
         </svg>
         {/* text column */}
         <div
@@ -86,16 +61,16 @@ export function ogImage({ kicker, title, subtitle, chips }: Opts) {
             <LogoMark size={84} idPrefix="og" />
             <div style={{ display: "flex", flexDirection: "column", marginLeft: 22 }}>
               <div style={{ display: "flex", fontSize: 44, letterSpacing: -1 }}>
-                Megh<span style={{ color: "#7dd3fc" }}>Dristi</span>
+                MeghDristi
               </div>
-              <div style={{ display: "flex", fontSize: 20, color: "#9fb0d8", letterSpacing: 4, marginTop: 4 }}>
+              <div style={{ display: "flex", fontSize: 20, color: "#6b6860", letterSpacing: 3, marginTop: 4 }}>
                 {kicker.toUpperCase()}
               </div>
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 58, lineHeight: 1.08, letterSpacing: -1.5 }}>{title}</div>
-            <div style={{ display: "flex", fontSize: 25, color: "#b7c4e6", marginTop: 20, lineHeight: 1.3 }}>
+            <div style={{ display: "flex", fontSize: 25, color: "#6b6860", marginTop: 20, lineHeight: 1.3 }}>
               {subtitle}
             </div>
           </div>
@@ -106,12 +81,12 @@ export function ogImage({ kicker, title, subtitle, chips }: Opts) {
                 style={{
                   display: "flex",
                   fontSize: 22,
-                  color: "#dbe6ff",
-                  padding: "9px 20px",
-                  marginRight: 14,
-                  borderRadius: 999,
-                  border: "1.5px solid rgba(165,190,255,0.38)",
-                  background: "rgba(255,255,255,0.07)",
+                  color: "#1c1b19",
+                  padding: "9px 18px",
+                  marginRight: 12,
+                  borderRadius: 8,
+                  border: "1.5px solid #d8d5cc",
+                  background: "#ffffff",
                 }}
               >
                 {c}

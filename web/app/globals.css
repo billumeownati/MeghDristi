@@ -1,22 +1,88 @@
 @import "tailwindcss";
 
+/* One light palette for the whole site: warm-neutral surfaces, near-black ink, one blue accent. */
 :root {
-  --background: #070d1a;
-  --foreground: #e2e8f0;
+  --paper: #f6f5f2;
+  --surface: #ffffff;
+  --line: #e3e1db;
+  --ink: #1c1b19;
+  --muted: #6b6860;
+  --accent: #1a56db;
+  --accent-ink: #1646b4;
+  --accent-soft: #e8effc;
+  --warn-ink: #8a5300;
+  --warn-soft: #fdf1d8;
+  --on-accent: #ffffff;
+  --sea: #dde5ec;
+  /* chart series */
+  --c-ml: #1a56db;
+  --c-unseen: #7c4fd0;
+  --c-ridge: #b86e00;
+  --c-bc: #6b6860;
+  --c-raw: #c8401e;
+  --c-tmax: #d9541e;
+  --c-tmin: #2563c9;
+  --c-rain: #168a68;
+  --g1: #1a56db;
+  --g2: #8fa8e8;
+  --g3: #c98a1b;
+  --g4: #3a9a66;
+  --g5: #b3ada0;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: #121416;
+  --surface: #1c1f23;
+  --line: #2e3338;
+  --ink: #ecebe7;
+  --muted: #9b9a93;
+  --accent: #6da0ff;
+  --accent-ink: #a6c3ff;
+  --accent-soft: #1d2a44;
+  --warn-ink: #f0b955;
+  --warn-soft: #3a2d10;
+  --on-accent: #0b1220;
+  --sea: #0e1114;
+  --c-ml: #6da0ff;
+  --c-unseen: #b59cf5;
+  --c-ridge: #e8a53a;
+  --c-bc: #9b9a93;
+  --c-raw: #ff8a6a;
+  --c-tmax: #ff9a63;
+  --c-tmin: #6da0ff;
+  --c-rain: #4cc9a0;
+  --g1: #6da0ff;
+  --g2: #4b5f93;
+  --g3: #e8a53a;
+  --g4: #4cc9a0;
+  --g5: #6b6a63;
   color-scheme: dark;
 }
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-soft: var(--warn-soft);
+  --color-on-accent: var(--on-accent);
+  --color-sea: var(--sea);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-source-serif);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
 }
 
 @keyframes slide {
@@ -28,29 +94,27 @@ body {
   }
 }
 
-/* Dark, quiet map controls. */
+/* Map zoom buttons: plain white, like the controls people already know. */
 .maplibregl-ctrl-top-right {
-  top: 2.5rem !important;
+  top: 3rem !important;
 }
 .maplibregl-ctrl-group {
-  background: rgb(2 6 23 / 0.7) !important;
-  backdrop-filter: blur(16px);
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-radius: 0.75rem !important;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.4) !important;
+  background: var(--surface) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgb(60 64 67 / 0.3), 0 2px 6px 2px rgb(60 64 67 / 0.15) !important;
 }
 .maplibregl-ctrl-group button + button {
-  border-top: 1px solid rgb(255 255 255 / 0.1) !important;
-}
-.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
-  filter: invert(1) opacity(0.8);
+  border-top: 1px solid var(--line) !important;
 }
 .maplibregl-ctrl-group button:hover {
-  background: rgb(255 255 255 / 0.1) !important;
+  background: var(--paper) !important;
+}
+:root[data-theme="dark"] .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1) opacity(0.85);
 }
 
 /* Thin scrollbars for the side panels. */
 aside {
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+  scrollbar-color: rgb(28 27 25 / 0.25) transparent;
 }

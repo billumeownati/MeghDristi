@@ -10,6 +10,7 @@ import { setWorkerUrl, type StyleSpecification } from "maplibre-gl";
 import { buildRaster } from "@/lib/raster";
 import { CellsSchema, GridSchema } from "@/lib/schema";
 import { useMapStore } from "@/lib/store";
+import { useTheme } from "@/components/theme";
 import { useEffectiveProduct } from "@/lib/use-latest";
 import { VARIABLE_META } from "@/lib/variables";
 import { Controls } from "./Controls";
@@ -25,7 +26,7 @@ setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 const BLANK_STYLE: StyleSpecification = {
   version: 8,
   sources: {},
-  layers: [{ id: "bg", type: "background", paint: { "background-color": "#070d1a" } }],
+  layers: [], // the sea colour comes from the wrapper, so it can follow light / dark mode
 };
 
 function DeckOverlay(props: ConstructorParameters<typeof MapboxOverlay>[0]) {
@@ -43,6 +44,7 @@ interface Hover {
 export default function ForecastMap() {
   const { variable, lead, point, set } = useMapStore();
   const { product } = useEffectiveProduct();
+  const dark = useTheme() === "dark";
   const mapRef = useRef<MapRef>(null);
   const [mapReady, setMapReady] = useState(false);
   const meta = VARIABLE_META[variable];
@@ -106,7 +108,7 @@ export default function ForecastMap() {
               filled: true,
               stroked: false,
               pickable: false,
-              getFillColor: [58, 64, 78, 255],
+              getFillColor: dark ? [48, 54, 62, 255] : [203, 207, 211, 255],
             }),
           ]
         : []),
@@ -117,7 +119,7 @@ export default function ForecastMap() {
               image: raster.canvas,
               bounds: raster.bounds,
               pickable: false,
-              opacity: 0.96,
+              opacity: 0.97,
             }),
           ]
         : []),
@@ -133,8 +135,8 @@ export default function ForecastMap() {
               lineWidthUnits: "pixels",
               jointRounded: true,
               capRounded: true,
-              getLineWidth: (f: GeoJSON.Feature) => (isOutline(f) ? 1.2 : 0.5),
-              getLineColor: (f: GeoJSON.Feature) => (isOutline(f) ? [232, 238, 248, 215] : [255, 255, 255, 62]),
+              getLineWidth: (f: GeoJSON.Feature) => (isOutline(f) ? 1.3 : 0.6),
+              getLineColor: (f: GeoJSON.Feature) => (isOutline(f) ? (dark ? [226, 232, 240, 230] : [40, 44, 52, 235]) : dark ? [255, 255, 255, 70] : [40, 44, 52, 70]),
             }),
           ]
         : []),
@@ -157,17 +159,17 @@ export default function ForecastMap() {
         stroked: false,
         pickable: true,
         autoHighlight: true,
-        highlightColor: [255, 255, 255, 46],
+        highlightColor: [255, 255, 255, 80],
         onHover: (info) => setHover(info.index >= 0 ? { x: info.x, y: info.y, index: info.index } : null),
       }),
     ];
-  }, [cells, grid, indices, half, boundaries, raster]);
+  }, [cells, grid, indices, half, boundaries, raster, dark]);
 
   const hoverRaw = hover && grid ? grid.values[hover.index] : undefined;
   const hoverValue = hover && grid && hoverRaw !== undefined && hoverRaw !== grid.missing ? hoverRaw * grid.scale + grid.offset : null;
 
   return (
-    <div className="relative h-dvh w-full">
+    <div className="relative h-dvh w-full bg-sea">
       <MapView
         ref={mapRef}
         onLoad={() => setMapReady(true)}
@@ -193,8 +195,8 @@ export default function ForecastMap() {
         {point && (
           <Marker longitude={point.lon} latitude={point.lat} anchor="center" style={{ zIndex: 10 }}>
             <div className="relative h-4 w-4">
-              <span className="absolute inset-0 animate-ping rounded-full bg-sky-300/60" />
-              <span className="absolute inset-0 rounded-full border-2 border-white bg-sky-500 shadow-lg shadow-black/50" />
+              <span className="absolute inset-0 animate-ping rounded-full bg-accent/50" />
+              <span className="absolute inset-0 rounded-full border-2 border-white bg-accent shadow-md shadow-black/40" />
             </div>
           </Marker>
         )}
@@ -207,21 +209,21 @@ export default function ForecastMap() {
 
       {hover && hoverValue !== null && cells && (
         <div
-          className="pointer-events-none absolute z-20 rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2 text-xs text-slate-100 shadow-xl shadow-black/40 backdrop-blur"
+          className="pointer-events-none absolute z-20 rounded-lg bg-ink px-3 py-2 text-xs text-paper shadow-lg shadow-black/25"
           style={{ left: hover.x + 14, top: hover.y + 14 }}
         >
           <div className="text-base font-semibold tabular-nums">
-            {hoverValue.toFixed(1)} <span className="text-xs font-normal text-slate-400">{meta.unit}</span>
+            {hoverValue.toFixed(1)} <span className="text-xs font-normal text-paper/60">{meta.unit}</span>
           </div>
-          <div className="text-slate-400">
+          <div className="text-paper/60">
             {cells.lat[hover.index].toFixed(2)}°N, {cells.lon[hover.index].toFixed(2)}°E
           </div>
-          <div className="mt-1 text-[10px] uppercase tracking-wide text-slate-500">Click for 7-day forecast</div>
+          <div className="mt-1 text-[11px] text-paper/50">Click for the 7-day forecast</div>
         </div>
       )}
 
       {(cellsQ.isError || gridQ.isError) && (
-        <div role="alert" className="absolute left-1/2 top-16 z-30 -translate-x-1/2 rounded-xl bg-red-950/90 px-4 py-2 text-sm text-red-100 shadow-lg ring-1 ring-red-400/30">
+        <div role="alert" className="absolute left-1/2 top-16 z-30 -translate-x-1/2 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-800 shadow-md ring-1 ring-red-200">
           Could not load forecast data. Please try again.
         </div>
       )}
