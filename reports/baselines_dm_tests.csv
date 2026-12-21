@@ -5,6 +5,11 @@ rain,1,"100 NWP locations, Aug 2024-Jul 2025",all,bias_corrected_ecmwf,best_stat
 rain,1,"100 NWP locations, Aug 2024-Jul 2025",all,bias_corrected_ecmwf,raw_ecmwf,raw_ecmwf,-6.8619,2.9353e-11,bias_corrected_ecmwf
 rain,1,"100 NWP locations, Aug 2024-Jul 2025",all,ridge_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-4.897,1.466e-06,ridge_mos
 rain,1,"100 NWP locations, Aug 2024-Jul 2025",all,ridge_mos,best_statistical,damped_persistence,-6.3271,7.3389e-10,ridge_mos
+rain,1,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos,ridge_mos,ridge_mos,-0.89645,0.3706,lgbm_mos
+rain,1,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-4.802,2.2991e-06,lgbm_mos
+rain,1,"100 NWP locations, Aug 2024-Jul 2025",all,ridge_mos_blocked,raw_ecmwf,raw_ecmwf,-3.836,0.00014738,ridge_mos_blocked
+rain,1,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos_blocked,raw_ecmwf,raw_ecmwf,-3.5258,0.00047613,lgbm_mos_blocked
+rain,1,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos_blocked,ridge_mos_blocked,ridge_mos_blocked,0.090124,0.92824,ridge_mos_blocked
 rain,2,"100 NWP locations, Aug 2024-Jul 2025",all,raw_ecmwf,climatology,climatology,-0.79622,0.42642,raw_ecmwf
 rain,2,"100 NWP locations, Aug 2024-Jul 2025",all,raw_ecmwf,best_statistical,damped_persistence,-0.62072,0.53517,raw_ecmwf
 rain,2,"100 NWP locations, Aug 2024-Jul 2025",all,bias_corrected_ecmwf,best_statistical,damped_persistence,-0.95809,0.33865,bias_corrected_ecmwf
@@ -17,6 +22,11 @@ rain,3,"100 NWP locations, Aug 2024-Jul 2025",all,bias_corrected_ecmwf,best_stat
 rain,3,"100 NWP locations, Aug 2024-Jul 2025",all,bias_corrected_ecmwf,raw_ecmwf,raw_ecmwf,-5.342,1.624e-07,bias_corrected_ecmwf
 rain,3,"100 NWP locations, Aug 2024-Jul 2025",all,ridge_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-3.7798,0.00018333,ridge_mos
 rain,3,"100 NWP locations, Aug 2024-Jul 2025",all,ridge_mos,best_statistical,damped_persistence,-4.5084,8.8178e-06,ridge_mos
+rain,3,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos,ridge_mos,ridge_mos,-3.0804,0.0022241,lgbm_mos
+rain,3,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-4.6459,4.739e-06,lgbm_mos
+rain,3,"100 NWP locations, Aug 2024-Jul 2025",all,ridge_mos_blocked,raw_ecmwf,raw_ecmwf,-3.8889,0.00011968,ridge_mos_blocked
+rain,3,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos_blocked,raw_ecmwf,raw_ecmwf,-4.4615,1.0864e-05,lgbm_mos_blocked
+rain,3,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos_blocked,ridge_mos_blocked,ridge_mos_blocked,-0.77897,0.4365,lgbm_mos_blocked
 rain,4,"100 NWP locations, Aug 2024-Jul 2025",all,raw_ecmwf,climatology,climatology,1.0463,0.2961,climatology
 rain,4,"100 NWP locations, Aug 2024-Jul 2025",all,raw_ecmwf,best_statistical,damped_persistence,1.1051,0.26985,damped_persistence
 rain,4,"100 NWP locations, Aug 2024-Jul 2025",all,bias_corrected_ecmwf,best_statistical,damped_persistence,0.67273,0.50155,damped_persistence
@@ -29,6 +39,11 @@ rain,5,"100 NWP locations, Aug 2024-Jul 2025",all,bias_corrected_ecmwf,best_stat
 rain,5,"100 NWP locations, Aug 2024-Jul 2025",all,bias_corrected_ecmwf,raw_ecmwf,raw_ecmwf,-4.0244,6.95e-05,bias_corrected_ecmwf
 rain,5,"100 NWP locations, Aug 2024-Jul 2025",all,ridge_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-4.0283,6.8422e-05,ridge_mos
 rain,5,"100 NWP locations, Aug 2024-Jul 2025",all,ridge_mos,best_statistical,ridge,-3.5378,0.00045564,ridge_mos
+rain,5,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos,ridge_mos,ridge_mos,-2.6843,0.0075995,lgbm_mos
+rain,5,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-5.0092,8.5411e-07,lgbm_mos
+rain,5,"100 NWP locations, Aug 2024-Jul 2025",all,ridge_mos_blocked,raw_ecmwf,raw_ecmwf,-4.177,3.7008e-05,ridge_mos_blocked
+rain,5,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos_blocked,raw_ecmwf,raw_ecmwf,-4.3228,1.9912e-05,lgbm_mos_blocked
+rain,5,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos_blocked,ridge_mos_blocked,ridge_mos_blocked,-0.75959,0.44799,lgbm_mos_blocked
 rain,6,"100 NWP locations, Aug 2024-Jul 2025",all,raw_ecmwf,climatology,climatology,2.5914,0.0099435,climatology
 rain,6,"100 NWP locations, Aug 2024-Jul 2025",all,raw_ecmwf,best_statistical,ridge,2.5824,0.010203,ridge
 rain,6,"100 NWP locations, Aug 2024-Jul 2025",all,bias_corrected_ecmwf,best_statistical,ridge,2.3155,0.02114,ridge
@@ -41,12 +56,22 @@ rain,7,"100 NWP locations, Aug 2024-Jul 2025",all,bias_corrected_ecmwf,best_stat
 rain,7,"100 NWP locations, Aug 2024-Jul 2025",all,bias_corrected_ecmwf,raw_ecmwf,raw_ecmwf,-3.4363,0.00065775,bias_corrected_ecmwf
 rain,7,"100 NWP locations, Aug 2024-Jul 2025",all,ridge_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-2.8508,0.0046101,ridge_mos
 rain,7,"100 NWP locations, Aug 2024-Jul 2025",all,ridge_mos,best_statistical,damped_persistence,-2.9268,0.0036396,ridge_mos
+rain,7,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos,ridge_mos,ridge_mos,-1.7027,0.089483,lgbm_mos
+rain,7,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-3.7594,0.00019834,lgbm_mos
+rain,7,"100 NWP locations, Aug 2024-Jul 2025",all,ridge_mos_blocked,raw_ecmwf,raw_ecmwf,-3.0314,0.0026087,ridge_mos_blocked
+rain,7,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos_blocked,raw_ecmwf,raw_ecmwf,-3.5588,0.00042185,lgbm_mos_blocked
+rain,7,"100 NWP locations, Aug 2024-Jul 2025",all,lgbm_mos_blocked,ridge_mos_blocked,ridge_mos_blocked,-0.81018,0.41837,lgbm_mos_blocked
 tmax,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,climatology,climatology,0.30249,0.76245,climatology
 tmax,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,best_statistical,ridge,21.598,3.5278e-67,ridge
 tmax,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,best_statistical,ridge,-1.4931,0.13627,bias_corrected_ecmwf
 tmax,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,raw_ecmwf,raw_ecmwf,-46.289,1.38e-154,bias_corrected_ecmwf
 tmax,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-6.1118,2.536e-09,ridge_mos
 tmax,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,best_statistical,ridge,-16.486,5.2473e-46,ridge_mos
+tmax,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,ridge_mos,ridge_mos,-13.686,1.0947e-34,lgbm_mos
+tmax,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-18.875,6.7676e-56,lgbm_mos
+tmax,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos_blocked,raw_ecmwf,raw_ecmwf,-30.872,1.0991e-103,ridge_mos_blocked
+tmax,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,raw_ecmwf,raw_ecmwf,-41.787,5.7005e-141,lgbm_mos_blocked
+tmax,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,ridge_mos_blocked,ridge_mos_blocked,-9.1688,3.5933e-18,lgbm_mos_blocked
 tmax,2,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,climatology,climatology,0.82504,0.40989,climatology
 tmax,2,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,best_statistical,ridge,9.7924,2.982e-20,ridge
 tmax,2,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,best_statistical,ridge,-4.1707,3.8009e-05,bias_corrected_ecmwf
@@ -59,6 +84,11 @@ tmax,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,
 tmax,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,raw_ecmwf,raw_ecmwf,-27.093,2.7375e-89,bias_corrected_ecmwf
 tmax,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-1.4873,0.13781,ridge_mos
 tmax,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,best_statistical,ridge,-9.8759,1.5479e-20,ridge_mos
+tmax,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,ridge_mos,ridge_mos,-8.0778,9.7907e-15,lgbm_mos
+tmax,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-8.8251,4.6476e-17,lgbm_mos
+tmax,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos_blocked,raw_ecmwf,raw_ecmwf,-12.896,1.3372e-31,ridge_mos_blocked
+tmax,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,raw_ecmwf,raw_ecmwf,-20.299,8.2713e-62,lgbm_mos_blocked
+tmax,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,ridge_mos_blocked,ridge_mos_blocked,-5.16,4.0671e-07,lgbm_mos_blocked
 tmax,4,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,climatology,climatology,1.8135,0.070576,climatology
 tmax,4,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,best_statistical,ridge,4.9308,1.2472e-06,ridge
 tmax,4,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,best_statistical,ridge,-2.3057,0.021688,bias_corrected_ecmwf
@@ -71,6 +101,11 @@ tmax,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,
 tmax,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,raw_ecmwf,raw_ecmwf,-19.143,5.1975e-57,bias_corrected_ecmwf
 tmax,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-1.8851,0.060215,ridge_mos
 tmax,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,best_statistical,ridge,-7.1309,5.4077e-12,ridge_mos
+tmax,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,ridge_mos,ridge_mos,-4.6932,3.8142e-06,lgbm_mos
+tmax,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-6.3924,5.0075e-10,lgbm_mos
+tmax,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos_blocked,raw_ecmwf,raw_ecmwf,-8.8599,3.5974e-17,ridge_mos_blocked
+tmax,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,raw_ecmwf,raw_ecmwf,-13.795,4.0552e-35,lgbm_mos_blocked
+tmax,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,ridge_mos_blocked,ridge_mos_blocked,-3.1855,0.0015696,lgbm_mos_blocked
 tmax,6,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,climatology,climatology,5.0965,5.5717e-07,climatology
 tmax,6,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,best_statistical,ridge,6.7126,7.3515e-11,ridge
 tmax,6,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,best_statistical,ridge,0.43168,0.66623,ridge
@@ -83,12 +118,22 @@ tmax,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,
 tmax,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,raw_ecmwf,raw_ecmwf,-16.397,1.224e-45,bias_corrected_ecmwf
 tmax,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-3.8833,0.00012239,ridge_mos
 tmax,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,best_statistical,ridge,-5.999,4.7933e-09,ridge_mos
+tmax,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,ridge_mos,ridge_mos,-3.131,0.0018831,lgbm_mos
+tmax,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-6.3951,4.9285e-10,lgbm_mos
+tmax,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos_blocked,raw_ecmwf,raw_ecmwf,-9.0395,9.4772e-18,ridge_mos_blocked
+tmax,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,raw_ecmwf,raw_ecmwf,-11.356,8.6705e-26,lgbm_mos_blocked
+tmax,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,ridge_mos_blocked,ridge_mos_blocked,-1.737,0.083238,lgbm_mos_blocked
 tmin,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,climatology,climatology,2.205,0.028081,climatology
 tmin,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,best_statistical,ridge,28.994,1.2711e-96,ridge
 tmin,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,best_statistical,ridge,-1.2236,0.22191,bias_corrected_ecmwf
 tmin,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,raw_ecmwf,raw_ecmwf,-47.994,1.6819e-159,bias_corrected_ecmwf
 tmin,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-3.4201,0.00069691,ridge_mos
 tmin,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,best_statistical,ridge,-8.0272,1.3902e-14,ridge_mos
+tmin,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,ridge_mos,ridge_mos,-10.104,2.5516e-21,lgbm_mos
+tmin,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-16.413,1.0505e-45,lgbm_mos
+tmin,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos_blocked,raw_ecmwf,raw_ecmwf,-37.787,4.8776e-128,ridge_mos_blocked
+tmin,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,raw_ecmwf,raw_ecmwf,-51.841,3.8799e-170,lgbm_mos_blocked
+tmin,1,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,ridge_mos_blocked,ridge_mos_blocked,-3.8128,0.00016132,lgbm_mos_blocked
 tmin,2,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,climatology,climatology,2.0558,0.040519,climatology
 tmin,2,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,best_statistical,ridge,13.573,3.0548e-34,ridge
 tmin,2,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,best_statistical,ridge,-4.0722,5.7163e-05,bias_corrected_ecmwf
@@ -101,6 +146,11 @@ tmin,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,
 tmin,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,raw_ecmwf,raw_ecmwf,-28.717,1.4392e-95,bias_corrected_ecmwf
 tmin,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,0.72201,0.47075,bias_corrected_ecmwf
 tmin,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,best_statistical,ridge,-4.833,1.9868e-06,ridge_mos
+tmin,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,ridge_mos,ridge_mos,-6.2096,1.4501e-09,lgbm_mos
+tmin,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-5.9468,6.416e-09,lgbm_mos
+tmin,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos_blocked,raw_ecmwf,raw_ecmwf,-16.395,1.2527e-45,ridge_mos_blocked
+tmin,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,raw_ecmwf,raw_ecmwf,-24.388,1.4833e-78,lgbm_mos_blocked
+tmin,3,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,ridge_mos_blocked,ridge_mos_blocked,-2.2744,0.023523,lgbm_mos_blocked
 tmin,4,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,climatology,climatology,2.3045,0.021759,climatology
 tmin,4,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,best_statistical,ridge,6.3639,5.9187e-10,ridge
 tmin,4,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,best_statistical,ridge,-3.5966,0.00036688,bias_corrected_ecmwf
@@ -113,6 +163,11 @@ tmin,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,
 tmin,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,raw_ecmwf,raw_ecmwf,-20.592,5.0396e-63,bias_corrected_ecmwf
 tmin,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,0.19903,0.84235,bias_corrected_ecmwf
 tmin,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,best_statistical,ridge,-3.6159,0.00034152,ridge_mos
+tmin,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,ridge_mos,ridge_mos,-2.4777,0.013674,lgbm_mos
+tmin,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-2.9047,0.0039005,lgbm_mos
+tmin,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos_blocked,raw_ecmwf,raw_ecmwf,-11.283,1.6e-25,ridge_mos_blocked
+tmin,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,raw_ecmwf,raw_ecmwf,-13.156,1.3098e-32,lgbm_mos_blocked
+tmin,5,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,ridge_mos_blocked,ridge_mos_blocked,-0.19299,0.84707,lgbm_mos_blocked
 tmin,6,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,climatology,climatology,2.0744,0.038749,climatology
 tmin,6,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,raw_ecmwf,best_statistical,ridge,4.5256,8.1661e-06,ridge
 tmin,6,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,best_statistical,ridge,-2.7845,0.0056408,bias_corrected_ecmwf
@@ -125,3 +180,8 @@ tmin,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,
 tmin,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,bias_corrected_ecmwf,raw_ecmwf,raw_ecmwf,-18.918,4.4832e-56,bias_corrected_ecmwf
 tmin,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-0.60051,0.54854,ridge_mos
 tmin,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos,best_statistical,ridge,-2.9235,0.003678,ridge_mos
+tmin,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,ridge_mos,ridge_mos,-1.4246,0.15513,lgbm_mos
+tmin,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos,bias_corrected_ecmwf,bias_corrected_ecmwf,-2.2363,0.025936,lgbm_mos
+tmin,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,ridge_mos_blocked,raw_ecmwf,raw_ecmwf,-8.6169,2.1275e-16,ridge_mos_blocked
+tmin,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,raw_ecmwf,raw_ecmwf,-11.14,5.3504e-25,lgbm_mos_blocked
+tmin,7,"100 NWP locations, Aug 2024-Jul 2025",below 1000 m,lgbm_mos_blocked,ridge_mos_blocked,ridge_mos_blocked,0.47475,0.63525,ridge_mos_blocked

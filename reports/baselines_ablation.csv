@@ -1,0 +1,61 @@
+variable,lead,variant,n_pairs,rmse,msess_clim
+rain,1,all inputs,36135,10.223,0.22265
+rain,1,no other ECMWF variables,36135,10.43,0.19074
+rain,1,no terrain or land cover,36135,10.241,0.21991
+rain,1,no newest observation,36135,10.324,0.20719
+rain,1,no ECMWF input at all,36135,11.77,-0.030493
+rain,3,all inputs,36135,10.602,0.16395
+rain,3,no other ECMWF variables,36135,10.841,0.12572
+rain,3,no terrain or land cover,36135,10.616,0.16165
+rain,3,no newest observation,36135,10.612,0.16226
+rain,3,no ECMWF input at all,36135,12.13,-0.094504
+rain,5,all inputs,36135,10.891,0.11763
+rain,5,no other ECMWF variables,36135,11.108,0.082226
+rain,5,no terrain or land cover,36135,11.003,0.099532
+rain,5,no newest observation,36135,10.897,0.11681
+rain,5,no ECMWF input at all,36135,11.971,-0.065976
+rain,7,all inputs,36135,11.186,0.069334
+rain,7,no other ECMWF variables,36135,11.292,0.051499
+rain,7,no terrain or land cover,36135,11.227,0.062503
+rain,7,no newest observation,36135,11.164,0.072912
+rain,7,no ECMWF input at all,36135,11.989,-0.069098
+tmax,1,all inputs,28105,1.3013,0.65126
+tmax,1,no other ECMWF variables,28105,1.3273,0.63721
+tmax,1,no terrain or land cover,28105,1.3735,0.61149
+tmax,1,no newest observation,28105,1.4611,0.56035
+tmax,1,no ECMWF input at all,28105,1.7489,0.37012
+tmax,3,all inputs,28105,1.5409,0.51101
+tmax,3,no other ECMWF variables,28105,1.5862,0.48184
+tmax,3,no terrain or land cover,28105,1.635,0.44949
+tmax,3,no newest observation,28105,1.5978,0.47426
+tmax,3,no ECMWF input at all,28105,2.1434,0.053947
+tmax,5,all inputs,28105,1.7041,0.40199
+tmax,5,no other ECMWF variables,28105,1.7337,0.38101
+tmax,5,no terrain or land cover,28105,1.7823,0.34584
+tmax,5,no newest observation,28105,1.7205,0.39038
+tmax,5,no ECMWF input at all,28105,2.2701,-0.06123
+tmax,7,all inputs,28105,1.8111,0.32452
+tmax,7,no other ECMWF variables,28105,1.8389,0.30364
+tmax,7,no terrain or land cover,28105,1.8905,0.26401
+tmax,7,no newest observation,28105,1.8247,0.3143
+tmax,7,no ECMWF input at all,28105,2.3069,-0.095967
+tmin,1,all inputs,28105,1.0304,0.68468
+tmin,1,no other ECMWF variables,28105,1.0431,0.67691
+tmin,1,no terrain or land cover,28105,1.0948,0.64404
+tmin,1,no newest observation,28105,1.1598,0.60057
+tmin,1,no ECMWF input at all,28105,1.384,0.43114
+tmin,3,all inputs,28105,1.2007,0.57185
+tmin,3,no other ECMWF variables,28105,1.1891,0.58009
+tmin,3,no terrain or land cover,28105,1.2552,0.53211
+tmin,3,no newest observation,28105,1.2525,0.53416
+tmin,3,no ECMWF input at all,28105,1.6353,0.20581
+tmin,5,all inputs,28105,1.3221,0.48091
+tmin,5,no other ECMWF variables,28105,1.3145,0.48687
+tmin,5,no terrain or land cover,28105,1.3793,0.43503
+tmin,5,no newest observation,28105,1.3342,0.47136
+tmin,5,no ECMWF input at all,28105,1.8113,0.025745
+tmin,7,all inputs,28105,1.4148,0.40554
+tmin,7,no other ECMWF variables,28105,1.411,0.40875
+tmin,7,no terrain or land cover,28105,1.4688,0.35933
+tmin,7,no newest observation,28105,1.4233,0.39837
+tmin,7,no ECMWF input at all,28105,1.8162,0.020413

@@ -19,8 +19,19 @@ Read the tables above first. These notes only interpret them, and every number h
 - **Not covered yet.** Humidity, wind and pressure (need the ERA5 pulls), probabilistic scores (CRPS, interval coverage), SEEPS, spatial block cross-validation, and daily rolling-origin refits for the ridge. The statistical baselines were tuned on 2019-2021 only and scored once on 2022-2025; the ECMWF part reuses the same forecast days.
 - **Shared period.** Part B sits inside part A's test years, so the 2022-2025 test set has now been looked at for these baselines. A later model is judged on those years the same way, so tuning must stay on the validation years.
 
+### LightGBM post-processing (added 2026-12-21)
+
+A LightGBM model on the ECMWF forecasts, terrain and land cover, and the newest observation, scored on the same pairs as everything above (settings fixed in advance, no tuning). "Unseen locations" means each test location's whole 10° x 10° block was left out of training, which is the situation for the ~4,900 grid cells that have no NWP history.
+
+6. **It beats ridge MOS at seen locations for temperature.** MSE skill vs climatology below 1000 m, LightGBM against ridge MOS at days 1/3/5/7: Tmax 0.65/0.51/0.40/0.33 against 0.55/0.38/0.29/0.24 (p < 0.001 at days 1-5, 0.002 at day 7); Tmin 0.69/0.57/0.48/0.41 against 0.59/0.43/0.38/0.34 (significant at days 1, 3 and 5, not at day 7, p 0.16). Both are well above the bias-corrected forecast (Tmax 0.47/0.33/0.20/0.00, Tmin 0.53/0.46/0.39/0.31), except that bias correction is as good as ridge MOS for Tmin at days 3-7 and LightGBM is the only one clearly ahead of it there.
+7. **For rain the gain is smaller.** 0.22/0.16/0.12/0.07 against 0.21/0.13/0.09/0.04 for ridge MOS, significant at days 3 and 5 only. Rain is the target where a two-part (occurrence plus amount) or quantile model is more likely to matter than a squared-error one.
+8. **It generalises to places it has not seen, partly.** At unseen locations LightGBM keeps most of its edge over raw ECMWF (p < 0.003 everywhere) and beats the unseen-location ridge for Tmax at days 1-5 and Tmin at days 1 and 3 (not for rain: p 0.4 to 0.9). For Tmax at day 1 it even beats ridge MOS fitted on the location's own history (0.61 against 0.55), and for Tmin at days 1 and 3 as well (0.61 and 0.46 against 0.59 and 0.43), but not at days 5 and 7 (Tmin 0.36 and 0.29 against 0.38 and 0.34). The terrain and land-cover inputs are what make that possible: without them skill drops by 0.04 to 0.06 (Tmax).
+9. **Where the skill comes from (ablation, `reports/baselines.md`).** Without any ECMWF input, Tmax skill falls to 0.37 at day 1 and about zero from day 5, so no unexplained skill is coming from the other inputs. The newest observation matters most at day 1 (Tmax 0.65 to 0.56 without it) and little by day 7. The other ECMWF variables (rain, humidity, wind, pressure, the other temperature) add 0.03-0.04 for rain and about 0.03 for Tmax at day 3.
+
+What this does not show: the unseen-location test has 100 places and one year, with 10° blocks that are still close to the 900 km correlation range of temperature, so it flatters spatial generalisation somewhat; the monsoon appears once; everything is a point forecast scored by MSE; and the settings were never tuned, so these are a floor for LightGBM, not its ceiling. The models are not yet in the website: the database still holds the placeholder forecast.
+
 ### Consequences for the plan
 
-- Judge ML post-processing against **bias-corrected ECMWF and ridge MOS**, not raw ECMWF.
+- Judge ML post-processing against **bias-corrected ECMWF and ridge MOS**, not raw ECMWF, and report seen and unseen locations separately.
 - Next data step: pull more ECMWF locations and months (the Open-Meteo quota resets daily and the pull is paused until then) and the ERA5 daily statistics for the other three targets.
-- Next model step: LightGBM MOS with terrain features and quantile outputs, scored with the same code (`meghdristi models baselines` is the harness: add the model's forecasts next to the baselines in `models/scorecard.py`).
+- Next model steps: quantile outputs (P10/P50/P90) for the website's bands with CRPS and coverage scores; a two-part rain model; hyperparameters tuned on a validation period of the longer NWP archive; then a daily pipeline that refits and writes the forecast to the database.

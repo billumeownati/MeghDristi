@@ -218,13 +218,27 @@ def db_seed_cmd(
 def models_baselines_cmd(
     leads: str = typer.Option("1,2,3,4,5,6,7", help="Comma-separated lead days."),
     no_nwp: bool = typer.Option(False, "--no-nwp", help="Skip the ECMWF comparison (part B)."),
+    ml_leads: str = typer.Option("1,3,5,7", help="Leads for the LightGBM models (empty to skip them)."),
 ) -> None:
     """Score climatology, persistence, ridge and the ECMWF baselines; writes reports/baselines.md."""
     from meghdristi.models.scorecard import run_scorecard
     from meghdristi.models.scorecard_report import write_report
 
     lead_list = tuple(int(x) for x in leads.split(",") if x.strip())
-    typer.echo(str(write_report(run_scorecard(leads=lead_list, with_nwp=not no_nwp))))
+    ml = tuple(int(x) for x in ml_leads.split(",") if x.strip())
+    typer.echo(str(write_report(run_scorecard(leads=lead_list, with_nwp=not no_nwp, ml_leads=ml))))
+
+
+@models_app.command("ablation")
+def models_ablation_cmd() -> None:
+    """Drop one input group at a time from the LightGBM post-processing; writes reports/baselines_ablation.csv."""
+    from meghdristi.config import project_root
+    from meghdristi.models.ablation import run_ablation
+
+    out = project_root() / "reports" / "baselines_ablation.csv"
+    df = run_ablation()
+    df.to_csv(out, index=False, float_format="%.5g")
+    typer.echo(df.pivot_table(index=["variable", "variant"], columns="lead", values="msess_clim").round(3).to_string())
 
 
 @eda_app.command("imd")

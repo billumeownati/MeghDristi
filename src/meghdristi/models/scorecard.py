@@ -19,14 +19,16 @@ from meghdristi.config import data_dir
 from meghdristi.evaluation import metrics as M
 from meghdristi.evaluation.splits import SEASONS, TEST, TRAIN, VAL, check_periods, period_mask, season_of
 from meghdristi.models import baselines as B
+from meghdristi.models import mos_ml as ML
 from meghdristi.models import nwp as N
 from meghdristi.models.truth import Truth, load_truth
 
 log = logging.getLogger(__name__)
 
 LEADS = tuple(range(1, 8))
+ML_LEADS = (1, 3, 5, 7)
 STAT_MODELS = ("climatology", "persistence", "damped_persistence", "ridge")
-NWP_MODELS = ("raw_ecmwf", "bias_corrected_ecmwf", "ridge_mos")
+NWP_MODELS = ("raw_ecmwf", "bias_corrected_ecmwf", "ridge_mos", "ridge_mos_blocked", "lgbm_mos", "lgbm_mos_blocked")
 WINDOW = ("2024-08-01", "2025-07-31")  # MOS test months
 REF = "climatology"
 CI_STRATA = ("all", "below 1000 m")
@@ -131,6 +133,11 @@ def _dm_rows(daily: dict[str, np.ndarray], base: dict, lead: int, rows: list[dic
         ("bias_corrected_ecmwf", "raw_ecmwf", "raw_ecmwf"),
         ("ridge_mos", "bias_corrected_ecmwf", "bias_corrected_ecmwf"),
         ("ridge_mos", "best_statistical", best_stat),
+        ("lgbm_mos", "ridge_mos", "ridge_mos"),
+        ("lgbm_mos", "bias_corrected_ecmwf", "bias_corrected_ecmwf"),
+        ("ridge_mos_blocked", "raw_ecmwf", "raw_ecmwf"),
+        ("lgbm_mos_blocked", "raw_ecmwf", "raw_ecmwf"),
+        ("lgbm_mos_blocked", "ridge_mos_blocked", "ridge_mos_blocked"),
     ]
     out = []
     for a, b_label, b in pairs:
@@ -144,7 +151,10 @@ def _dm_rows(daily: dict[str, np.ndarray], base: dict, lead: int, rows: list[dic
 
 
 def run_scorecard(
-    leads: tuple[int, ...] = LEADS, variables: tuple[str, ...] = ("rain", "tmax", "tmin"), with_nwp: bool = True
+    leads: tuple[int, ...] = LEADS,
+    variables: tuple[str, ...] = ("rain", "tmax", "tmin"),
+    with_nwp: bool = True,
+    ml_leads: tuple[int, ...] = ML_LEADS,
 ) -> Scorecard:
     check_periods()
     truth = load_truth(variables=variables)
@@ -154,11 +164,13 @@ def run_scorecard(
     test_idx = np.flatnonzero(period_mask(dates, TEST))
     dates_test = dates[test_idx]
     all_cols = np.arange(len(truth.cells))
-    nwp = N.load_nwp(truth.cells, variables) if with_nwp else None
+    nwp = N.load_nwp(truth.cells, ML.NWP_VARIABLES) if with_nwp else None
 
     rows: list[dict] = []
     dm_rows: list[dict] = []
-    meta: dict = {"harmonics": {}, "ridge_lambda": {}, "ridge_val_mse": {}, "test_days": len(test_idx)}
+    meta: dict = {
+        "harmonics": {}, "ridge_lambda": {}, "ridge_val_mse": {}, "test_days": len(test_idx), "lgbm_importance": {},
+    }  # fmt: skip
     for var in variables:
         rain = var == "rain"
         obs = truth.data[var]
@@ -213,6 +225,16 @@ def run_scorecard(
             if rain:
                 raw = np.maximum(raw, 0.0)
             preds_n = {**preds_w, "raw_ecmwf": raw, "bias_corrected_ecmwf": bc[win_pos], "ridge_mos": mos[win_pos]}
+            if lead in ml_leads:
+                table = ML.build_table(
+                    var, lead, nwp, obs[pos][:, cids], clim_all[pos][:, cids], clim.sigma[cids], z_src,
+                    truth.cells.iloc[cids].reset_index(drop=True),
+                )  # fmt: skip
+                ml, importance = ML.run_mos_cv(table, nwp.dates, lead, WINDOW[0][:7], WINDOW[1][:7], rain)
+                preds_n["ridge_mos_blocked"] = ml["ridge_blocked"][win_pos]
+                preds_n["lgbm_mos"] = ml["lgbm_time"][win_pos]
+                preds_n["lgbm_mos_blocked"] = ml["lgbm_blocked"][win_pos]
+                meta["lgbm_importance"][f"{var}/{lead}"] = importance
             base_n = {"variable": var, "lead": lead, "domain": f"{len(cids)} NWP locations, Aug 2024-Jul 2025"}
             dm_cols = None if rain else (truth.cells["elev_mean"].to_numpy()[cids] < 1000)
             block_n, daily, _ = score_block(preds_n, obs_w, clim_w, wdates, truth, cids, base_n, rain, dm_cols)

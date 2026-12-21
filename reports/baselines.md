@@ -71,6 +71,9 @@ Skill score at day 3 by elevation band, season and region (no intervals):
 | Raw ECMWF IFS | 10.93 (8.13–12.59) | 11.80 (8.79–13.72) | 12.11 (9.07–14.08) | 12.28 (9.03–14.23) |
 | Bias-corrected ECMWF | 10.82 (8.08–12.44) | 11.70 (8.76–13.59) | 11.98 (9.01–13.90) | 12.17 (9.00–14.09) |
 | Ridge MOS on ECMWF | 10.29 (7.73–11.99) | 10.81 (8.10–12.64) | 11.08 (8.20–13.08) | 11.35 (8.39–13.49) |
+| Ridge MOS, unseen locations | 10.42 (7.76–12.22) | 10.86 (8.12–12.71) | 11.10 (8.23–13.09) | 11.36 (8.41–13.49) |
+| LightGBM MOS | 10.22 (7.58–11.94) | 10.60 (7.89–12.39) | 10.89 (8.04–12.87) | 11.19 (8.23–13.20) |
+| LightGBM MOS, unseen locations | 10.43 (7.74–12.28) | 10.79 (8.03–12.71) | 11.05 (8.18–13.08) | 11.29 (8.32–13.38) |
 
 MSE skill score vs climatology:
 
@@ -83,6 +86,9 @@ MSE skill score vs climatology:
 | Raw ECMWF IFS | 0.112 (0.022–0.211) | -0.036 (-0.140–0.071) | -0.090 (-0.215–0.052) | -0.121 (-0.213–0.012) |
 | Bias-corrected ECMWF | 0.130 (0.040–0.227) | -0.018 (-0.124–0.088) | -0.068 (-0.192–0.069) | -0.101 (-0.192–0.026) |
 | Ridge MOS on ECMWF | 0.212 (0.157–0.284) | 0.131 (0.089–0.182) | 0.086 (0.052–0.130) | 0.042 (0.017–0.075) |
+| Ridge MOS, unseen locations | 0.193 (0.146–0.257) | 0.123 (0.086–0.173) | 0.084 (0.048–0.128) | 0.040 (0.015–0.075) |
+| LightGBM MOS | 0.223 (0.172–0.294) | 0.164 (0.113–0.215) | 0.118 (0.065–0.186) | 0.069 (0.026–0.123) |
+| LightGBM MOS, unseen locations | 0.192 (0.147–0.256) | 0.134 (0.084–0.188) | 0.091 (0.041–0.146) | 0.052 (0.005–0.105) |
 
 Skill score at day 3 by elevation band (no intervals):
 
@@ -95,6 +101,9 @@ Skill score at day 3 by elevation band (no intervals):
 | Raw ECMWF IFS | 0.07 | -0.10 | -0.29 | -0.01 |
 | Bias-corrected ECMWF | 0.07 | -0.09 | -0.18 | 0.00 |
 | Ridge MOS on ECMWF | 0.17 | 0.11 | 0.03 | 0.14 |
+| Ridge MOS, unseen locations | 0.16 | 0.10 | 0.02 | 0.13 |
+| LightGBM MOS | 0.21 | 0.13 | 0.09 | 0.17 |
+| LightGBM MOS, unseen locations | 0.19 | 0.10 | -0.01 | 0.15 |
 
 Diebold-Mariano tests on the daily mean squared error over every NWP location (Newey-West, lead-aware). Each cell names the model with the lower error and the two-sided p-value; p below 0.05 is significant:
 
@@ -106,6 +115,11 @@ Diebold-Mariano tests on the daily mean squared error over every NWP location (N
 | Bias-corrected ECMWF vs Raw ECMWF IFS | Bias-corrected ECMWF (p <0.001) | Bias-corrected ECMWF (p <0.001) | Bias-corrected ECMWF (p <0.001) | Bias-corrected ECMWF (p <0.001) |
 | Ridge MOS on ECMWF vs Bias-corrected ECMWF | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p 0.005) |
 | Ridge MOS on ECMWF vs best statistical baseline | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p 0.004) |
+| LightGBM MOS vs Ridge MOS on ECMWF | LightGBM MOS (p 0.371) | LightGBM MOS (p 0.002) | LightGBM MOS (p 0.008) | LightGBM MOS (p 0.089) |
+| LightGBM MOS vs Bias-corrected ECMWF | LightGBM MOS (p <0.001) | LightGBM MOS (p <0.001) | LightGBM MOS (p <0.001) | LightGBM MOS (p <0.001) |
+| Ridge MOS, unseen locations vs Raw ECMWF IFS | Ridge MOS, unseen locations (p <0.001) | Ridge MOS, unseen locations (p <0.001) | Ridge MOS, unseen locations (p <0.001) | Ridge MOS, unseen locations (p 0.003) |
+| LightGBM MOS, unseen locations vs Raw ECMWF IFS | LightGBM MOS, unseen locations (p <0.001) | LightGBM MOS, unseen locations (p <0.001) | LightGBM MOS, unseen locations (p <0.001) | LightGBM MOS, unseen locations (p <0.001) |
+| LightGBM MOS, unseen locations vs Ridge MOS, unseen locations | Ridge MOS, unseen locations (p 0.928) | LightGBM MOS, unseen locations (p 0.437) | LightGBM MOS, unseen locations (p 0.448) | LightGBM MOS, unseen locations (p 0.418) |
 
 ## Maximum temperature (°C)
 
@@ -185,6 +199,9 @@ Skill score at day 3 by elevation band, season and region (no intervals):
 | Raw ECMWF IFS | 2.22 (2.14–2.30) | 2.31 (2.20–2.41) | 2.40 (2.27–2.51) | 2.76 (2.64–2.91) |
 | Bias-corrected ECMWF | 1.60 (1.51–1.69) | 1.80 (1.68–1.91) | 1.97 (1.83–2.10) | 2.20 (2.08–2.34) |
 | Ridge MOS on ECMWF | 1.47 (1.35–1.58) | 1.74 (1.57–1.91) | 1.86 (1.67–2.06) | 1.92 (1.71–2.14) |
+| Ridge MOS, unseen locations | 1.50 (1.38–1.62) | 1.78 (1.60–1.95) | 1.89 (1.70–2.10) | 1.96 (1.74–2.18) |
+| LightGBM MOS | 1.30 (1.18–1.42) | 1.54 (1.38–1.69) | 1.70 (1.52–1.87) | 1.81 (1.62–1.99) |
+| LightGBM MOS, unseen locations | 1.38 (1.26–1.51) | 1.65 (1.50–1.80) | 1.79 (1.62–1.97) | 1.90 (1.72–2.09) |
 
 MSE skill score vs climatology:
 
@@ -197,6 +214,9 @@ MSE skill score vs climatology:
 | Raw ECMWF IFS | -0.012 (-0.229–0.185) | -0.097 (-0.310–0.109) | -0.187 (-0.423–0.028) | -0.574 (-0.970–-0.245) |
 | Bias-corrected ECMWF | 0.472 (0.363–0.567) | 0.331 (0.186–0.455) | 0.202 (0.025–0.348) | 0.004 (-0.229–0.194) |
 | Ridge MOS on ECMWF | 0.553 (0.495–0.613) | 0.376 (0.322–0.441) | 0.290 (0.243–0.349) | 0.240 (0.193–0.296) |
+| Ridge MOS, unseen locations | 0.536 (0.477–0.597) | 0.349 (0.295–0.413) | 0.261 (0.215–0.320) | 0.211 (0.164–0.271) |
+| LightGBM MOS | 0.651 (0.601–0.696) | 0.511 (0.444–0.580) | 0.402 (0.329–0.470) | 0.325 (0.255–0.391) |
+| LightGBM MOS, unseen locations | 0.605 (0.555–0.651) | 0.437 (0.371–0.503) | 0.338 (0.270–0.403) | 0.257 (0.194–0.321) |
 
 **every cell, including mountains.** RMSE:
 
@@ -209,6 +229,9 @@ MSE skill score vs climatology:
 | Raw ECMWF IFS | 9.30 (8.91–9.81) | 9.24 (8.84–9.77) | 9.24 (8.83–9.74) | 9.41 (8.99–9.91) |
 | Bias-corrected ECMWF | 2.33 (2.07–2.54) | 2.49 (2.23–2.71) | 2.62 (2.37–2.84) | 2.79 (2.55–2.99) |
 | Ridge MOS on ECMWF | 1.62 (1.51–1.72) | 1.89 (1.74–2.03) | 1.99 (1.82–2.18) | 2.04 (1.85–2.25) |
+| Ridge MOS, unseen locations | 1.65 (1.54–1.76) | 1.93 (1.77–2.08) | 2.03 (1.85–2.22) | 2.08 (1.88–2.30) |
+| LightGBM MOS | 1.42 (1.31–1.54) | 1.66 (1.50–1.81) | 1.81 (1.64–1.97) | 1.91 (1.74–2.08) |
+| LightGBM MOS, unseen locations | 1.50 (1.40–1.62) | 1.78 (1.65–1.92) | 1.92 (1.76–2.09) | 2.01 (1.85–2.18) |
 
 MSE skill score vs climatology:
 
@@ -221,6 +244,9 @@ MSE skill score vs climatology:
 | Raw ECMWF IFS | -15.138 (-19.141–-11.969) | -14.954 (-18.871–-11.786) | -14.946 (-18.887–-11.753) | -15.539 (-19.858–-12.173) |
 | Bias-corrected ECMWF | -0.013 (-0.247–0.262) | -0.157 (-0.426–0.146) | -0.280 (-0.567–0.027) | -0.451 (-0.762–-0.123) |
 | Ridge MOS on ECMWF | 0.512 (0.461–0.565) | 0.336 (0.286–0.396) | 0.260 (0.214–0.319) | 0.222 (0.179–0.278) |
+| Ridge MOS, unseen locations | 0.493 (0.441–0.548) | 0.308 (0.257–0.372) | 0.232 (0.183–0.294) | 0.194 (0.146–0.254) |
+| LightGBM MOS | 0.624 (0.578–0.666) | 0.488 (0.427–0.549) | 0.390 (0.328–0.453) | 0.319 (0.254–0.381) |
+| LightGBM MOS, unseen locations | 0.577 (0.535–0.618) | 0.406 (0.345–0.465) | 0.314 (0.255–0.372) | 0.243 (0.183–0.302) |
 
 Skill score at day 3 by elevation band (no intervals):
 
@@ -233,6 +259,9 @@ Skill score at day 3 by elevation band (no intervals):
 | Raw ECMWF IFS | -0.12 | -0.08 | -61.71 | -0.10 |
 | Bias-corrected ECMWF | 0.16 | 0.45 | -1.69 | 0.33 |
 | Ridge MOS on ECMWF | 0.35 | 0.39 | 0.21 | 0.38 |
+| Ridge MOS, unseen locations | 0.33 | 0.36 | 0.18 | 0.35 |
+| LightGBM MOS | 0.46 | 0.55 | 0.42 | 0.51 |
+| LightGBM MOS, unseen locations | 0.39 | 0.47 | 0.31 | 0.44 |
 
 Diebold-Mariano tests on the daily mean squared error over NWP locations below 1000 m (Newey-West, lead-aware). Each cell names the model with the lower error and the two-sided p-value; p below 0.05 is significant:
 
@@ -244,6 +273,11 @@ Diebold-Mariano tests on the daily mean squared error over NWP locations below 1
 | Bias-corrected ECMWF vs Raw ECMWF IFS | Bias-corrected ECMWF (p <0.001) | Bias-corrected ECMWF (p <0.001) | Bias-corrected ECMWF (p <0.001) | Bias-corrected ECMWF (p <0.001) |
 | Ridge MOS on ECMWF vs Bias-corrected ECMWF | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p 0.138) | Ridge MOS on ECMWF (p 0.060) | Ridge MOS on ECMWF (p <0.001) |
 | Ridge MOS on ECMWF vs best statistical baseline | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p <0.001) |
+| LightGBM MOS vs Ridge MOS on ECMWF | LightGBM MOS (p <0.001) | LightGBM MOS (p <0.001) | LightGBM MOS (p <0.001) | LightGBM MOS (p 0.002) |
+| LightGBM MOS vs Bias-corrected ECMWF | LightGBM MOS (p <0.001) | LightGBM MOS (p <0.001) | LightGBM MOS (p <0.001) | LightGBM MOS (p <0.001) |
+| Ridge MOS, unseen locations vs Raw ECMWF IFS | Ridge MOS, unseen locations (p <0.001) | Ridge MOS, unseen locations (p <0.001) | Ridge MOS, unseen locations (p <0.001) | Ridge MOS, unseen locations (p <0.001) |
+| LightGBM MOS, unseen locations vs Raw ECMWF IFS | LightGBM MOS, unseen locations (p <0.001) | LightGBM MOS, unseen locations (p <0.001) | LightGBM MOS, unseen locations (p <0.001) | LightGBM MOS, unseen locations (p <0.001) |
+| LightGBM MOS, unseen locations vs Ridge MOS, unseen locations | LightGBM MOS, unseen locations (p <0.001) | LightGBM MOS, unseen locations (p <0.001) | LightGBM MOS, unseen locations (p 0.002) | LightGBM MOS, unseen locations (p 0.083) |
 
 ## Minimum temperature (°C)
 
@@ -323,6 +357,9 @@ Skill score at day 3 by elevation band, season and region (no intervals):
 | Raw ECMWF IFS | 1.92 (1.84–2.02) | 1.96 (1.88–2.06) | 2.02 (1.91–2.13) | 2.03 (1.93–2.16) |
 | Bias-corrected ECMWF | 1.26 (1.22–1.32) | 1.35 (1.30–1.42) | 1.44 (1.36–1.53) | 1.53 (1.42–1.65) |
 | Ridge MOS on ECMWF | 1.18 (1.07–1.31) | 1.38 (1.24–1.55) | 1.45 (1.29–1.65) | 1.49 (1.31–1.71) |
+| Ridge MOS, unseen locations | 1.20 (1.08–1.34) | 1.41 (1.27–1.59) | 1.48 (1.32–1.69) | 1.52 (1.34–1.75) |
+| LightGBM MOS | 1.03 (0.95–1.13) | 1.20 (1.09–1.33) | 1.32 (1.18–1.50) | 1.41 (1.26–1.62) |
+| LightGBM MOS, unseen locations | 1.15 (1.06–1.25) | 1.35 (1.25–1.48) | 1.47 (1.34–1.63) | 1.54 (1.39–1.72) |
 
 MSE skill score vs climatology:
 
@@ -335,6 +372,9 @@ MSE skill score vs climatology:
 | Raw ECMWF IFS | -0.092 (-0.326–0.102) | -0.143 (-0.395–0.060) | -0.208 (-0.473–0.014) | -0.228 (-0.500–-0.011) |
 | Bias-corrected ECMWF | 0.529 (0.429–0.605) | 0.457 (0.342–0.548) | 0.386 (0.250–0.490) | 0.308 (0.162–0.424) |
 | Ridge MOS on ECMWF | 0.585 (0.492–0.667) | 0.433 (0.322–0.519) | 0.377 (0.249–0.478) | 0.343 (0.189–0.460) |
+| Ridge MOS, unseen locations | 0.570 (0.474–0.654) | 0.407 (0.289–0.500) | 0.347 (0.214–0.453) | 0.314 (0.149–0.435) |
+| LightGBM MOS | 0.685 (0.623–0.739) | 0.572 (0.511–0.623) | 0.481 (0.404–0.556) | 0.406 (0.296–0.502) |
+| LightGBM MOS, unseen locations | 0.609 (0.531–0.675) | 0.458 (0.366–0.532) | 0.355 (0.266–0.439) | 0.293 (0.165–0.401) |
 
 **every cell, including mountains.** RMSE:
 
@@ -347,6 +387,9 @@ MSE skill score vs climatology:
 | Raw ECMWF IFS | 8.84 (8.49–9.23) | 8.82 (8.48–9.21) | 8.84 (8.49–9.23) | 8.88 (8.54–9.29) |
 | Bias-corrected ECMWF | 1.91 (1.79–2.00) | 1.97 (1.86–2.06) | 2.05 (1.94–2.14) | 2.09 (1.97–2.20) |
 | Ridge MOS on ECMWF | 1.23 (1.13–1.35) | 1.44 (1.33–1.60) | 1.51 (1.38–1.70) | 1.54 (1.40–1.75) |
+| Ridge MOS, unseen locations | 1.25 (1.15–1.38) | 1.48 (1.36–1.64) | 1.55 (1.41–1.74) | 1.58 (1.43–1.79) |
+| LightGBM MOS | 1.08 (1.00–1.17) | 1.26 (1.15–1.39) | 1.37 (1.24–1.55) | 1.45 (1.30–1.65) |
+| LightGBM MOS, unseen locations | 1.21 (1.14–1.31) | 1.45 (1.35–1.57) | 1.56 (1.43–1.72) | 1.62 (1.48–1.79) |
 
 MSE skill score vs climatology:
 
@@ -359,6 +402,9 @@ MSE skill score vs climatology:
 | Raw ECMWF IFS | -20.295 (-24.772–-16.532) | -20.197 (-24.685–-16.373) | -20.303 (-24.743–-16.488) | -20.517 (-25.042–-16.677) |
 | Bias-corrected ECMWF | 0.007 (-0.249–0.231) | -0.060 (-0.311–0.176) | -0.140 (-0.409–0.117) | -0.192 (-0.462–0.051) |
 | Ridge MOS on ECMWF | 0.587 (0.491–0.665) | 0.431 (0.320–0.515) | 0.374 (0.250–0.465) | 0.350 (0.211–0.459) |
+| Ridge MOS, unseen locations | 0.571 (0.471–0.653) | 0.403 (0.285–0.492) | 0.343 (0.209–0.443) | 0.320 (0.176–0.434) |
+| LightGBM MOS | 0.683 (0.625–0.731) | 0.567 (0.511–0.616) | 0.486 (0.406–0.554) | 0.424 (0.315–0.517) |
+| LightGBM MOS, unseen locations | 0.598 (0.529–0.655) | 0.429 (0.361–0.487) | 0.335 (0.254–0.414) | 0.284 (0.165–0.394) |
 
 Skill score at day 3 by elevation band (no intervals):
 
@@ -371,6 +417,9 @@ Skill score at day 3 by elevation band (no intervals):
 | Raw ECMWF IFS | -0.09 | -0.19 | -86.73 | -0.14 |
 | Bias-corrected ECMWF | 0.46 | 0.45 | -1.77 | 0.46 |
 | Ridge MOS on ECMWF | 0.50 | 0.38 | 0.42 | 0.43 |
+| Ridge MOS, unseen locations | 0.49 | 0.34 | 0.39 | 0.41 |
+| LightGBM MOS | 0.60 | 0.55 | 0.55 | 0.57 |
+| LightGBM MOS, unseen locations | 0.50 | 0.42 | 0.34 | 0.46 |
 
 Diebold-Mariano tests on the daily mean squared error over NWP locations below 1000 m (Newey-West, lead-aware). Each cell names the model with the lower error and the two-sided p-value; p below 0.05 is significant:
 
@@ -382,6 +431,43 @@ Diebold-Mariano tests on the daily mean squared error over NWP locations below 1
 | Bias-corrected ECMWF vs Raw ECMWF IFS | Bias-corrected ECMWF (p <0.001) | Bias-corrected ECMWF (p <0.001) | Bias-corrected ECMWF (p <0.001) | Bias-corrected ECMWF (p <0.001) |
 | Ridge MOS on ECMWF vs Bias-corrected ECMWF | Ridge MOS on ECMWF (p <0.001) | Bias-corrected ECMWF (p 0.471) | Bias-corrected ECMWF (p 0.842) | Ridge MOS on ECMWF (p 0.549) |
 | Ridge MOS on ECMWF vs best statistical baseline | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p <0.001) | Ridge MOS on ECMWF (p 0.004) |
+| LightGBM MOS vs Ridge MOS on ECMWF | LightGBM MOS (p <0.001) | LightGBM MOS (p <0.001) | LightGBM MOS (p 0.014) | LightGBM MOS (p 0.155) |
+| LightGBM MOS vs Bias-corrected ECMWF | LightGBM MOS (p <0.001) | LightGBM MOS (p <0.001) | LightGBM MOS (p 0.004) | LightGBM MOS (p 0.026) |
+| Ridge MOS, unseen locations vs Raw ECMWF IFS | Ridge MOS, unseen locations (p <0.001) | Ridge MOS, unseen locations (p <0.001) | Ridge MOS, unseen locations (p <0.001) | Ridge MOS, unseen locations (p <0.001) |
+| LightGBM MOS, unseen locations vs Raw ECMWF IFS | LightGBM MOS, unseen locations (p <0.001) | LightGBM MOS, unseen locations (p <0.001) | LightGBM MOS, unseen locations (p <0.001) | LightGBM MOS, unseen locations (p <0.001) |
+| LightGBM MOS, unseen locations vs Ridge MOS, unseen locations | LightGBM MOS, unseen locations (p <0.001) | LightGBM MOS, unseen locations (p 0.024) | LightGBM MOS, unseen locations (p 0.847) | Ridge MOS, unseen locations (p 0.635) |
+
+## What the LightGBM models use
+
+Share of total split gain, averaged over the leads and CV fits (a rough guide to which inputs carry the signal, not a causal statement):
+
+| Target | Top inputs |
+|---|---|
+| Rainfall (mm/day) | z_nwp 26%, ecmwf_wind 10%, ecmwf_rain 9%, sin1 7%, ecmwf_mslp 6%, ecmwf_rh 4% |
+| Maximum temperature (°C) | z_nwp 27%, z_src 17%, sin1 9%, elev_mean 7%, lc_crop 6%, cos1 6% |
+| Minimum temperature (°C) | z_nwp 25%, z_src 18%, sin1 11%, cos1 7%, elev_mean 6%, lc_crop 5% |
+
+### Dropping one input group at a time
+
+LightGBM post-processing, time CV, same pairs (temperature below 1000 m), MSE skill score vs climatology. Generated by `meghdristi models ablation`:
+
+| Target | Variant | Day 1 | Day 3 | Day 5 | Day 7 |
+|---|---|---|---|---|---|
+| Rainfall (mm/day) | all inputs | 0.223 | 0.164 | 0.118 | 0.069 |
+| Rainfall (mm/day) | no other ECMWF variables | 0.191 | 0.126 | 0.082 | 0.051 |
+| Rainfall (mm/day) | no terrain or land cover | 0.220 | 0.162 | 0.100 | 0.063 |
+| Rainfall (mm/day) | no newest observation | 0.207 | 0.162 | 0.117 | 0.073 |
+| Rainfall (mm/day) | no ECMWF input at all | -0.030 | -0.095 | -0.066 | -0.069 |
+| Maximum temperature (°C) | all inputs | 0.651 | 0.511 | 0.402 | 0.325 |
+| Maximum temperature (°C) | no other ECMWF variables | 0.637 | 0.482 | 0.381 | 0.304 |
+| Maximum temperature (°C) | no terrain or land cover | 0.611 | 0.449 | 0.346 | 0.264 |
+| Maximum temperature (°C) | no newest observation | 0.560 | 0.474 | 0.390 | 0.314 |
+| Maximum temperature (°C) | no ECMWF input at all | 0.370 | 0.054 | -0.061 | -0.096 |
+| Minimum temperature (°C) | all inputs | 0.685 | 0.572 | 0.481 | 0.406 |
+| Minimum temperature (°C) | no other ECMWF variables | 0.677 | 0.580 | 0.487 | 0.409 |
+| Minimum temperature (°C) | no terrain or land cover | 0.644 | 0.532 | 0.435 | 0.359 |
+| Minimum temperature (°C) | no newest observation | 0.601 | 0.534 | 0.471 | 0.398 |
+| Minimum temperature (°C) | no ECMWF input at all | 0.431 | 0.206 | 0.026 | 0.020 |
 
 ## Setup details
 
@@ -409,8 +495,19 @@ Read the tables above first. These notes only interpret them, and every number h
 - **Not covered yet.** Humidity, wind and pressure (need the ERA5 pulls), probabilistic scores (CRPS, interval coverage), SEEPS, spatial block cross-validation, and daily rolling-origin refits for the ridge. The statistical baselines were tuned on 2019-2021 only and scored once on 2022-2025; the ECMWF part reuses the same forecast days.
 - **Shared period.** Part B sits inside part A's test years, so the 2022-2025 test set has now been looked at for these baselines. A later model is judged on those years the same way, so tuning must stay on the validation years.
 
+### LightGBM post-processing (added 2026-12-21)
+
+A LightGBM model on the ECMWF forecasts, terrain and land cover, and the newest observation, scored on the same pairs as everything above (settings fixed in advance, no tuning). "Unseen locations" means each test location's whole 10° x 10° block was left out of training, which is the situation for the ~4,900 grid cells that have no NWP history.
+
+6. **It beats ridge MOS at seen locations for temperature.** MSE skill vs climatology below 1000 m, LightGBM against ridge MOS at days 1/3/5/7: Tmax 0.65/0.51/0.40/0.33 against 0.55/0.38/0.29/0.24 (p < 0.001 at days 1-5, 0.002 at day 7); Tmin 0.69/0.57/0.48/0.41 against 0.59/0.43/0.38/0.34 (significant at days 1, 3 and 5, not at day 7, p 0.16). Both are well above the bias-corrected forecast (Tmax 0.47/0.33/0.20/0.00, Tmin 0.53/0.46/0.39/0.31), except that bias correction is as good as ridge MOS for Tmin at days 3-7 and LightGBM is the only one clearly ahead of it there.
+7. **For rain the gain is smaller.** 0.22/0.16/0.12/0.07 against 0.21/0.13/0.09/0.04 for ridge MOS, significant at days 3 and 5 only. Rain is the target where a two-part (occurrence plus amount) or quantile model is more likely to matter than a squared-error one.
+8. **It generalises to places it has not seen, partly.** At unseen locations LightGBM keeps most of its edge over raw ECMWF (p < 0.003 everywhere) and beats the unseen-location ridge for Tmax at days 1-5 and Tmin at days 1 and 3 (not for rain: p 0.4 to 0.9). For Tmax at day 1 it even beats ridge MOS fitted on the location's own history (0.61 against 0.55), and for Tmin at days 1 and 3 as well (0.61 and 0.46 against 0.59 and 0.43), but not at days 5 and 7 (Tmin 0.36 and 0.29 against 0.38 and 0.34). The terrain and land-cover inputs are what make that possible: without them skill drops by 0.04 to 0.06 (Tmax).
+9. **Where the skill comes from (ablation, `reports/baselines.md`).** Without any ECMWF input, Tmax skill falls to 0.37 at day 1 and about zero from day 5, so no unexplained skill is coming from the other inputs. The newest observation matters most at day 1 (Tmax 0.65 to 0.56 without it) and little by day 7. The other ECMWF variables (rain, humidity, wind, pressure, the other temperature) add 0.03-0.04 for rain and about 0.03 for Tmax at day 3.
+
+What this does not show: the unseen-location test has 100 places and one year, with 10° blocks that are still close to the 900 km correlation range of temperature, so it flatters spatial generalisation somewhat; the monsoon appears once; everything is a point forecast scored by MSE; and the settings were never tuned, so these are a floor for LightGBM, not its ceiling. The models are not yet in the website: the database still holds the placeholder forecast.
+
 ### Consequences for the plan
 
-- Judge ML post-processing against **bias-corrected ECMWF and ridge MOS**, not raw ECMWF.
+- Judge ML post-processing against **bias-corrected ECMWF and ridge MOS**, not raw ECMWF, and report seen and unseen locations separately.
 - Next data step: pull more ECMWF locations and months (the Open-Meteo quota resets daily and the pull is paused until then) and the ERA5 daily statistics for the other three targets.
-- Next model step: LightGBM MOS with terrain features and quantile outputs, scored with the same code (`meghdristi models baselines` is the harness: add the model's forecasts next to the baselines in `models/scorecard.py`).
+- Next model steps: quantile outputs (P10/P50/P90) for the website's bands with CRPS and coverage scores; a two-part rain model; hyperparameters tuned on a validation period of the longer NWP archive; then a daily pipeline that refits and writes the forecast to the database.

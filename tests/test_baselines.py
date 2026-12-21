@@ -217,3 +217,76 @@ def test_bias_corrected_forecast_removes_a_constant_offset_using_only_earlier_mo
     jan = (d >= "2025-01-01") & (d <= "2025-01-31")
     assert np.nanmean(pred[jan] - obs[jan]) > 4.0  # the jump is not anticipated: no look-ahead
     assert np.isnan(pred[d < "2024-08-01"]).all()
+
+
+# --- LightGBM post-processing: labels of the held-out period or block must never reach the model --------------------
+
+
+def _synthetic_table(n_days=330, n_loc=30, seed=0):
+    from meghdristi.models import mos_ml as ML
+
+    rng = np.random.default_rng(seed)
+    dates = pd.date_range("2024-02-01", periods=n_days, freq="D")
+    day = np.repeat(np.arange(n_days), n_loc)
+    loc = np.tile(np.arange(n_loc), n_days)
+    lat = 8 + (np.arange(n_loc) % 6) * 5.0
+    lon = 70 + (np.arange(n_loc) // 6) * 6.0
+    block = ML.location_blocks(lat, lon)[loc]
+    z_nwp = rng.normal(size=day.size).astype(np.float32)
+    feats = pd.DataFrame(
+        {
+            "z_nwp": z_nwp,
+            "z_src": rng.normal(size=day.size).astype(np.float32),
+            "cos1": np.cos(2 * np.pi * day / 365.25).astype(np.float32),
+            "sin1": np.sin(2 * np.pi * day / 365.25).astype(np.float32),
+            "elev_mean": (loc * 20.0).astype(np.float32),
+        }
+    )
+    z_obs = (0.8 * z_nwp + rng.normal(0, 0.5, day.size)).astype(np.float32)
+    table = ML.MosTable(
+        features=feats, z_obs=z_obs, clim=np.zeros(day.size, np.float32), sigma=np.ones(day.size, np.float32),
+        day=day, loc=loc, block=block, shape=(n_days, n_loc),
+    )  # fmt: skip
+    return table, dates
+
+
+def test_location_blocks_group_nearby_points():
+    from meghdristi.models import mos_ml as ML
+
+    b = ML.location_blocks(np.array([8.0, 9.0, 28.0]), np.array([77.0, 78.0, 77.0]))
+    assert b[0] == b[1] != b[2]
+
+
+def test_time_cv_ignores_labels_of_the_test_month_and_later():
+    pytest.importorskip("lightgbm")
+    from meghdristi.models import mos_ml as ML
+
+    table, dates = _synthetic_table()
+    a, _ = ML.run_mos_cv(table, dates, 1, "2024-12", "2025-01", False, schemes=("time",))
+    changed = table.z_obs.copy()
+    late = dates[table.day] >= pd.Timestamp("2024-12-01")
+    changed[late] += 50.0  # labels from the first test month onward
+    table2 = ML.MosTable(**{**table.__dict__, "z_obs": changed})
+    b, _ = ML.run_mos_cv(table2, dates, 1, "2024-12", "2024-12", False, schemes=("time",))
+    dec = (dates >= "2024-12-01") & (dates <= "2024-12-31")
+    np.testing.assert_allclose(a["lgbm_time"][dec], b["lgbm_time"][dec], rtol=1e-6, atol=1e-6)
+    np.testing.assert_allclose(a["ridge_time"][dec], b["ridge_time"][dec], rtol=1e-6, atol=1e-6)
+    assert np.isfinite(a["lgbm_time"][dec]).any()
+
+
+def test_blocked_cv_never_trains_on_the_held_out_block():
+    pytest.importorskip("lightgbm")
+    from meghdristi.models import mos_ml as ML
+
+    table, dates = _synthetic_table()
+    a, _ = ML.run_mos_cv(table, dates, 1, "2024-12", "2024-12", False, schemes=("blocked",))
+    target_block = table.block[0]
+    changed = table.z_obs.copy()
+    changed[table.block == target_block] += 50.0  # every label of one block, in every month
+    table2 = ML.MosTable(**{**table.__dict__, "z_obs": changed})
+    b, _ = ML.run_mos_cv(table2, dates, 1, "2024-12", "2024-12", False, schemes=("blocked",))
+    cols = table.block[: table.shape[1]] == target_block
+    dec = (dates >= "2024-12-01") & (dates <= "2024-12-31")
+    np.testing.assert_allclose(a["lgbm_blocked"][dec][:, cols], b["lgbm_blocked"][dec][:, cols], rtol=1e-6, atol=1e-6)
+    np.testing.assert_allclose(a["ridge_blocked"][dec][:, cols], b["ridge_blocked"][dec][:, cols], rtol=1e-6, atol=1e-6)
+    assert np.isfinite(a["lgbm_blocked"][dec][:, cols]).any()
