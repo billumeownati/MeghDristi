@@ -16,7 +16,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from scipy import stats
 
 BLOCK_DAYS = 14
 RAIN_THRESHOLDS_MM = (2.5, 15.6, 64.5)  # IMD: rain, moderate, heavy (lower bounds)
@@ -120,6 +119,8 @@ def diebold_mariano(loss_a: np.ndarray, loss_b: np.ndarray, horizon: int) -> tup
     window of `horizon` - 1 lags plus the Harvey-Leybourne-Newbold small-sample correction. A negative statistic
     means forecast A has the lower loss.
     """
+    from scipy import stats  # imported here: scipy is an optional extra and only this test needs it
+
     d = np.asarray(loss_a, dtype=float) - np.asarray(loss_b, dtype=float)
     d = d[np.isfinite(d)]
     n = len(d)

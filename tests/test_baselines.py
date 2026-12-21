@@ -182,6 +182,7 @@ def test_bootstrap_interval_brackets_the_estimate():
 
 
 def test_diebold_mariano_detects_a_better_forecast_and_not_a_tie():
+    pytest.importorskip("scipy")
     rng = np.random.default_rng(3)
     a = rng.gamma(2.0, 1.0, 400)
     stat, p = M.diebold_mariano(a * 0.7, a, horizon=3)
