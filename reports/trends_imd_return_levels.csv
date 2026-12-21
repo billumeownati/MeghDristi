@@ -1,0 +1,7 @@
+region,ratio,lo,hi,cells_used,n_boot
+Central India,1.0137,0.95731,1.0836,100,150
+Northeast India,0.92405,0.86421,0.99298,100,150
+West Bengal and Gangetic plain,0.98981,0.90911,1.0821,100,150
+West coast and Ghats,1.1112,1.0165,1.1882,100,150
+Northwest India,1.0757,0.98351,1.1771,100,150
+Peninsular interior,1.1288,1.0266,1.2251,100,150

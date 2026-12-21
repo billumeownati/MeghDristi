@@ -269,6 +269,14 @@ def eda_imd_cmd() -> None:
     typer.echo(str(write_report(run_eda())))
 
 
+@eda_app.command("trends")
+def eda_trends_cmd() -> None:
+    """RQ1: Mann-Kendall/Sen trends of rainfall extremes and temperature, FDR maps; writes reports/trends_imd.md."""
+    from meghdristi.stats.trends_report import run_trends, write_report
+
+    typer.echo(str(write_report(run_trends())))
+
+
 @data_app.command("gazetteer")
 def gazetteer_cmd(force: bool = typer.Option(False, help="Re-download.")) -> None:
     """Indian towns and villages from GeoNames (for place search)."""

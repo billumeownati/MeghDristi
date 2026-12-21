@@ -96,3 +96,11 @@ def sen_slope(x: np.ndarray) -> float:
     t, v = t[ok], x[ok]
     i, j = np.triu_indices(len(v), k=1)
     return float(np.median((v[j] - v[i]) / (t[j] - t[i])))
+
+
+def sen_slope_xy(t: np.ndarray, x: np.ndarray) -> float:
+    """Theil-Sen slope of x against t (per unit of t), both finite and of equal length."""
+    t = np.asarray(t, dtype=float)
+    x = np.asarray(x, dtype=float)
+    i, j = np.triu_indices(len(x), k=1)
+    return float(np.median((x[j] - x[i]) / (t[j] - t[i])))
