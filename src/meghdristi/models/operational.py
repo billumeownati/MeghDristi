@@ -6,6 +6,7 @@ Differences from the research experiments in `mos_ml` and `quantiles`, all force
   `reports/baselines.md` shows what that costs: 0.09 of Tmax skill at day 1, 0.01 at day 7).
 * **One model for every cell.** Trained on the ~100 NWP locations, applied to all grid cells; the unseen-location
   results in `reports/quantiles.md` are the honest estimate of how that works.
+* **Temperature only below 1,000 m**: the observations used for training are unreliable above that.
 * **Quantiles P10, P50, P90** per variable and lead (tmax, tmin, rain). Temperature bands are widened by a conformal
   shift measured on the newest 90 days, rain is left uncalibrated (see `reports/quantiles_notes.md`).
 
@@ -43,6 +44,10 @@ FEATURES = [
     *ML.STATIC,
 ]  # fmt: skip
 MODEL_VERSION = "lgbm-q-v1"
+# IMD's 1-degree temperature record is unreliable in the mountains (reports/baselines_notes.md), so the models learned
+# something that is not the real temperature there (at Leh, 4,500 m: raw ECMWF -12 C, model +12 C in December).
+# No MeghDristi temperature is produced for cells at or above this mean elevation; raw ECMWF is still shown.
+TEMP_MAX_ELEVATION_M = 1000.0
 
 
 def op_dir() -> Path:
@@ -179,5 +184,7 @@ class OperationalModels:
         if var == "rain":
             phys = np.maximum(phys, 0.0)
         bad = ~np.isfinite(clim) | ~np.isfinite(sigma) | ~np.isfinite(ecmwf[var])
+        if var in ("tmax", "tmin"):
+            bad |= ~(self.static[:, list(ML.STATIC).index("elev_mean")] < TEMP_MAX_ELEVATION_M)
         phys[:, bad] = np.nan
         return phys

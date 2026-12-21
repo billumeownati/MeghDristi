@@ -299,7 +299,7 @@ def catalog_check_cmd() -> None:
 @pipeline_app.command("forecast")
 def pipeline_forecast_cmd(
     publish: bool = typer.Option(False, "--publish", help="Write the issue to the database and make it live."),
-    reuse: str = typer.Option("", help="Reuse a saved raw fetch (data/processed/forecast/raw_<date>.npz)."),
+    reuse: str = typer.Option("", help="Reuse a saved raw fetch (data/interim/forecast/raw_<date>.npz)."),
 ) -> None:
     """Fetch today's ECMWF, post-process, save; with --publish also write the new live issue to the database."""
     from pathlib import Path

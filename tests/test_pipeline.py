@@ -122,5 +122,15 @@ def test_models_bundle_predicts_ordered_quantiles_on_a_summer_day():
     }  # fmt: skip
     q = m.predict("tmax", 3, pd.Timestamp("2026-05-20"), ecmwf)
     ok = np.isfinite(q).all(axis=0)
-    assert ok.mean() > 0.95 and (np.diff(q[:, ok], axis=0) >= 0).all()
+    assert 0.75 < ok.mean() < 0.95 and (np.diff(q[:, ok], axis=0) >= 0).all()
     assert 25 < np.nanmedian(q[1]) < 45
+    # no MeghDristi temperature in the mountains, but rain is produced everywhere it has a climatology
+    high = m.static[:, 0] >= 1000
+    assert np.isnan(q[:, high]).all()
+    r = m.predict("rain", 3, pd.Timestamp("2026-05-20"), ecmwf)
+    assert np.isfinite(r[:, high]).mean() > 0.9
+
+
+def test_output_directory_is_a_valid_data_stage(tmp_path):
+    d = pipeline.out_dir()
+    assert d.exists() and d.name == "forecast" and d.parent.name == "interim"

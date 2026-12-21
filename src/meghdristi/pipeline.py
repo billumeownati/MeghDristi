@@ -1,6 +1,6 @@
 """The daily forecast job: fetch today's ECMWF, post-process it, write a new live issue to the database.
 
-    meghdristi pipeline forecast                 dry run: fetch, predict, save under data/processed/forecast/
+    meghdristi pipeline forecast                 dry run: fetch, predict, save under data/interim/forecast/
     meghdristi pipeline forecast --publish       the same, then write the issue to the database and make it live
 
 The raw fetch is saved (`raw_<date>.npz`) so a failed publish can be retried with `--reuse` without spending the
@@ -25,10 +25,11 @@ log = logging.getLogger(__name__)
 LEADS = tuple(range(1, 8))
 IST = "Asia/Kolkata"
 MIN_VALID_SHARE = 0.9  # refuse to publish a layer with more than 10% missing cells
+MIN_VALID_SHARE_ML_TEMPERATURE = 0.8  # the MeghDristi temperature layers leave out cells above 1,000 m (~15%)
 
 
 def out_dir() -> Path:
-    d = data_dir("processed") / "forecast"
+    d = data_dir("interim") / "forecast"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -42,7 +43,8 @@ def build_grids(
         valid = dates[lead]
         today = {v: raw[v][:, lead] for v in live.VARIABLES}
         for var in live.VARIABLES:
-            grids[(var, lead, "ecmwf_raw")] = live.to_display(var, today[var])
+            display = live.to_display(var, today[var])
+            grids[(var, lead, "ecmwf_raw")] = np.maximum(display, 0.0) if var == "rain" else display  # tiny negatives
         for var in TARGETS:
             q = models.predict(var, lead, valid, today)
             for i, tau in enumerate(sorted(PRODUCT)):
@@ -56,7 +58,10 @@ def check_grids(grids: dict[tuple[str, int, str], np.ndarray], n_cells: int) -> 
         if arr.shape != (n_cells,):
             raise RuntimeError(f"{var}/{lead}/{product}: wrong shape {arr.shape}")
         share = float(np.isfinite(arr).mean())
-        if share < MIN_VALID_SHARE:
+        floor = (
+            MIN_VALID_SHARE_ML_TEMPERATURE if product.startswith("ml_") and var in ("tmax", "tmin") else MIN_VALID_SHARE
+        )
+        if share < floor:
             raise RuntimeError(f"{var}/{lead}/{product}: only {share:.0%} of cells have a value")
     for lead in LEADS:
         for var in TARGETS:
@@ -117,7 +122,7 @@ def run_forecast(do_publish: bool = False, reuse: Path | None = None) -> dict:
     else:
         dates, raw = live.fetch_forecast(models.lat, models.lon)
         np.savez_compressed(
-            out_dir() / f"raw_{dates[0].date()}.npz", dates=dates.strftime("%Y-%m-%d").to_numpy(), **raw
+            out_dir() / f"raw_{dates[0].date()}.npz", dates=dates.strftime("%Y-%m-%d").to_numpy(dtype="U10"), **raw
         )
     issue_date = dates[0]
     grids = build_grids(dates, raw, models)

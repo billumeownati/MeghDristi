@@ -30,6 +30,10 @@ A LightGBM model on the ECMWF forecasts, terrain and land cover, and the newest 
 
 What this does not show: the unseen-location test has 100 places and one year, with 10° blocks that are still close to the 900 km correlation range of temperature, so it flatters spatial generalisation somewhat; the monsoon appears once; everything is a point forecast scored by MSE; and the settings were never tuned, so these are a floor for LightGBM, not its ceiling. The models are not yet in the website: the database still holds the placeholder forecast.
 
+### The ECMWF lead-6 cold step explained (2026-12-21)
+
+The step in ECMWF's Tmax error at lead 6 is not in the live forecast either as a change: the live Open-Meteo forecast and the archive's `previous_dayN` series are the same numbers for the same valid day (checked at Kolkata for leads 1-7, mean difference 0.0-0.4 degrees). It is most likely how daily maxima are built from IFS output that is 3-hourly to day 6 and 6-hourly after: a maximum of interpolated 6-hourly values misses the afternoon peak, so Tmax runs cold from day 6 on. The post-processing learns and removes it (it adds about +1.4 degrees at day 7 below 1,000 m), and it applies equally to live data. Not verified against the raw GRIB steps.
+
 ### Consequences for the plan
 
 - Judge ML post-processing against **bias-corrected ECMWF and ridge MOS**, not raw ECMWF, and report seen and unseen locations separately.

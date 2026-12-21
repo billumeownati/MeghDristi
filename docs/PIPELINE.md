@@ -4,7 +4,10 @@
 
 1. **Fetch** today's ECMWF IFS 0.25° forecast for every one of the 4,964 grid cells from Open-Meteo
    (`src/meghdristi/data/openmeteo_live.py`). Same model and the same hourly-to-daily rules as the training archive.
-   One call per cell: about 5,000 of the free 10,000 a day, paced by the 600-a-minute limit, so ~25 minutes.
+   One call per cell: about 5,000 of the free 10,000 a day. Limits seen: 600 a minute and **5,000 an hour**, so a run
+   (4,964 cells) fits in one hour only if nothing else called the API in that hour; otherwise the job waits for the
+   window to reset and carries on (it never publishes a partial fetch). The pull of the training archive shares this
+   quota, so do not run both at once. Typical run time 10 to 15 minutes.
 2. **Post-process** with the bundle in `models/operational/` (`src/meghdristi/models/operational.py`): P10, P50, P90 of
    max temperature, min temperature and rain for leads 1-7. Rh, wind and pressure are raw ECMWF only.
 3. **Check**: every layer must have at least 90% of cells and the quantiles must not cross, otherwise nothing is
@@ -16,9 +19,9 @@
 ## Run it
 
 ```powershell
-uv run --no-sync meghdristi pipeline forecast               # dry run: saves data/processed/forecast/*.npz only
+uv run --no-sync meghdristi pipeline forecast               # dry run: saves data/interim/forecast/*.npz only
 uv run --no-sync meghdristi pipeline forecast --publish     # also writes to the database
-uv run --no-sync meghdristi pipeline forecast --reuse data/processed/forecast/raw_2026-12-21.npz --publish
+uv run --no-sync meghdristi pipeline forecast --reuse data/interim/forecast/raw_2026-12-21.npz --publish
 ```
 
 `--reuse` publishes a saved fetch without spending quota again. Retrain the bundle with
