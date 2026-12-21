@@ -40,7 +40,8 @@ class Migration:
 
     @property
     def checksum(self) -> str:
-        return hashlib.sha256(self.sql.encode("utf-8")).hexdigest()
+        # Line endings are normalised: git may check files out with CRLF on Windows and LF elsewhere.
+        return hashlib.sha256(self.sql.replace("\r\n", "\n").encode("utf-8")).hexdigest()
 
 
 def database_url() -> str:

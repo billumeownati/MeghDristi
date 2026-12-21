@@ -46,6 +46,14 @@ def test_checksum_changes_with_content(tmp_path):
     assert Migration("0001", f).checksum != first
 
 
+def test_checksum_ignores_line_endings(tmp_path):
+    f = tmp_path / "0001_x.sql"
+    f.write_bytes(b"select 1;\nselect 2;\n")
+    lf = Migration("0001", f).checksum
+    f.write_bytes(b"select 1;\r\nselect 2;\r\n")
+    assert Migration("0001", f).checksum == lf
+
+
 def test_bad_migration_name_is_rejected(tmp_path):
     (tmp_path / "init.sql").write_text("select 1;", encoding="utf-8")
     with pytest.raises(ValueError):
