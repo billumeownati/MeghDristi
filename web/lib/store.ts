@@ -34,7 +34,8 @@ export function stateFromSearch(search: string): Partial<LinkState> {
   const p = new URLSearchParams(search);
   const out: Partial<LinkState> = {};
   const v = p.get("var");
-  const l = Number(p.get("lead"));
+  const leadText = p.get("lead");
+  const l = leadText === null || leadText === "" ? NaN : Number(leadText); // Number(null) is 0, which is now "Today"
   const prod = p.get("product");
   if (v && isVariable(v)) out.variable = v;
   if ((LEADS as readonly number[]).includes(l)) out.lead = l;
