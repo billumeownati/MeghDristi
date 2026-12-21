@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { searchFromState, stateFromSearch, useMapStore } from "@/lib/store";
+import { SearchBox } from "./SearchBox";
 import { LEADS, PRODUCTS, VARIABLES, VARIABLE_META } from "@/lib/variables";
 
 const PRODUCT_LABEL = { ml_p50: "MeghDristi", ecmwf_raw: "Raw ECMWF" } as const;
@@ -39,6 +40,8 @@ export function Controls({ loading }: { loading: boolean }) {
       <aside className="absolute left-4 top-12 z-10 w-72 rounded-lg bg-black/70 p-4 text-white backdrop-blur">
         <h1 className="text-lg font-semibold leading-tight">MeghDristi</h1>
         <p className="mb-3 text-xs text-white/60">मेघदृष्टि · India weather &amp; risk map</p>
+
+        <SearchBox />
 
         <label className="mb-1 block text-xs text-white/70" htmlFor="variable">
           Variable

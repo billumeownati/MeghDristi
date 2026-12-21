@@ -4,8 +4,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import { useQuery } from "@tanstack/react-query";
 import { PolygonLayer } from "deck.gl";
-import { useMemo, useState } from "react";
-import { Map as MapView, useControl } from "react-map-gl/maplibre";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Map as MapView, Marker, useControl, type MapRef } from "react-map-gl/maplibre";
 import { setWorkerUrl, type StyleSpecification } from "maplibre-gl";
 import { colorFor } from "@/lib/colors";
 import { CellsSchema, GridSchema } from "@/lib/schema";
@@ -13,6 +13,7 @@ import { useMapStore } from "@/lib/store";
 import { VARIABLE_META } from "@/lib/variables";
 import { Controls } from "./Controls";
 import { Legend } from "./Legend";
+import { PointPanel } from "./PointPanel";
 
 // The bundler relocates maplibre's worker; serve our own copy (scripts/copy-maplibre-worker.mjs).
 setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
@@ -38,7 +39,9 @@ interface Hover {
 }
 
 export default function ForecastMap() {
-  const { variable, lead, product } = useMapStore();
+  const { variable, lead, product, point, set } = useMapStore();
+  const mapRef = useRef<MapRef>(null);
+  const [mapReady, setMapReady] = useState(false);
   const meta = VARIABLE_META[variable];
   const [hover, setHover] = useState<Hover | null>(null);
 
@@ -60,6 +63,14 @@ export default function ForecastMap() {
   const grid = gridQ.data;
   const half = cells ? cells.resolution / 2 : 0;
   const indices = useMemo(() => (cells ? Array.from({ length: cells.count }, (_, i) => i) : []), [cells]);
+
+  // A place picked from search (or a shared link) moves the map there once; a click on the map does not.
+  useEffect(() => {
+    if (!mapReady || !point?.fly || !mapRef.current) return;
+    const map = mapRef.current;
+    map.flyTo({ center: [point.lon, point.lat], zoom: Math.max(map.getZoom(), 6.5), duration: 1200 });
+    set({ point: { ...point, fly: false } });
+  }, [mapReady, point, set]);
 
   const layers = useMemo(() => {
     if (!cells || !grid) return [];
@@ -97,6 +108,18 @@ export default function ForecastMap() {
   return (
     <div className="relative h-dvh w-full">
       <MapView
+        ref={mapRef}
+        onLoad={() => setMapReady(true)}
+        onClick={(e) =>
+          set({
+            point: {
+              lat: Math.round(e.lngLat.lat * 1000) / 1000,
+              lon: Math.round(e.lngLat.lng * 1000) / 1000,
+              name: null,
+              fly: false,
+            },
+          })
+        }
         initialViewState={{ longitude: 82.5, latitude: 22.5, zoom: 3.9 }}
         minZoom={3}
         maxZoom={9}
@@ -105,10 +128,16 @@ export default function ForecastMap() {
         attributionControl={false}
       >
         <DeckOverlay interleaved={false} layers={layers} />
+        {point && (
+          <Marker longitude={point.lon} latitude={point.lat} anchor="center">
+            <div className="h-4 w-4 rounded-full border-2 border-white bg-black/50 shadow ring-2 ring-black/50" />
+          </Marker>
+        )}
       </MapView>
 
       <Controls loading={gridQ.isFetching} />
       <Legend meta={meta} />
+      <PointPanel />
 
       {hover && hoverValue !== null && cells && (
         <div
