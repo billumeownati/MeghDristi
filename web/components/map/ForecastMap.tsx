@@ -4,7 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import { useQuery } from "@tanstack/react-query";
 import { BitmapLayer, GeoJsonLayer, PolygonLayer } from "deck.gl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Map as MapView, Marker, NavigationControl, useControl, type MapRef } from "react-map-gl/maplibre";
 import { setWorkerUrl, type StyleSpecification } from "maplibre-gl";
 import { buildRaster } from "@/lib/raster";
@@ -50,8 +50,21 @@ export default function ForecastMap() {
   const isMobile = useIsMobile();
   const mapRef = useRef<MapRef>(null);
   const [mapReady, setMapReady] = useState(false);
-  const meta = VARIABLE_META[variable];
   const [hover, setHover] = useState<Hover | null>(null);
+  // Next keeps this page, hidden, when another is opened. Hiding destroys the MapLibre map, but react-map-gl would
+  // attach the layers and controls to that dead one on return (a blank map). So a hidden page gets a new map, which
+  // starts where the old one was.
+  const [mapKey, setMapKey] = useState(0);
+  const [view, setView] = useState<{ longitude: number; latitude: number; zoom: number } | null>(null);
+  useLayoutEffect(
+    () => () => {
+      setMapKey((k) => k + 1);
+      setMapReady(false);
+      setHover(null);
+    },
+    [],
+  );
+  const meta = VARIABLE_META[variable];
 
   const cellsQ = useQuery({
     queryKey: ["cells"],
@@ -95,8 +108,9 @@ export default function ForecastMap() {
     [cells, grid, boundaries],
   );
 
+  // Layer objects belong to one deck: waiting for the map to load also means a new map gets new ones.
   const layers = useMemo(() => {
-    if (!cells || !grid) return [];
+    if (!mapReady || !cells || !grid) return [];
     const outline = boundaries?.features.filter((f) => f.properties?.kind === "outline");
     const isOutline = (f: GeoJSON.Feature) => f.properties?.kind === "outline";
     return [
@@ -164,7 +178,7 @@ export default function ForecastMap() {
         onHover: (info) => setHover(info.index >= 0 ? { x: info.x, y: info.y, index: info.index } : null),
       }),
     ];
-  }, [cells, grid, indices, half, boundaries, raster, dark]);
+  }, [mapReady, cells, grid, indices, half, boundaries, raster, dark]);
 
   const hoverRaw = hover && grid ? grid.values[hover.index] : undefined;
   const hoverValue = hover && grid && hoverRaw !== undefined && hoverRaw !== grid.missing ? hoverRaw * grid.scale + grid.offset : null;
@@ -174,8 +188,13 @@ export default function ForecastMap() {
   return (
     <div className="relative h-dvh w-full bg-sea">
       <MapView
+        key={mapKey}
         ref={mapRef}
         onLoad={() => setMapReady(true)}
+        onMoveEnd={(e) => {
+          const { longitude, latitude, zoom } = e.viewState;
+          setView({ longitude, latitude, zoom });
+        }}
         onClick={(e) =>
           set({
             point: {
@@ -186,7 +205,7 @@ export default function ForecastMap() {
             },
           })
         }
-        initialViewState={{ longitude: 82.5, latitude: 22.5, zoom: window.innerWidth < 640 ? 3 : 3.9 }}
+        initialViewState={view ?? { longitude: 82.5, latitude: 22.5, zoom: window.innerWidth < 640 ? 3 : 3.9 }}
         minZoom={3}
         maxZoom={9}
         mapStyle={BLANK_STYLE}
