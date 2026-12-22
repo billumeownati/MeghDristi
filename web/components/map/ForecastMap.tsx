@@ -8,10 +8,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Map as MapView, Marker, NavigationControl, useControl, type MapRef } from "react-map-gl/maplibre";
 import { setWorkerUrl, type StyleSpecification } from "maplibre-gl";
 import { buildRaster } from "@/lib/raster";
-import { CellsSchema, GridSchema } from "@/lib/schema";
+import { LEVEL_LABEL, riskOfProduct } from "@/lib/risk";
+import { CellsSchema } from "@/lib/schema";
 import { useMapStore } from "@/lib/store";
 import { useTheme } from "@/components/theme";
-import { useEffectiveProduct } from "@/lib/use-latest";
+import { useGrid } from "@/lib/use-grid";
 import { useIsMobile } from "@/lib/use-mobile";
 import { VARIABLE_META } from "@/lib/variables";
 import { Controls } from "./Controls";
@@ -44,8 +45,7 @@ interface Hover {
 }
 
 export default function ForecastMap() {
-  const { variable, lead, point, set } = useMapStore();
-  const { product } = useEffectiveProduct();
+  const { variable, point, set } = useMapStore();
   const dark = useTheme() === "dark";
   const isMobile = useIsMobile();
   const mapRef = useRef<MapRef>(null);
@@ -57,15 +57,7 @@ export default function ForecastMap() {
     queryKey: ["cells"],
     queryFn: async () => CellsSchema.parse(await (await fetch("/api/cells")).json()),
   });
-  const gridQ = useQuery({
-    queryKey: ["grid", variable, lead, product],
-    queryFn: async () => {
-      const res = await fetch(`/api/grid/${variable}/${lead}?product=${product}`);
-      if (!res.ok) throw new Error(`grid request failed: ${res.status}`);
-      return GridSchema.parse(await res.json());
-    },
-    placeholderData: (prev) => prev,
-  });
+  const gridQ = useGrid();
 
   const boundariesQ = useQuery({
     queryKey: ["boundaries"],
@@ -177,6 +169,8 @@ export default function ForecastMap() {
   const hoverRaw = hover && grid ? grid.values[hover.index] : undefined;
   const hoverValue = hover && grid && hoverRaw !== undefined && hoverRaw !== grid.missing ? hoverRaw * grid.scale + grid.offset : null;
 
+  const hoverRisk = grid ? riskOfProduct(grid.product) : null;
+
   return (
     <div className="relative h-dvh w-full bg-sea">
       <MapView
@@ -223,7 +217,13 @@ export default function ForecastMap() {
           style={{ left: hover.x + 14, top: hover.y + 14 }}
         >
           <div className="text-base font-semibold tabular-nums">
-            {hoverValue.toFixed(1)} <span className="text-xs font-normal text-paper/60">{meta.unit}</span>
+            {hoverRisk ? (
+              `${hoverRisk.label}: ${LEVEL_LABEL[Math.round(hoverValue)].toLowerCase()}`
+            ) : (
+              <>
+                {hoverValue.toFixed(1)} <span className="text-xs font-normal text-paper/60">{meta.unit}</span>
+              </>
+            )}
           </div>
           <div className="text-paper/60">
             {cells.lat[hover.index].toFixed(2)}°N, {cells.lon[hover.index].toFixed(2)}°E

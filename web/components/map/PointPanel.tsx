@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { dayNumber, leadDate, weekdayShort } from "@/lib/dates";
-import { PointSchema, type PointLead } from "@/lib/schema";
+import { LEVEL_LABEL, RISK_IDS, RISKS } from "@/lib/risk";
+import { PointSchema, type Point, type PointLead } from "@/lib/schema";
 import { useMapStore } from "@/lib/store";
 import { useLatest } from "@/lib/use-latest";
 import { TODAY, VARIABLE_META } from "@/lib/variables";
@@ -26,7 +27,33 @@ function dayLabel(issue: string | undefined, lead: number): string {
   return d ? `${weekdayShort(d)} ${dayNumber(d)}` : `Day ${lead}`;
 }
 
-function LeadRow({ row, lo, hi, digits, active, label, onSelect }: { row: PointLead; lo: number; hi: number; digits: number; active: boolean; label: string; onSelect: () => void }) {
+/** Days on which each hazard is at least "possible" here, worst level first: "Cold wave likely Wed 23; possible Thu 24". */
+function riskSummary(data: Point, issue: string | undefined): { label: string; color: string; text: string }[] {
+  return RISK_IDS.flatMap((id) => {
+    const r = RISKS[id];
+    const flagged = (data.forecast[r.variable] ?? []).filter((row) => (row.risk ?? 0) >= 0.5);
+    if (flagged.length === 0) return [];
+    const parts = [3, 2, 1].flatMap((level) => {
+      const days = flagged.filter((row) => Math.round(row.risk!) === level).map((row) => dayLabel(issue, row.lead));
+      return days.length ? [`${LEVEL_LABEL[level].toLowerCase()} ${days.join(", ")}`] : [];
+    });
+    const worst = Math.round(Math.max(...flagged.map((row) => row.risk!)));
+    return [{ label: r.label, color: r.colors[worst - 1], text: parts.join("; ") }];
+  });
+}
+
+interface RowProps {
+  row: PointLead;
+  lo: number;
+  hi: number;
+  digits: number;
+  active: boolean;
+  label: string;
+  onSelect: () => void;
+  risk: { color: string; text: string } | null;
+}
+
+function LeadRow({ row, lo, hi, digits, active, label, onSelect, risk }: RowProps) {
   const hasBand = row.p10 !== null && row.p90 !== null;
   return (
     <tr className={active ? "bg-accent-soft" : ""}>
@@ -39,6 +66,15 @@ function LeadRow({ row, lo, hi, digits, active, label, onSelect }: { row: PointL
           className={`rounded px-1 py-1 text-left hover:text-ink max-sm:py-1.5 ${active ? "font-medium text-accent-ink" : "text-muted"}`}
         >
           {label}
+          {risk && (
+            <span
+              className="ml-1 inline-block h-2 w-2 rounded-full"
+              style={{ background: risk.color }}
+              title={risk.text}
+              aria-label={risk.text}
+              role="img"
+            />
+          )}
         </button>
       </th>
       <td className="w-full pr-2">
@@ -90,6 +126,11 @@ export function PointPanel() {
   const lo = Math.min(...nums);
   const hi = Math.max(...nums);
   const digits = 1;
+  const hazard = RISK_IDS.map((id) => RISKS[id]).find((r) => r.variable === variable);
+  function rowRisk(r: PointLead) {
+    const level = Math.round(r.risk ?? 0);
+    return hazard && level >= 1 ? { color: hazard.colors[level - 1], text: `${hazard.label} ${LEVEL_LABEL[level].toLowerCase()}` } : null;
+  }
   const where = data ? [data.district?.name, data.state?.name].filter(Boolean).join(", ") : "";
   const title = point.name ?? `${point.lat.toFixed(2)}°N, ${point.lon.toFixed(2)}°E`;
 
@@ -133,6 +174,14 @@ export function PointPanel() {
             {meta.label} ({meta.unit}) · cell {data.cell.lat.toFixed(2)}°N {data.cell.lon.toFixed(2)}°E
             {data.cell.elevationM !== null ? `, ${data.cell.elevationM} m` : ""}
           </p>
+          {riskSummary(data, issue).map((r) => (
+            <p key={r.label} className="mb-2 flex items-start gap-1.5 rounded-lg bg-warn-soft px-2 py-1.5 text-xs text-ink">
+              <span className="mt-1 h-2 w-2 shrink-0 rounded-full" style={{ background: r.color }} aria-hidden="true" />
+              <span>
+                <span className="font-medium">{r.label}</span> {r.text}
+              </span>
+            </p>
+          ))}
           <table className="w-full text-xs">
             <thead>
               <tr className="text-muted">
@@ -157,6 +206,7 @@ export function PointPanel() {
                   active={r.lead === lead}
                   label={dayLabel(issue, r.lead)}
                   onSelect={() => set({ lead: r.lead, playing: false })}
+                  risk={rowRisk(r)}
                 />
               ))}
             </tbody>

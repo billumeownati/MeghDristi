@@ -24,6 +24,7 @@ import {
   REGION_GAINS,
   RETURN_LEVELS,
   SKILL,
+  RISK_SCORES,
 } from "@/lib/research-data";
 
 export const metadata: Metadata = {
@@ -45,6 +46,7 @@ const CONTENTS = [
   ["skill", "Forecast skill"],
   ["where", "Where it helps"],
   ["bands", "Uncertainty"],
+  ["risk", "Risk levels"],
   ["trends", "Rain trends"],
   ["data", "Data and method"],
   ["limits", "Limits"],
@@ -142,7 +144,7 @@ export default function ResearchPage() {
             What the model learned, and what India&apos;s rain is doing
           </h1>
           <p className="mt-6 max-w-[40rem] font-serif text-[21px] leading-[1.55] text-muted">
-            MeghDristi takes the ECMWF weather forecast and corrects it with a machine-learning model that has learned, from a year of past forecasts
+            MeghDristi takes the ECMWF weather forecast and corrects it with a machine-learning model that has learned, from 18 months of past forecasts
             set against IMD observations, how ECMWF is wrong over different terrain. This note shows how well that works and how honest its
             uncertainty is. It also reports, from the same observations, how extreme rainfall has changed since 1951.
           </p>
@@ -374,7 +376,58 @@ export default function ResearchPage() {
         </Section>
 
         {/* 4 */}
-        <Section id="trends" n={4} title="Seasonal totals barely move. The heavy tail does, in some regions.">
+        <Section id="risk" n={4} title="Risk levels: good on cold waves, cautious on heat and heavy rain">
+          <Prose>
+            <p>
+              The map also turns the range into a chance that a place meets IMD&apos;s criterion for a heat wave, a cold wave or a day of heavy rain
+              (64.5 mm or more): <em>possible</em> (10–50%), <em>likely</em> (50–90%) or <em>very likely</em>. To check it, each three-month block
+              from February 2024 to September 2025 was predicted by models that had not seen it.
+            </p>
+          </Prose>
+          <Fig
+            n="Table 1"
+            title="Events caught and false alarms, one day ahead"
+            note="At 100 locations (temperature below 1,000 m). Caught: share of observed events that were flagged. False: share of flags where nothing happened. Raw ECMWF is flagged when its single value meets the criterion."
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[30rem] text-left text-[14px] tabular-nums">
+                <thead className="text-muted">
+                  <tr className="border-b border-line">
+                    <th className="py-2 pr-3 font-medium">Hazard</th>
+                    <th className="py-2 pr-3 font-medium">Observed</th>
+                    <th className="py-2 pr-3 font-medium">Risk levels: caught / false</th>
+                    <th className="py-2 font-medium">Raw ECMWF: caught / false</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {RISK_SCORES.map((r) => (
+                    <tr key={r.hazard} className="border-b border-line">
+                      <th scope="row" className="py-2 pr-3 font-semibold">
+                        {r.hazard}
+                      </th>
+                      <td className="py-2 pr-3">{r.events} place-days</td>
+                      <td className="py-2 pr-3">{r.levels}</td>
+                      <td className="py-2">{r.raw}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Fig>
+          <Prose className="mt-8">
+            <p>
+              The levels mean what they say: on days marked <em>possible</em>, the event happened 44% of the time for heat, 19% for cold and 26% for
+              heavy rain. Cold waves marked <em>very likely</em> happened 97% of the time.
+            </p>
+            <p>
+              They also miss a lot. More than half of heat-wave and heavy-rain days are not flagged at all, and heavy rain never reaches
+              <em> likely</em>. Read an unflagged place as &ldquo;no strong signal&rdquo;, not as safe.
+            </p>
+          </Prose>
+        </Section>
+
+        {/* 5 */}
+        <Section id="trends" n={5} title="Seasonal totals barely move. The heavy tail does, in some regions.">
           <Prose>
             <p>
               The same IMD data, 1951 to 2025, can also say what has happened to rainfall. The tests allow for year-to-year memory in the series
@@ -451,8 +504,8 @@ export default function ResearchPage() {
           </div>
         </Section>
 
-        {/* 5 */}
-        <Section id="data" n={5} title="How the numbers were kept honest">
+        {/* 6 */}
+        <Section id="data" n={6} title="How the numbers were kept honest">
           <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
             {[
               ["No peeking", "Statistical baselines train on 1981–2018, tune on 2019–2021 and are scored on 2022–2025. Forecast tests roll month by month with a 7-day gap, and a model may only read observations up to the day before it issues the forecast."],
@@ -485,12 +538,12 @@ export default function ResearchPage() {
           </ol>
         </Section>
 
-        {/* 6 */}
-        <Section id="limits" n={6} title="What this does not show yet">
+        {/* 7 */}
+        <Section id="limits" n={7} title="What this does not show yet">
           <ul className="max-w-[44rem] space-y-3 text-[16px] leading-relaxed text-ink">
             {[
-              "The forecast archive is short: 12 months and 100 places, with one monsoon. The new-place test uses 77 places for temperature, six each in the northeast and the Gangetic plain, and there are no confidence intervals yet on the regional bars.",
-              "Everything above is point forecasts scored on daily values. Heavy-rain events and extremes are not yet judged with their own scores, and a squared-error score flatters cautious forecasts.",
+              "The scored period is short: 12 months and 100 places, with one monsoon. The new-place test uses 77 places for temperature, six each in the northeast and the Gangetic plain, and there are no confidence intervals yet on the regional bars.",
+              "The skill scores are for daily values. Extremes are judged only through the risk levels, and a squared-error score flatters cautious forecasts.",
               "Humidity, wind and pressure on the map are raw ECMWF: not yet corrected, and not yet scored against observations.",
               "The model's settings were fixed in advance and never tuned, so these numbers are a floor, not a ceiling.",
               "IMD's grid is the truth throughout. Where it is smoother than reality (mountains, coasts), a better forecast can score worse.",

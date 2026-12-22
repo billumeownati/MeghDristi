@@ -17,6 +17,7 @@ import {
   DayChips,
   PlayButton,
   ProductToggle,
+  RiskButtons,
   VariableButtons,
   VariableChips,
   useLeads,
@@ -28,6 +29,8 @@ const PRODUCT_NOTE = {
 } as const;
 const TODAY_NOTE = "Today is the ECMWF forecast as issued. The correction covers tomorrow onward.";
 
+const RISK_NOTE = "The chance a place meets IMD's criterion, read from the model's forecast range. Not a warning.";
+
 const SECTION = "mb-2 block text-xs font-medium text-muted";
 
 /** What the two layouts share: the link <-> state sync, the play loop, and keeping the chosen day valid. */
@@ -35,8 +38,9 @@ function useMapBehaviour() {
   const set = useMapStore((s) => s.set);
   const playing = useMapStore((s) => s.playing);
   const lead = useMapStore((s) => s.lead);
+  const risk = useMapStore((s) => s.risk);
   const leads = useLeads();
-  const latestLeads = useLatest().data?.leads;
+  const latest = useLatest().data;
 
   // URL <-> state: every view is a shareable link. Read once on mount, then keep the address bar in sync.
   // Apply the incoming link first, then subscribe: the subscription only fires on later changes, so it can
@@ -49,12 +53,13 @@ function useMapBehaviour() {
     });
   }, [set]);
 
-  // A link may name a day the live issue does not have (for example "today" before it was published).
+  // A link may name a day or a risk layer the live issue does not have (for example "today" before it was published),
+  // and risk layers have no "today".
   useEffect(() => {
-    if (latestLeads && latestLeads.length > 0 && !latestLeads.includes(lead)) {
-      set({ lead: latestLeads.includes(1) ? 1 : latestLeads[0] });
-    }
-  }, [latestLeads, lead, set]);
+    if (!latest) return;
+    if (risk && !latest.risks.includes(risk)) set({ risk: null });
+    else if (leads.length > 0 && !leads.includes(lead)) set({ lead: leads.includes(1) ? 1 : leads[0] });
+  }, [latest, leads, lead, risk, set]);
 
   useEffect(() => {
     if (!playing) return;
@@ -91,7 +96,7 @@ function Banner({ isMock }: { isMock: boolean }) {
 
 /** Phone layout: search bar and variable pills on top, a bottom dock with the legend, day strip and forecast switch. */
 function MobileControls({ loading }: { loading: boolean }) {
-  const { variable, lead } = useMapStore();
+  const { variable, lead, risk } = useMapStore();
   const hasPoint = useMapStore((s) => s.point !== null);
   const { product } = useEffectiveProduct();
   return (
@@ -114,12 +119,10 @@ function MobileControls({ loading }: { loading: boolean }) {
               <DayChips />
             </div>
             <div className="mt-2.5 flex items-center gap-2">
-              <div className="min-w-0 flex-1">
-                <ProductToggle />
-              </div>
+              <div className="min-w-0 flex-1">{risk ? <p className="text-[11px] leading-snug text-muted">{RISK_NOTE}</p> : <ProductToggle />}</div>
               <PlayButton className="shrink-0 py-1.5" />
             </div>
-            {lead === TODAY && product === "ecmwf_raw" && <p className="mt-2 text-xs leading-snug text-muted">{TODAY_NOTE}</p>}
+            {!risk && lead === TODAY && product === "ecmwf_raw" && <p className="mt-2 text-xs leading-snug text-muted">{TODAY_NOTE}</p>}
           </div>
         </div>
       )}
@@ -128,7 +131,8 @@ function MobileControls({ loading }: { loading: boolean }) {
 }
 
 function DesktopControls({ loading, children }: { loading: boolean; children?: ReactNode }) {
-  const { lead } = useMapStore();
+  const { lead, risk } = useMapStore();
+  const hasRisk = (useLatest().data?.risks.length ?? 0) > 0;
   const { product } = useEffectiveProduct();
   const latest = useLatest().data;
   const [collapsed, setCollapsed] = useState(false);
@@ -160,9 +164,18 @@ function DesktopControls({ loading, children }: { loading: boolean; children?: R
           <SearchBox />
 
           <span className={SECTION}>Show</span>
-          <div className="mb-5">
+          <div className="mb-4">
             <VariableButtons />
           </div>
+
+          {hasRisk && (
+            <>
+              <span className={SECTION}>Risk</span>
+              <div className="mb-5">
+                <RiskButtons />
+              </div>
+            </>
+          )}
 
           <div className="mb-2 flex items-center justify-between">
             <span className={`${SECTION} mb-0`}>Forecast day</span>
@@ -174,9 +187,15 @@ function DesktopControls({ loading, children }: { loading: boolean; children?: R
             {lead === TODAY ? "today" : `day ${lead} ahead`}
           </p>
 
-          <span className={SECTION}>Forecast</span>
-          <ProductToggle />
-          <p className="mt-2 text-xs leading-snug text-muted">{lead === TODAY ? TODAY_NOTE : PRODUCT_NOTE[product]}</p>
+          {risk ? (
+            <p className="text-xs leading-snug text-muted">{RISK_NOTE}</p>
+          ) : (
+            <>
+              <span className={SECTION}>Forecast</span>
+              <ProductToggle />
+              <p className="mt-2 text-xs leading-snug text-muted">{lead === TODAY ? TODAY_NOTE : PRODUCT_NOTE[product]}</p>
+            </>
+          )}
 
           <Link href="/research" className="group mt-4 flex items-center justify-between border-t border-line pt-3 text-sm font-medium text-accent">
             <span>How good is it? Read the research</span>

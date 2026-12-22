@@ -3,6 +3,7 @@
 import { getSql } from "./db";
 import { cells as mockCells, MOCK_ISSUE, mockGrid } from "./mock";
 import { CellsSchema, GridSchema, type Cells, type ForecastLatest, type Grid } from "./schema";
+import { RISK_IDS, RISKS, type RiskProduct } from "./risk";
 import { LEADS, PRODUCTS, VARIABLE_META, VARIABLES, type ProductId, type VariableId } from "./variables";
 
 export type Source = "neon" | "builtin-mock";
@@ -34,6 +35,7 @@ export async function loadLatest(): Promise<{ data: ForecastLatest; source: Sour
       leads: [...LEADS],
       products: [...PRODUCTS],
       productsByVariable: Object.fromEntries(VARIABLES.map((v) => [v, [...PRODUCTS]])),
+      risks: [...RISK_IDS],
     };
     return { data, source: "builtin-mock" };
   }
@@ -64,6 +66,7 @@ export async function loadLatest(): Promise<{ data: ForecastLatest; source: Sour
           PRODUCTS.filter((p) => (row.pairs as string[]).includes(`${v}:${p}`)),
         ]),
       ),
+      risks: RISK_IDS.filter((id) => (row.pairs as string[]).includes(`${RISKS[id].variable}:${RISKS[id].product}`)),
     },
     source: "neon",
   };
@@ -73,7 +76,7 @@ export async function loadLatest(): Promise<{ data: ForecastLatest; source: Sour
 export async function loadGrid(
   variable: VariableId,
   lead: number,
-  product: ProductId,
+  product: ProductId | RiskProduct,
 ): Promise<{ data: Grid; source: Source } | null> {
   const sql = getSql();
   if (!sql) return { data: mockGrid(variable, lead, product), source: "builtin-mock" };

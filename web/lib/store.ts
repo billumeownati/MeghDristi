@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { isRisk, RISKS, type RiskId } from "./risk";
 import { isProduct, isVariable, LEADS, type ProductId, type VariableId } from "./variables";
 
 /** A place or spot the user picked. `fly` asks the map to move there once; it is not part of the link. */
@@ -13,6 +14,8 @@ interface MapState {
   variable: VariableId;
   lead: number;
   product: ProductId;
+  /** When set, the map shows this hazard's risk levels; `variable` is then the one it is read from. */
+  risk: RiskId | null;
   playing: boolean;
   point: SelectedPoint | null;
   set: (patch: Partial<Omit<MapState, "set">>) => void;
@@ -22,12 +25,13 @@ export const useMapStore = create<MapState>((set) => ({
   variable: "tmax",
   lead: 1,
   product: "ml_p50",
+  risk: null,
   playing: false,
   point: null,
   set: (patch) => set(patch),
 }));
 
-type LinkState = Pick<MapState, "variable" | "lead" | "product" | "point">;
+type LinkState = Pick<MapState, "variable" | "lead" | "product" | "risk" | "point">;
 
 /** Read ?var=&lead=&product=&lat=&lon=&name= into a store patch, ignoring anything invalid. */
 export function stateFromSearch(search: string): Partial<LinkState> {
@@ -40,6 +44,11 @@ export function stateFromSearch(search: string): Partial<LinkState> {
   if (v && isVariable(v)) out.variable = v;
   if ((LEADS as readonly number[]).includes(l)) out.lead = l;
   if (prod && isProduct(prod)) out.product = prod;
+  const risk = p.get("risk");
+  if (risk && isRisk(risk)) {
+    out.risk = risk;
+    out.variable = RISKS[risk].variable;
+  }
   const latText = p.get("lat");
   const lonText = p.get("lon");
   const lat = Number(latText);
@@ -52,6 +61,7 @@ export function stateFromSearch(search: string): Partial<LinkState> {
 
 export function searchFromState(s: LinkState): string {
   let out = `?var=${s.variable}&lead=${s.lead}&product=${s.product}`;
+  if (s.risk) out += `&risk=${s.risk}`;
   if (s.point) {
     out += `&lat=${s.point.lat}&lon=${s.point.lon}`;
     if (s.point.name) out += `&name=${encodeURIComponent(s.point.name)}`;

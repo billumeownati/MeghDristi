@@ -2,6 +2,7 @@
 // Everything served from here is flagged isMock and must never be presented as a real forecast.
 import cellsJson from "@/data/cells.json";
 import { CellsSchema, type Grid } from "./schema";
+import { riskOfProduct, type RiskProduct } from "./risk";
 import { VARIABLE_META, type ProductId, type VariableId } from "./variables";
 
 export const cells = CellsSchema.parse(cellsJson);
@@ -36,11 +37,21 @@ function productAdjust(variable: VariableId, product: ProductId, v: number): num
   return v;
 }
 
-export function mockGrid(variable: VariableId, lead: number, product: ProductId): Grid {
+/** Placeholder risk level 0-3, only so the risk views can be built and looked at. */
+function riskLevel(variable: VariableId, lat: number, lon: number, lead: number): number {
+  if (variable === "tmin") return lat > 30 ? 2 : lat > 27 ? 1 : 0;
+  const v = field(variable, lat, lon, lead);
+  const [a, b, c] = variable === "rain" ? [40, 64.5, 80] : [40, 42, 44];
+  return v >= c ? 3 : v >= b ? 2 : v >= a ? 1 : 0;
+}
+
+export function mockGrid(variable: VariableId, lead: number, product: ProductId | RiskProduct): Grid {
   const meta = VARIABLE_META[variable];
   const values = new Array<number>(cells.count);
   for (let i = 0; i < cells.count; i++) {
-    const v = productAdjust(variable, product, field(variable, cells.lat[i], cells.lon[i], lead));
+    const v = riskOfProduct(product)
+      ? riskLevel(variable, cells.lat[i], cells.lon[i], lead)
+      : productAdjust(variable, product as ProductId, field(variable, cells.lat[i], cells.lon[i], lead));
     values[i] = Math.round(v / meta.scale);
   }
   return {

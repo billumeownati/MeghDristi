@@ -2,6 +2,7 @@
 
 import { dateLong, dayNumber, leadDate, weekdayShort } from "@/lib/dates";
 import { legendGradient } from "@/lib/colors";
+import { RISKS, riskLeads, seasonalRisk, type RiskId } from "@/lib/risk";
 import { useMapStore } from "@/lib/store";
 import { useEffectiveProduct, useLatest } from "@/lib/use-latest";
 import { LEADS, PRODUCTS, TODAY, VARIABLES, VARIABLE_META } from "@/lib/variables";
@@ -11,25 +12,61 @@ export const CARD = "bg-surface shadow-[0_1px_2px_rgba(60,64,67,0.3),0_2px_6px_2
 
 const PRODUCT_LABEL = { ml_p50: "MeghDristi", ecmwf_raw: "Raw ECMWF" } as const;
 
-/** The forecast days the live issue has (the built-in list until it has loaded). */
+/** The forecast days the live issue has (the built-in list until it has loaded); risk layers start tomorrow. */
 export function useLeads(): readonly number[] {
   const leads = useLatest().data?.leads;
-  return leads && leads.length > 0 ? leads : LEADS;
+  const risk = useMapStore((s) => s.risk);
+  const all = leads && leads.length > 0 ? leads : LEADS;
+  return risk ? riskLeads(all) : all;
 }
 
+const swatch = (id: RiskId) => `linear-gradient(to right, ${RISKS[id].colors.map((c, i) => `${c} ${i * 33.3}% ${(i + 1) * 33.3}%`).join(", ")})`;
+
+/** Turn a risk layer on (it is read from one variable, which the place panel then shows). */
+const showRisk = (id: RiskId) => ({ risk: id, variable: RISKS[id].variable, playing: false });
+
+export function RiskButtons() {
+  const { risk, set } = useMapStore();
+  const available = useLatest().data?.risks ?? [];
+  return (
+    <div role="group" aria-label="Risk" className="grid grid-cols-3 gap-1.5">
+      {available.map((id) => {
+        const on = id === risk;
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => set(on ? { risk: null } : showRisk(id))}
+            className={`flex flex-col items-center gap-1.5 rounded-lg border px-1 py-2 text-xs font-medium transition ${
+              on ? "border-accent bg-accent-soft text-accent-ink" : "border-line text-ink hover:bg-paper"
+            }`}
+          >
+            <span className="h-1.5 w-8 rounded-full" style={{ background: swatch(id) }} />
+            {RISKS[id].label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const CHIP = "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium shadow-[0_1px_3px_rgba(60,64,67,0.3)]";
+const chipState = (on: boolean) => (on ? "border-accent bg-accent-soft text-accent-ink" : "border-transparent bg-surface text-ink");
+
 export function VariableButtons() {
-  const { variable, set } = useMapStore();
+  const { variable, risk, set } = useMapStore();
   return (
     <div role="group" aria-label="Variable" className="grid grid-cols-3 gap-1.5">
       {VARIABLES.map((v) => {
         const m = VARIABLE_META[v];
-        const on = v === variable;
+        const on = !risk && v === variable;
         return (
           <button
             key={v}
             type="button"
             aria-pressed={on}
-            onClick={() => set({ variable: v })}
+            onClick={() => set({ variable: v, risk: null })}
             className={`flex flex-col items-center gap-1.5 rounded-lg border px-1 py-2 text-xs font-medium transition ${
               on ? "border-accent bg-accent-soft text-accent-ink" : "border-line text-ink hover:bg-paper"
             }`}
@@ -43,29 +80,51 @@ export function VariableButtons() {
   );
 }
 
-/** Phone: one scrolling row of pills under the search bar, like the category chips in Google Maps. */
+/**
+ * Phone: one scrolling row of pills under the search bar, like the category chips in Google Maps. "Risk" swaps the row
+ * to the three hazards, starting with the one the season makes likely.
+ */
 export function VariableChips() {
-  const { variable, set } = useMapStore();
+  const { variable, risk, set } = useMapStore();
+  const latest = useLatest().data;
+  const available = latest?.risks ?? [];
   return (
-    <div role="group" aria-label="Variable" className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 pt-0.5">
-      {VARIABLES.map((v) => {
-        const m = VARIABLE_META[v];
-        const on = v === variable;
-        return (
-          <button
-            key={v}
-            type="button"
-            aria-pressed={on}
-            onClick={() => set({ variable: v })}
-            className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium shadow-[0_1px_3px_rgba(60,64,67,0.3)] ${
-              on ? "border-accent bg-accent-soft text-accent-ink" : "border-transparent bg-surface text-ink"
-            }`}
-          >
-            <span className="h-2 w-5 rounded-full" style={{ background: legendGradient(m) }} />
-            {m.short}
+    <div role="group" aria-label={risk ? "Risk" : "Variable"} className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 pt-0.5">
+      {risk ? (
+        <>
+          <button type="button" aria-label="Back to the forecast values" onClick={() => set({ risk: null })} className={`${CHIP} ${chipState(false)}`}>
+            ✕ Risk
           </button>
-        );
-      })}
+          {available.map((id) => (
+            <button key={id} type="button" aria-pressed={id === risk} onClick={() => set(showRisk(id))} className={`${CHIP} ${chipState(id === risk)}`}>
+              <span className="h-2 w-5 rounded-full" style={{ background: swatch(id) }} />
+              {RISKS[id].label}
+            </button>
+          ))}
+        </>
+      ) : (
+        <>
+          {available.length > 0 && (
+            <button
+              type="button"
+              onClick={() => set(showRisk(seasonalRisk(latest?.issue, available)))}
+              className={`${CHIP} ${chipState(false)}`}
+            >
+              <span aria-hidden="true">⚠</span> Risk
+            </button>
+          )}
+          {VARIABLES.map((v) => {
+            const m = VARIABLE_META[v];
+            const on = v === variable;
+            return (
+              <button key={v} type="button" aria-pressed={on} onClick={() => set({ variable: v })} className={`${CHIP} ${chipState(on)}`}>
+                <span className="h-2 w-5 rounded-full" style={{ background: legendGradient(m) }} />
+                {m.short}
+              </button>
+            );
+          })}
+        </>
+      )}
     </div>
   );
 }

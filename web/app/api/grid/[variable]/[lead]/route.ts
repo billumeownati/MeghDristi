@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import { CACHE, dbError, notFound, ok } from "@/lib/api";
 import { loadGrid } from "@/lib/forecast-data";
-import { isProduct, isVariable, LEADS } from "@/lib/variables";
+import { riskOfProduct, type RiskProduct } from "@/lib/risk";
+import { isProduct, isVariable, LEADS, type ProductId } from "@/lib/variables";
 
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/grid/[variable]/[lead]">) {
   const { variable, lead } = await ctx.params;
@@ -12,10 +13,11 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/grid/[variab
   if (!(LEADS as readonly number[]).includes(leadNum)) {
     return Response.json({ error: `lead must be one of ${LEADS.join(",")}` }, { status: 400 });
   }
-  if (!isProduct(product)) return Response.json({ error: `unknown product: ${product}` }, { status: 400 });
+  const riskHere = riskOfProduct(product)?.variable === variable; // a risk layer belongs to one variable
+  if (!isProduct(product) && !riskHere) return Response.json({ error: `unknown product: ${product}` }, { status: 400 });
 
   try {
-    const grid = await loadGrid(variable, leadNum, product);
+    const grid = await loadGrid(variable, leadNum, product as ProductId | RiskProduct);
     if (!grid) return notFound("no such layer in the live forecast");
     return ok(grid.data, CACHE.grid, grid.source);
   } catch (err) {

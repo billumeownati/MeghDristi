@@ -1,3 +1,4 @@
+import { riskOfProduct, UNLIKELY_RGBA } from "./risk";
 import type { Cells, Grid } from "./schema";
 import type { VariableMeta } from "./variables";
 
@@ -85,6 +86,9 @@ export function buildRaster(
 
   const lut = lookup(meta);
   const [lo, hi] = meta.domain;
+  // Risk levels are categories: each pixel takes its own cell's colour, with no blending between levels.
+  const risk = riskOfProduct(grid.product);
+  const levelRgb = risk?.colors.map(hexToRgb);
   const image = new ImageData(width, height);
   const px = image.data;
   for (let y = 0; y < height; y++) {
@@ -96,6 +100,17 @@ export function buildRaster(
       const fc = (west + ((x + 0.5) / width) * (east - west) - minLon) / r;
       const c0 = Math.floor(fc);
       const tc = fc - c0;
+      if (levelRgb) {
+        const rr = Math.round(fr);
+        const cc = Math.round(fc);
+        if (rr < 0 || rr >= rows || cc < 0 || cc >= cols) continue;
+        const v = field[rr * cols + cc];
+        if (Number.isNaN(v)) continue;
+        const level = Math.round(v);
+        const [red, green, blue, alpha] = level >= 1 ? [...levelRgb[Math.min(level, 3) - 1], 255] : UNLIKELY_RGBA;
+        px.set([red, green, blue, alpha], (y * width + x) * 4);
+        continue;
+      }
       let wsum = 0;
       let vsum = 0;
       for (let dr = 0; dr < 2; dr++) {

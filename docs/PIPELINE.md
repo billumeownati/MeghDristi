@@ -34,6 +34,12 @@ daily job needs neither).
    that can write, e.g. the owner login's pooled URL) and the variable `FORECAST_ENABLED` = `true`.
 2. Run the workflow once by hand ("Run workflow") and check the site.
 
+## Risk layers
+
+For leads 1-7 the job also writes `risk_heat` (on tmax), `risk_cold` (on tmin) and `risk_rain` (on rain): level 0-3 per cell
+from the three quantiles and IMD's criteria (`src/meghdristi/risk.py`). `meghdristi models risk-backtest` scores them on
+held-out months (`reports/risk.md`).
+
 ## Known differences between training and running
 
 - No observation input at run time (IMD arrives days late); the research models used the newest observed anomaly.

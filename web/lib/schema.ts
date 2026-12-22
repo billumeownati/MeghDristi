@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RISK_IDS, RISK_PRODUCTS } from "./risk";
 import { LEADS, PRODUCTS, VARIABLES } from "./variables";
 
 /** Response of GET /api/forecast/latest. */
@@ -11,6 +12,8 @@ export const ForecastLatestSchema = z.object({
   products: z.array(z.enum(PRODUCTS)),
   /** Which products exist for each variable (rh, wind and pressure have no MeghDristi model yet). */
   productsByVariable: z.partialRecord(z.enum(VARIABLES), z.array(z.enum(PRODUCTS))),
+  /** Risk layers this issue has (none for issues published before the risk layer existed). */
+  risks: z.array(z.enum(RISK_IDS)).default([]),
 });
 export type ForecastLatest = z.infer<typeof ForecastLatestSchema>;
 
@@ -28,7 +31,7 @@ export const GridSchema = z.object({
   issue: z.string(),
   variable: z.enum(VARIABLES),
   lead: z.number().refine((n) => (LEADS as readonly number[]).includes(n)),
-  product: z.enum(PRODUCTS),
+  product: z.enum([...PRODUCTS, ...RISK_PRODUCTS]),
   unit: z.string(),
   scale: z.number(),
   offset: z.number(),
@@ -64,6 +67,8 @@ export const PointLeadSchema = z.object({
   p50: z.number().nullable(),
   p90: z.number().nullable(),
   raw: z.number().nullable(),
+  /** Risk level 0-3 of the hazard read from this variable (tmax heat, tmin cold, rain), where there is one. */
+  risk: z.number().nullable().optional(),
 });
 export type PointLead = z.infer<typeof PointLeadSchema>;
 

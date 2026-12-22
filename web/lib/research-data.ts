@@ -95,3 +95,10 @@ export const RETURN_LEVELS = [
   { region: "Gangetic plain and West Bengal", ratio: 0.99, lo: 0.91, hi: 1.08 },
   { region: "Northeast India", ratio: 0.92, lo: 0.86, hi: 0.99 },
 ] as const;
+
+// reports/risk.md, day 1, "possible or higher" against raw ECMWF.
+export const RISK_SCORES = [
+  { hazard: "Heat wave", events: 320, levels: "38% / 55%", raw: "55% / 78%" },
+  { hazard: "Cold wave", events: 147, levels: "65% / 43%", raw: "15% / 49%" },
+  { hazard: "Heavy rain", events: 563, levels: "44% / 74%", raw: "17% / 64%" },
+] as const;

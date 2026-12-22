@@ -2,6 +2,7 @@
 import { getSql } from "./db";
 import { MISSING } from "./forecast-data";
 import { PointSchema, SearchSchema, type Point, type SearchResult } from "./schema";
+import { RISKS } from "./risk";
 import { LEADS, VARIABLE_META, VARIABLES } from "./variables";
 
 export class NotConfigured extends Error {}
@@ -132,7 +133,15 @@ export async function pointForecast(lat: number, lon: number): Promise<Point | n
         v,
         leads.filter((lead) => forecast[v][lead]).map((lead) => {
           const s = forecast[v][lead];
-          return { lead, p10: s.ml_p10 ?? null, p50: s.ml_p50 ?? null, p90: s.ml_p90 ?? null, raw: s.ecmwf_raw ?? null };
+          const risk = Object.values(RISKS).find((r) => r.variable === v);
+          return {
+            lead,
+            p10: s.ml_p10 ?? null,
+            p50: s.ml_p50 ?? null,
+            p90: s.ml_p90 ?? null,
+            raw: s.ecmwf_raw ?? null,
+            risk: risk ? (s[risk.product] ?? null) : null,
+          };
         }),
       ]),
     ),
