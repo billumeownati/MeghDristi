@@ -86,6 +86,9 @@ function Banner({ isMock }: { isMock: boolean }) {
           : "Research forecast, not an official warning. For official warnings see IMD."}
       </span>
       <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
+        <Link href="/district" prefetch={false} className="rounded-full px-2 py-1 text-xs font-medium text-accent hover:underline max-md:hidden">
+          Districts
+        </Link>
         <Link href="/research" className="rounded-full px-2 py-1 text-xs font-medium text-accent hover:underline">
           Research
         </Link>

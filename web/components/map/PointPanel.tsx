@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { dayNumber, leadDate, weekdayShort } from "@/lib/dates";
 import { LEVEL_LABEL, RISK_IDS, RISKS } from "@/lib/risk";
 import { PointSchema, type Point, type PointLead } from "@/lib/schema";
@@ -148,6 +149,11 @@ export function PointPanel() {
         <div className="min-w-0">
           <h2 className="truncate text-base font-semibold leading-tight">{title}</h2>
           {where && <p className="truncate text-xs text-muted">{where}</p>}
+          {data?.district && (
+            <Link href={`/district/${data.district.slug}`} prefetch={false} className="text-xs text-accent hover:underline">
+              District forecast →
+            </Link>
+          )}
         </div>
         <button
           type="button"

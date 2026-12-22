@@ -131,6 +131,9 @@ export default function ResearchPage() {
           </Link>
           <span className="ml-1 hidden text-sm text-muted sm:inline">/ Research</span>
           <div className="ml-auto flex items-center gap-1">
+            <Link href="/district" className="rounded-full px-3 py-1.5 text-sm font-medium text-muted hover:text-ink max-sm:hidden">
+              Districts
+            </Link>
             <Link href="/" className="rounded-full px-3 py-1.5 text-sm font-medium text-accent hover:underline">
               Open the map →
             </Link>

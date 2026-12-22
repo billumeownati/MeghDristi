@@ -1,8 +1,16 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
+import { listDistricts } from "@/lib/district";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+const SITE = "https://meghdristi.debz.in";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection(); // the district list comes from the database
+  const districts = await listDistricts().catch(() => []); // the fixed pages stay listed if it is down
   return [
-    { url: "https://meghdristi.debz.in/", changeFrequency: "daily" },
-    { url: "https://meghdristi.debz.in/research", changeFrequency: "monthly" },
+    { url: `${SITE}/`, changeFrequency: "daily" },
+    { url: `${SITE}/research`, changeFrequency: "monthly" },
+    { url: `${SITE}/district`, changeFrequency: "monthly" },
+    ...districts.map((d) => ({ url: `${SITE}/district/${d.slug}`, changeFrequency: "daily" as const })),
   ];
 }

@@ -64,6 +64,7 @@ Full tables and caveats: [reports/](reports/).
   a 0.25° grid. The first three are corrected by the model; the rest are raw ECMWF.
 - Heat-wave, cold-wave and heavy-rain risk, using IMD's thresholds.
 - Search for a town, district or state, or use your location. Links can be shared.
+- A page for every district with its seven days and any risk in it.
 - A research page with the skill, calibration, trend and monsoon results.
 
 ## How it works

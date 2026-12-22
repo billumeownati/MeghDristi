@@ -52,4 +52,4 @@ Every number below is in `reports/`.
 
 ## Not done yet
 
-Downscaling to a finer grid, a separate API service, district pages, a climate explorer, and analyses that need ERA5.
+Downscaling to a finer grid, a separate API service, a climate explorer, and analyses that need ERA5.
