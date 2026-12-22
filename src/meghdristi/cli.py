@@ -296,6 +296,14 @@ def eda_trends_cmd() -> None:
     typer.echo(str(write_report(run_trends())))
 
 
+@eda_app.command("monsoon")
+def eda_monsoon_cmd() -> None:
+    """RQ2: monsoon rainfall regions, ENSO/IOD correlations and their stability; writes reports/monsoon.md."""
+    from meghdristi.stats.monsoon_report import run_monsoon, write_report
+
+    typer.echo(str(write_report(run_monsoon())))
+
+
 @data_app.command("gazetteer")
 def gazetteer_cmd(force: bool = typer.Option(False, help="Re-download.")) -> None:
     """Indian towns and villages from GeoNames (for place search)."""

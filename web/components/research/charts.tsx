@@ -37,6 +37,7 @@ export function LineChart({
   tipFormat,
   zeroLabel,
   label,
+  xEvery = 1,
 }: {
   x: string[];
   series: LineSeries[];
@@ -49,6 +50,8 @@ export function LineChart({
   /** Draw a labelled reference line at zero (for skill scores, climatology). */
   zeroLabel?: string;
   label: string;
+  /** Label only every nth x position (for long series). */
+  xEvery?: number;
 }) {
   const W = 330;
   const H = 240;
@@ -84,11 +87,13 @@ export function LineChart({
           </text>
         </g>
       )}
-      {x.map((t, i) => (
-        <text key={t} x={px(i)} y={H - 9} textAnchor="middle" fontSize="11.5" style={{ fill: "var(--muted)" }}>
-          {t}
-        </text>
-      ))}
+      {x.map((t, i) =>
+        i % xEvery === 0 ? (
+          <text key={t} x={px(i)} y={H - 9} textAnchor="middle" fontSize="11.5" style={{ fill: "var(--muted)" }}>
+            {t}
+          </text>
+        ) : null,
+      )}
       {series.map((s) => {
         const d = s.values.map((v, i) => `${i ? "L" : "M"}${px(i).toFixed(1)} ${py(v).toFixed(1)}`).join("");
         return (

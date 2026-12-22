@@ -25,6 +25,8 @@ import {
   RETURN_LEVELS,
   SKILL,
   RISK_SCORES,
+  ENSO_RUNNING,
+  MONSOON_REGIONS,
 } from "@/lib/research-data";
 
 export const metadata: Metadata = {
@@ -48,6 +50,7 @@ const CONTENTS = [
   ["bands", "Uncertainty"],
   ["risk", "Risk levels"],
   ["trends", "Rain trends"],
+  ["monsoon", "Monsoon and El Niño"],
   ["data", "Data and method"],
   ["limits", "Limits"],
 ] as const;
@@ -505,7 +508,122 @@ export default function ResearchPage() {
         </Section>
 
         {/* 6 */}
-        <Section id="data" n={6} title="How the numbers were kept honest">
+        <Section id="monsoon" n={6} title="El Niño still shapes the monsoon. The Indian Ocean adds little.">
+          <Prose>
+            <p>
+              June to September rainfall, 1951 to 2025, set against two ocean patterns: the El Niño index for the Pacific (Niño-3.4) and the Indian
+              Ocean Dipole. Together they account for about 35% of the year-to-year swing in all-India rainfall, almost all of it El Niño: a warm
+              Pacific means a weaker monsoon. These are same-season links, so they describe a monsoon and do not forecast it.
+            </p>
+            <p>
+              The country also splits into five regions that behave alike. The split stays nearly the same when the years are reshuffled; asking
+              for six or more does not.
+            </p>
+          </Prose>
+
+          <figure className="mt-10 border-t-2 border-ink pt-3">
+            <figcaption className="text-[15px] font-semibold text-ink">
+              <span className="mr-2 text-muted">Figure 9</span>
+              Five monsoon rainfall regions
+            </figcaption>
+            <div className="mt-5 max-w-xl overflow-hidden rounded border border-line bg-white">
+              <Image
+                src="/research/monsoon_regions.png"
+                alt="Map of India split into five regions: the western Himalaya, the dry northwest, the central core, a wet group covering the northeast, Bengal and the west coast, and the southern peninsula"
+                width={825}
+                height={880}
+                sizes="(min-width: 640px) 576px, 100vw"
+                className="h-auto w-full dark:brightness-90"
+              />
+            </div>
+            <p className="mt-4 text-[13px] text-muted">
+              Grouped by seasonal cycle, amount and year-to-year behaviour. Location was not an input. Boundaries between regions are gradual, not
+              sharp.
+            </p>
+          </figure>
+
+          <Fig
+            n="Table 2"
+            title="Link with each ocean, holding the other fixed"
+            note="Partial correlation over 75 monsoons, trends removed. The last column is the share of year-to-year variance that the two indices explain together."
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[26rem] text-left text-[14px] tabular-nums">
+                <thead className="text-muted">
+                  <tr className="border-b border-line">
+                    <th className="py-2 pr-3 font-medium">Region</th>
+                    <th className="py-2 pr-3 font-medium">El Niño</th>
+                    <th className="py-2 pr-3 font-medium">Indian Ocean</th>
+                    <th className="py-2 font-medium">Explained</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {MONSOON_REGIONS.map((r) => (
+                    <tr key={r.name} className="border-b border-line">
+                      <th scope="row" className="py-2 pr-3 font-semibold">
+                        {r.name}
+                      </th>
+                      <td className="py-2 pr-3">{r.nino}</td>
+                      <td className="py-2 pr-3">{r.dmi}</td>
+                      <td className="py-2">{r.explained}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Fig>
+
+          <figure className="mt-10 border-t-2 border-ink pt-3">
+            <figcaption className="text-[15px] font-semibold text-ink">
+              <span className="mr-2 text-muted">Figure 10</span>
+              Where the link is, cell by cell
+            </figcaption>
+            <div className="mt-5 overflow-hidden rounded border border-line bg-white">
+              <Image
+                src="/research/monsoon_correlations.png"
+                alt="Two maps of India: monsoon rainfall correlation with El Niño is negative across most of the country and significant in many places; correlation with the Indian Ocean Dipole is weak and nowhere significant"
+                width={1320}
+                height={660}
+                sizes="(min-width: 1024px) 1000px, 100vw"
+                className="h-auto w-full dark:brightness-90"
+              />
+            </div>
+            <p className="mt-4 text-[13px] text-muted">
+              Brown: less rain when the index is high. Dots mark cells that stay significant after the false-discovery correction (35% for El Niño,
+              none for the Indian Ocean).
+            </p>
+          </figure>
+
+          <Fig
+            n="Figure 11"
+            title="Has the El Niño link weakened? All India, 21-year windows"
+            note="Correlation between monsoon rainfall and Niño-3.4, plotted at the middle year of each window. More negative means a stronger link."
+          >
+            <div className="max-w-xl">
+              <LineChart
+                label="Running 21-year correlation of all-India monsoon rainfall with Niño-3.4"
+                x={ENSO_RUNNING.map((_, i) => String(1961 + i))}
+                xEvery={9}
+                yMin={-1}
+                yMax={0.2}
+                yTicks={[-1, -0.8, -0.6, -0.4, -0.2, 0, 0.2]}
+                format={(v) => v.toFixed(1)}
+                tipFormat={(v) => v.toFixed(2)}
+                series={[{ key: "enso", label: "Niño-3.4", color: PALETTE.ml, values: [...ENSO_RUNNING], bold: true, markers: false }]}
+              />
+            </div>
+          </Fig>
+          <Prose className="mt-8">
+            <p>
+              It faded to -0.23 around 2000, which is what studies written then reported, and is back near -0.65 in the latest windows. A link that
+              never changed would still swing this much about one time in four, so these data do not show a lasting weakening. They are also too
+              short to rule out a modest one.
+            </p>
+          </Prose>
+        </Section>
+
+        {/* 7 */}
+        <Section id="data" n={7} title="How the numbers were kept honest">
           <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
             {[
               ["No peeking", "Statistical baselines train on 1981–2018, tune on 2019–2021 and are scored on 2022–2025. Forecast tests roll month by month with a 7-day gap, and a model may only read observations up to the day before it issues the forecast."],
@@ -538,8 +656,8 @@ export default function ResearchPage() {
           </ol>
         </Section>
 
-        {/* 7 */}
-        <Section id="limits" n={7} title="What this does not show yet">
+        {/* 8 */}
+        <Section id="limits" n={8} title="What this does not show yet">
           <ul className="max-w-[44rem] space-y-3 text-[16px] leading-relaxed text-ink">
             {[
               "The scored period is short: 12 months and 100 places, with one monsoon. The new-place test uses 77 places for temperature, six each in the northeast and the Gangetic plain, and there are no confidence intervals yet on the regional bars.",

@@ -102,3 +102,21 @@ export const RISK_SCORES = [
   { hazard: "Cold wave", events: 147, levels: "65% / 43%", raw: "15% / 49%" },
   { hazard: "Heavy rain", events: 563, levels: "44% / 74%", raw: "17% / 64%" },
 ] as const;
+
+// reports/monsoon.md: all-India June-September rainfall against Nino-3.4, 21-year windows centred on 1961..2015.
+export const ENSO_RUNNING = [
+  -0.64, -0.68, -0.7, -0.71, -0.74, -0.73, -0.7, -0.71, -0.72, -0.71, -0.71,
+  -0.77, -0.74, -0.75, -0.7, -0.66, -0.69, -0.74, -0.73, -0.7, -0.69, -0.69,
+  -0.63, -0.58, -0.62, -0.55, -0.49, -0.5, -0.42, -0.38, -0.38, -0.42, -0.36,
+  -0.41, -0.41, -0.43, -0.45, -0.36, -0.23, -0.29, -0.35, -0.35, -0.36, -0.38,
+  -0.51, -0.5, -0.5, -0.62, -0.53, -0.61, -0.67, -0.69, -0.67, -0.65, -0.65,
+] as const;
+
+export const MONSOON_REGIONS = [
+  { name: "All India", nino: "-0.57", dmi: "+0.16", explained: "35%" },
+  { name: "R1 Western Himalaya", nino: "-0.07", dmi: "+0.01", explained: "1%" },
+  { name: "R2 Dry northwest", nino: "-0.42", dmi: "+0.19", explained: "18%" },
+  { name: "R3 Central core", nino: "-0.48", dmi: "+0.17", explained: "23%" },
+  { name: "R4 Wet and steady", nino: "-0.30", dmi: "+0.02", explained: "11%" },
+  { name: "R5 Southern peninsula", nino: "-0.46", dmi: "-0.02", explained: "27%" },
+] as const;
