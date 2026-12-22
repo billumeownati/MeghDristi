@@ -38,6 +38,15 @@ function DeckOverlay(props: ConstructorParameters<typeof MapboxOverlay>[0]) {
   return null;
 }
 
+/** The whole country, shifted to the right of the side panel where there is one. */
+function homeView() {
+  const width = window.innerWidth;
+  if (width < 640) return { longitude: 82.5, latitude: 15.5, zoom: 3 }; // centred low: the dock covers the bottom
+  const zoom = window.innerHeight < 760 ? 3.6 : 3.8;
+  const panel = width < 900 ? 0 : 352;
+  return { longitude: 82.5 - (panel / 2) * (360 / (512 * 2 ** zoom)), latitude: 21.2, zoom };
+}
+
 interface Hover {
   x: number;
   y: number;
@@ -53,9 +62,10 @@ export default function ForecastMap() {
   const [hover, setHover] = useState<Hover | null>(null);
   // Next keeps this page, hidden, when another is opened. Hiding destroys the MapLibre map, but react-map-gl would
   // attach the layers and controls to that dead one on return (a blank map). So a hidden page gets a new map, which
-  // starts where the old one was.
+  // starts where the old one was (the store remembers that).
   const [mapKey, setMapKey] = useState(0);
-  const [view, setView] = useState<{ longitude: number; latitude: number; zoom: number } | null>(null);
+  const homeCount = useMapStore((s) => s.homeCount);
+  const seenHome = useRef(homeCount);
   useLayoutEffect(
     () => () => {
       setMapKey((k) => k + 1);
@@ -65,6 +75,13 @@ export default function ForecastMap() {
     [],
   );
   const meta = VARIABLE_META[variable];
+
+  // The logo was pressed: a map already on screen flies back to the whole country.
+  useEffect(() => {
+    if (homeCount === seenHome.current) return;
+    seenHome.current = homeCount;
+    mapRef.current?.flyTo({ ...homeView(), padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 900 });
+  }, [homeCount]);
 
   const cellsQ = useQuery({
     queryKey: ["cells"],
@@ -123,7 +140,7 @@ export default function ForecastMap() {
               filled: true,
               stroked: false,
               pickable: false,
-              getFillColor: dark ? [48, 54, 62, 255] : [203, 207, 211, 255],
+              getFillColor: dark ? [44, 46, 51, 255] : [207, 201, 188, 255],
             }),
           ]
         : []),
@@ -151,7 +168,8 @@ export default function ForecastMap() {
               jointRounded: true,
               capRounded: true,
               getLineWidth: (f: GeoJSON.Feature) => (isOutline(f) ? 1.3 : 0.6),
-              getLineColor: (f: GeoJSON.Feature) => (isOutline(f) ? (dark ? [226, 232, 240, 230] : [40, 44, 52, 235]) : dark ? [255, 255, 255, 70] : [40, 44, 52, 70]),
+              getLineColor: (f: GeoJSON.Feature) => (isOutline(f) ? (dark ? [230, 231, 234, 215] : [23, 35, 59, 230]) : dark ? [255, 255, 255, 65] : [23, 35, 59, 65]),
+              updateTriggers: { getLineColor: [dark] }, // a function is only re-run when told what changed
             }),
           ]
         : []),
@@ -186,14 +204,14 @@ export default function ForecastMap() {
   const hoverRisk = grid ? riskOfProduct(grid.product) : null;
 
   return (
-    <div className="relative h-dvh w-full bg-sea">
+    <div className="relative h-full w-full overflow-hidden bg-sea">
       <MapView
         key={mapKey}
         ref={mapRef}
         onLoad={() => setMapReady(true)}
         onMoveEnd={(e) => {
           const { longitude, latitude, zoom } = e.viewState;
-          setView({ longitude, latitude, zoom });
+          set({ view: { longitude, latitude, zoom } });
         }}
         onClick={(e) =>
           set({
@@ -205,7 +223,7 @@ export default function ForecastMap() {
             },
           })
         }
-        initialViewState={view ?? { longitude: 82.5, latitude: 22.5, zoom: window.innerWidth < 640 ? 3 : 3.9 }}
+        initialViewState={useMapStore.getState().view ?? homeView()}
         minZoom={3}
         maxZoom={9}
         mapStyle={BLANK_STYLE}
@@ -217,8 +235,8 @@ export default function ForecastMap() {
         {point && (
           <Marker longitude={point.lon} latitude={point.lat} anchor="center" style={{ zIndex: 10 }}>
             <div className="relative h-4 w-4">
-              <span className="absolute inset-0 animate-ping rounded-full bg-accent/50" />
-              <span className="absolute inset-0 rounded-full border-2 border-white bg-accent shadow-md shadow-black/40" />
+              <span className="absolute inset-0 animate-ping rounded-full bg-link/50" />
+              <span className="absolute inset-0 rounded-full border-2 border-white bg-link shadow-md shadow-black/40" />
             </div>
           </Marker>
         )}
@@ -228,7 +246,7 @@ export default function ForecastMap() {
         <Legend meta={meta} />
       </Controls>
       <PointPanel />
-      <LocateButton className="absolute right-[10px] top-[7.75rem] z-10 max-sm:hidden" />
+      <LocateButton className="absolute right-[10px] top-[5.25rem] z-10 max-sm:hidden" />
 
       {hover && hoverValue !== null && cells && (
         <div
@@ -244,15 +262,12 @@ export default function ForecastMap() {
               </>
             )}
           </div>
-          <div className="text-paper/60">
-            {cells.lat[hover.index].toFixed(2)}°N, {cells.lon[hover.index].toFixed(2)}°E
-          </div>
-          <div className="mt-1 text-[11px] text-paper/50">Click for the forecast of this place</div>
+          <div className="mt-1 text-xs text-paper/60">Click to see the week here</div>
         </div>
       )}
 
       {(cellsQ.isError || gridQ.isError) && (
-        <div role="alert" className="absolute left-1/2 top-16 z-30 -translate-x-1/2 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-800 shadow-md ring-1 ring-red-200">
+        <div role="alert" className="absolute left-1/2 top-12 z-30 -translate-x-1/2 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-800 shadow-md ring-1 ring-red-200">
           Could not load forecast data. Please try again.
         </div>
       )}

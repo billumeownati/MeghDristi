@@ -61,11 +61,11 @@ export function LineChart({
   const px = (i: number) => m.l + (x.length === 1 ? iw / 2 : (i / (x.length - 1)) * iw);
   const py = (v: number) => m.t + (1 - (v - yMin) / (yMax - yMin)) * ih;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full max-w-[26rem]" role="img" aria-label={label}>
       {yTicks.map((t) => (
         <g key={t}>
           <line x1={m.l} x2={W - m.r} y1={py(t)} y2={py(t)} style={{ stroke: "var(--line)" }} />
-          <text x={m.l - 7} y={py(t) + 3.5} textAnchor="end" fontSize="11.5" style={{ fill: "var(--muted)" }}>
+          <text x={m.l - 7} y={py(t) + 3.5} textAnchor="end" fontSize="12" style={{ fill: "var(--muted)" }}>
             {format(t)}
           </text>
         </g>
@@ -77,7 +77,7 @@ export function LineChart({
             x={W - m.r}
             y={py(0) - 6}
             textAnchor="end"
-            fontSize="10.5"
+            fontSize="12"
             paintOrder="stroke"
             strokeWidth="3.5"
             strokeLinejoin="round"
@@ -89,7 +89,7 @@ export function LineChart({
       )}
       {x.map((t, i) =>
         i % xEvery === 0 ? (
-          <text key={t} x={px(i)} y={H - 9} textAnchor="middle" fontSize="11.5" style={{ fill: "var(--muted)" }}>
+          <text key={t} x={px(i)} y={H - 9} textAnchor="middle" fontSize="12" style={{ fill: "var(--muted)" }}>
             {t}
           </text>
         ) : null,
@@ -122,7 +122,7 @@ export function LineChart({
 
 export function Legend({ items }: { items: { label: string; color: string; dashed?: boolean }[] }) {
   return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-2 font-sans text-[13px] text-ink">
+    <ul className="flex flex-wrap gap-x-5 gap-y-2 font-sans text-sm text-ink">
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-2">
           <svg width="22" height="8" aria-hidden="true">
@@ -151,14 +151,14 @@ export function GroupedBars({
     <div role="img" aria-label={label} className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
       {rows.map((r) => (
         <div key={r.name}>
-          <p className="mb-2 text-[13.5px] font-medium text-ink">{r.name}</p>
+          <p className="mb-2 text-sm font-medium text-ink">{r.name}</p>
           <div className="space-y-1">
             {r.values.map((v, i) => (
               <div key={i} className="flex items-center gap-2.5" title={`${r.name}, ${bars[i].label}: ${v}%`}>
                 <div className="flex-1">
                   <div className="h-2 rounded-sm" style={{ width: `${Math.max(2, (v / max) * 100)}%`, background: bars[i].color }} />
                 </div>
-                <span className="w-8 text-right text-[11.5px] leading-none tabular-nums text-muted">{v}%</span>
+                <span className="w-8 text-right text-xs leading-none tabular-nums text-muted">{v}%</span>
               </div>
             ))}
           </div>
@@ -186,12 +186,12 @@ export function StackedBars({
         const total = r.values.reduce((a, b) => a + b, 0);
         return (
           <div key={r.name}>
-            <p className="mb-1.5 text-[13.5px] font-medium text-ink">{r.name}</p>
+            <p className="mb-1.5 text-sm font-medium text-ink">{r.name}</p>
             <div className="flex h-9 gap-[2px] overflow-hidden rounded">
               {r.values.map((v, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-center text-[12.5px] font-semibold text-white"
+                  className="flex items-center justify-center text-[14px] font-semibold text-white"
                   style={{ flexBasis: `${(v / total) * 100}%`, background: colors[i], textShadow: "0 0 2px rgba(0,0,0,.35)" }}
                   title={`${r.name}, ${groups[i]}: ${v}%`}
                 >
@@ -225,26 +225,26 @@ export function Columns({
       <div className="relative h-60">
         {ticks.map((t) => (
           <div key={t} className="absolute inset-x-0 border-t border-line" style={{ bottom: `${(t / yMax) * 100}%` }}>
-            <span className="absolute -left-9 w-7 -translate-y-1/2 text-right text-[11.5px] tabular-nums text-muted">{t}</span>
+            <span className="absolute -left-9 w-7 -translate-y-1/2 text-right text-xs tabular-nums text-muted">{t}</span>
           </div>
         ))}
         <div className="absolute inset-0 flex items-end gap-1 sm:gap-2">
           {items.map((it) => (
             <div key={it.label} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end" title={`${it.label}: ${it.value}`}>
-              <span className="mb-1 text-[12.5px] font-semibold tabular-nums text-ink">{it.value}</span>
-              <div className="w-[70%] rounded-t-sm bg-accent" style={{ height: `${(it.value / yMax) * 100}%` }} />
+              <span className="mb-1 text-[14px] font-semibold tabular-nums text-ink">{it.value}</span>
+              <div className="w-[70%] rounded-t-sm bg-link" style={{ height: `${(it.value / yMax) * 100}%` }} />
             </div>
           ))}
         </div>
         {marker && (
           <div className="absolute inset-y-0 border-l border-dashed border-warn-ink" style={{ left: `${(marker.before / items.length) * 100}%` }}>
-            <span className="absolute right-1.5 top-0 whitespace-nowrap text-[11.5px] text-warn-ink">{marker.text}</span>
+            <span className="absolute right-1.5 top-0 whitespace-nowrap text-xs text-warn-ink">{marker.text}</span>
           </div>
         )}
       </div>
       <div className="mt-2 flex gap-1 sm:gap-2">
         {items.map((it) => (
-          <span key={it.label} className="min-w-0 flex-1 text-center text-[10.5px] text-muted sm:text-[11.5px]">
+          <span key={it.label} className="min-w-0 flex-1 text-center text-xs text-muted sm:text-xs">
             {it.label}
           </span>
         ))}
@@ -278,11 +278,11 @@ export function IntervalDots({
             const c = r.lo > 1 ? "var(--c-ml)" : r.hi < 1 ? "var(--c-tmax)" : "var(--c-bc)";
             return (
               <div key={r.name}>
-                <p className="text-[13px] text-ink">{r.name}</p>
+                <p className="text-sm text-ink">{r.name}</p>
                 <div className="relative mt-1 h-5" title={`${r.name}: ${r.ratio.toFixed(2)} (${r.lo.toFixed(2)} to ${r.hi.toFixed(2)})`}>
                   <div className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full opacity-70" style={{ left: pos(r.lo), width: `calc(${pos(r.hi)} - ${pos(r.lo)})`, background: c }} />
                   <div className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-paper" style={{ left: pos(r.ratio), background: c }} />
-                  <span className="absolute top-1/2 -translate-y-1/2 pl-2 text-[11.5px] tabular-nums text-muted" style={{ left: pos(r.hi) }}>
+                  <span className="absolute top-1/2 -translate-y-1/2 pl-2 text-xs tabular-nums text-muted" style={{ left: pos(r.hi) }}>
                     {r.ratio.toFixed(2)}
                   </span>
                 </div>
@@ -292,7 +292,7 @@ export function IntervalDots({
         </div>
         <div className="absolute inset-x-0 bottom-0 h-5">
           {ticks.map((t) => (
-            <span key={t} className="absolute -translate-x-1/2 text-[11.5px] tabular-nums text-muted" style={{ left: pos(t) }}>
+            <span key={t} className="absolute -translate-x-1/2 text-xs tabular-nums text-muted" style={{ left: pos(t) }}>
               {t.toFixed(1)}
             </span>
           ))}

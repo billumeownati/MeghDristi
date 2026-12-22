@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { IBM_Plex_Sans_Devanagari, Public_Sans, Source_Serif_4 } from "next/font/google";
 import { THEME_SCRIPT } from "@/components/theme";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const publicSans = Public_Sans({
+  variable: "--font-public",
   subsets: ["latin"],
+});
+
+// The Hindi name under the logo, drawn in the matching Devanagari face.
+const plexDevanagari = IBM_Plex_Sans_Devanagari({
+  variable: "--font-plex-deva",
+  subsets: ["devanagari"],
+  weight: ["500"],
 });
 
 // Headings and long-form text on the research page.
@@ -44,8 +51,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#121416" },
+    { media: "(prefers-color-scheme: light)", color: "#fffdf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#17181b" },
   ],
   colorScheme: "light dark",
   viewportFit: "cover",
@@ -56,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${sourceSerif.variable} h-full antialiased`}
+      className={`${publicSans.variable} ${plexDevanagari.variable} ${sourceSerif.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

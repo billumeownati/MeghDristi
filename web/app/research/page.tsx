@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LogoMark } from "@/components/Logo";
+import { SiteHeader } from "@/components/SiteHeader";
 import {
   Columns,
   GROUP_COLORS,
@@ -14,7 +14,6 @@ import {
   StackedBars,
   type LineSeries,
 } from "@/components/research/charts";
-import { ThemeToggle } from "@/components/theme";
 import {
   COVERAGE,
   HEAVY_RAIN_DECADES,
@@ -70,18 +69,18 @@ function Section({ id, n, title, children }: { id: string; n: number; title: str
 }
 
 function Prose({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`max-w-[40rem] space-y-5 font-serif text-[18px] leading-[1.7] text-ink ${className}`}>{children}</div>;
+  return <div className={`max-w-[40rem] space-y-5 font-serif text-[19px] leading-[1.7] text-ink ${className}`}>{children}</div>;
 }
 
 function Fig({ n, title, note, children }: { n: string; title: string; note?: ReactNode; children: ReactNode }) {
   return (
     <figure className="mt-10 border-t-2 border-ink pt-3">
-      <figcaption className="text-[15px] font-semibold text-ink">
+      <figcaption className="text-[17px] font-semibold text-ink">
         <span className="mr-2 text-muted">{n}</span>
         {title}
       </figcaption>
       <div className="mt-5">{children}</div>
-      {note && <p className="mt-4 max-w-[46rem] text-[13px] leading-relaxed text-muted">{note}</p>}
+      {note && <p className="mt-4 max-w-[46rem] text-sm leading-relaxed text-muted">{note}</p>}
     </figure>
   );
 }
@@ -90,7 +89,7 @@ function Aside({ tone = "info", title, children }: { tone?: "info" | "warn"; tit
   return (
     <aside className={`border-l-[3px] py-1 pl-5 ${tone === "warn" ? "border-warn-ink" : "border-accent"}`}>
       <p className={`text-sm font-semibold ${tone === "warn" ? "text-warn-ink" : "text-accent-ink"}`}>{title}</p>
-      <div className="mt-1.5 space-y-2 text-[15.5px] leading-relaxed text-ink">{children}</div>
+      <div className="mt-1.5 space-y-2 text-[17px] leading-relaxed text-ink">{children}</div>
     </aside>
   );
 }
@@ -123,24 +122,7 @@ export default function ResearchPage() {
   const seriesLegend = skillSeries("tmax").map((s) => ({ label: s.label, color: s.color, dashed: s.dashed }));
   return (
     <div className="min-h-dvh bg-paper text-ink">
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-3">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="MeghDristi, back to the map">
-            <LogoMark size={30} idPrefix="hd" />
-            <span className="text-[16px] font-semibold tracking-tight text-ink">MeghDristi</span>
-          </Link>
-          <span className="ml-1 hidden text-sm text-muted sm:inline">/ Research</span>
-          <div className="ml-auto flex items-center gap-1">
-            <Link href="/district" className="rounded-full px-3 py-1.5 text-sm font-medium text-muted hover:text-ink max-sm:hidden">
-              Districts
-            </Link>
-            <Link href="/" className="rounded-full px-3 py-1.5 text-sm font-medium text-accent hover:underline">
-              Open the map →
-            </Link>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+      <SiteHeader active="research" />
 
       <main className="mx-auto max-w-5xl px-5 pb-20">
         {/* opening */}
@@ -164,7 +146,7 @@ export default function ResearchPage() {
 
           <nav aria-label="Contents" className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
             {CONTENTS.map(([id, label], i) => (
-              <a key={id} href={`#${id}`} className="text-accent hover:underline">
+              <a key={id} href={`#${id}`} className="text-link hover:underline">
                 <span className="mr-1.5 text-muted">{i + 1}</span>
                 {label}
               </a>
@@ -217,21 +199,21 @@ export default function ResearchPage() {
           <div className="mt-10 grid gap-8 md:grid-cols-3">
             <div>
               <h3 className="text-sm font-semibold text-ink">Temperature</h3>
-              <p className="mt-2 text-[15.5px] leading-relaxed text-ink">
+              <p className="mt-2 text-[17px] leading-relaxed text-ink">
                 At seen places the model scores 0.65 at day 1 and 0.32 at day 7 for maximum temperature, against 0.47 and 0.00 for bias-corrected
                 ECMWF. For minimum temperature it is 0.68 and 0.41 against 0.53 and 0.31.
               </p>
             </div>
             <div>
               <h3 className="text-sm font-semibold text-ink">New places</h3>
-              <p className="mt-2 text-[15.5px] leading-relaxed text-ink">
+              <p className="mt-2 text-[17px] leading-relaxed text-ink">
                 Most of India has no forecast history, so the dashed purple line leaves a whole 10° by 10° block out of training. Maximum temperature
                 still beats bias correction at every lead. Minimum temperature beats it at day 1, ties at day 3 and falls behind from day 5.
               </p>
             </div>
             <div>
               <h3 className="text-sm font-semibold text-ink">Rain</h3>
-              <p className="mt-2 text-[15.5px] leading-relaxed text-ink">
+              <p className="mt-2 text-[17px] leading-relaxed text-ink">
                 Daily rain is the hard one: skill is 0.22 at day 1 and 0.07 at day 7. Raw ECMWF is no better than climatology from day 3, so the
                 correction matters most here, but the absolute skill stays modest.
               </p>
@@ -286,7 +268,7 @@ export default function ResearchPage() {
           </div>
 
           <figure className="mt-10 border-t-2 border-ink pt-3">
-            <figcaption className="text-[15px] font-semibold text-ink">
+            <figcaption className="text-[17px] font-semibold text-ink">
               <span className="mr-2 text-muted">Figure 3</span>
               Where the model helps, place by place
             </figcaption>
@@ -300,7 +282,7 @@ export default function ResearchPage() {
                 className="h-auto w-full dark:brightness-90"
               />
             </div>
-            <p className="mt-4 text-[13px] text-muted">Each dot is one held-out location, green where the model reduces error against raw ECMWF and red where it increases it.</p>
+            <p className="mt-4 text-sm text-muted">Each dot is one held-out location, green where the model reduces error against raw ECMWF and red where it increases it.</p>
           </figure>
 
           <h3 className="mt-14 font-serif text-2xl font-semibold text-ink">What the model looks at</h3>
@@ -316,7 +298,7 @@ export default function ResearchPage() {
             title="Where the model's decisions come from, day 3"
             note="A guide to where the model looks, not a statement of cause: correlated inputs share credit, and the shares are measured on the training data."
           >
-            <ul className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-ink">
+            <ul className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink">
               {INPUT_GROUPS.map((g, i) => (
                 <li key={g.key} className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-sm" style={{ background: GROUP_COLORS[i] }} />
@@ -396,7 +378,7 @@ export default function ResearchPage() {
             note="At 100 locations (temperature below 1,000 m). Caught: share of observed events that were flagged. False: share of flags where nothing happened. Raw ECMWF is flagged when its single value meets the criterion."
           >
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[30rem] text-left text-[14px] tabular-nums">
+              <table className="w-full min-w-[30rem] text-left text-base tabular-nums">
                 <thead className="text-muted">
                   <tr className="border-b border-line">
                     <th className="py-2 pr-3 font-medium">Hazard</th>
@@ -439,7 +421,7 @@ export default function ResearchPage() {
               The same IMD data, 1951 to 2025, can also say what has happened to rainfall. The tests allow for year-to-year memory in the series
               (Hamed and Rao&apos;s modified Mann-Kendall test), estimate the slope with Theil and Sen&apos;s method, and control the share of false
               discoveries across thousands of cells (Benjamini-Hochberg, 10%), so a map full of dots is not just noise. The{" "}
-              <Link href="/climate" className="text-accent underline">
+              <Link href="/climate" className="text-link underline">
                 climate explorer
               </Link>{" "}
               shows these trends, and those in temperature and humid heat, cell by cell.
@@ -485,7 +467,7 @@ export default function ResearchPage() {
           </div>
 
           <figure className="mt-10 border-t-2 border-ink pt-3">
-            <figcaption className="text-[15px] font-semibold text-ink">
+            <figcaption className="text-[17px] font-semibold text-ink">
               <span className="mr-2 text-muted">Figure 8</span>
               Trend per decade in six rainfall measures
             </figcaption>
@@ -499,7 +481,7 @@ export default function ResearchPage() {
                 className="h-auto w-full dark:brightness-90"
               />
             </div>
-            <p className="mt-4 text-[13px] text-muted">
+            <p className="mt-4 text-sm text-muted">
               Each 0.25° cell. Blue is wetter (more, or heavier), red drier. Dots mark cells that stay significant after the false-discovery correction.
             </p>
           </figure>
@@ -536,7 +518,7 @@ export default function ResearchPage() {
           </Prose>
 
           <figure className="mt-10 border-t-2 border-ink pt-3">
-            <figcaption className="text-[15px] font-semibold text-ink">
+            <figcaption className="text-[17px] font-semibold text-ink">
               <span className="mr-2 text-muted">Figure 9</span>
               Five monsoon rainfall regions
             </figcaption>
@@ -550,7 +532,7 @@ export default function ResearchPage() {
                 className="h-auto w-full dark:brightness-90"
               />
             </div>
-            <p className="mt-4 text-[13px] text-muted">
+            <p className="mt-4 text-sm text-muted">
               Grouped by seasonal cycle, amount and year-to-year behaviour. Location was not an input. Boundaries between regions are gradual, not
               sharp.
             </p>
@@ -562,7 +544,7 @@ export default function ResearchPage() {
             note="Partial correlation over 75 monsoons, trends removed. The last column is the share of year-to-year variance that the two indices explain together."
           >
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[26rem] text-left text-[14px] tabular-nums">
+              <table className="w-full min-w-[26rem] text-left text-base tabular-nums">
                 <thead className="text-muted">
                   <tr className="border-b border-line">
                     <th className="py-2 pr-3 font-medium">Region</th>
@@ -588,7 +570,7 @@ export default function ResearchPage() {
           </Fig>
 
           <figure className="mt-10 border-t-2 border-ink pt-3">
-            <figcaption className="text-[15px] font-semibold text-ink">
+            <figcaption className="text-[17px] font-semibold text-ink">
               <span className="mr-2 text-muted">Figure 10</span>
               Where the link is, cell by cell
             </figcaption>
@@ -602,7 +584,7 @@ export default function ResearchPage() {
                 className="h-auto w-full dark:brightness-90"
               />
             </div>
-            <p className="mt-4 text-[13px] text-muted">
+            <p className="mt-4 text-sm text-muted">
               Brown: less rain when the index is high. Dots mark cells that stay significant after the false-discovery correction (35% for El Niño,
               none for the Indian Ocean).
             </p>
@@ -647,7 +629,7 @@ export default function ResearchPage() {
             ].map(([h, t]) => (
               <div key={h}>
                 <h3 className="text-sm font-semibold text-ink">{h}</h3>
-                <p className="mt-2 text-[15.5px] leading-relaxed text-ink">{t}</p>
+                <p className="mt-2 text-[17px] leading-relaxed text-ink">{t}</p>
               </div>
             ))}
           </div>
@@ -663,8 +645,8 @@ export default function ResearchPage() {
             ].map(([h, t], i) => (
               <li key={h} className="border-t-2 border-ink pt-3">
                 <span className="text-sm font-medium text-muted">{i + 1}</span>
-                <p className="mt-1 text-[15px] font-semibold text-ink">{h}</p>
-                <p className="mt-1 text-[13.5px] leading-snug text-muted">{t}</p>
+                <p className="mt-1 text-[17px] font-semibold text-ink">{h}</p>
+                <p className="mt-1 text-sm leading-snug text-muted">{t}</p>
               </li>
             ))}
           </ol>
@@ -672,7 +654,7 @@ export default function ResearchPage() {
 
         {/* 8 */}
         <Section id="limits" n={8} title="What this does not show yet">
-          <ul className="max-w-[44rem] space-y-3 text-[16px] leading-relaxed text-ink">
+          <ul className="max-w-[44rem] space-y-3 text-[17.5px] leading-relaxed text-ink">
             {[
               "The scored period is short: 12 months and 100 places, with one monsoon. The new-place test uses 77 places for temperature, six each in the northeast and the Gangetic plain, and there are no confidence intervals yet on the regional bars.",
               "The skill scores are for daily values. Extremes are judged only through the risk levels, and a squared-error score flatters cautious forecasts.",
@@ -691,7 +673,7 @@ export default function ResearchPage() {
 
         <footer className="mt-16 border-t border-line pt-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-            <div className="max-w-2xl text-[13px] leading-relaxed text-muted">
+            <div className="max-w-2xl text-sm leading-relaxed text-muted">
               <p className="font-semibold text-ink">Data and credits</p>
               <p className="mt-2">
                 Observations: IMD gridded rainfall and temperature. Forecasts: ECMWF IFS, via Open-Meteo (CC BY 4.0, non-commercial use). Reanalysis: ERA5
@@ -699,7 +681,7 @@ export default function ResearchPage() {
                 Terrain and land cover from public Google Earth Engine datasets.
               </p>
             </div>
-            <Link href="/" className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg bg-accent px-5 py-2.5 text-[15px] font-medium text-on-accent transition hover:opacity-90">
+            <Link href="/" className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg bg-accent px-5 py-2.5 text-[17px] font-medium text-on-accent transition hover:opacity-90">
               Open the forecast map →
             </Link>
           </div>

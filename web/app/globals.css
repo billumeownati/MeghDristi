@@ -1,19 +1,25 @@
 @import "tailwindcss";
 
-/* One light palette for the whole site: warm-neutral surfaces, near-black ink, one blue accent. */
+/*
+ * Light is "Atlas": warm paper, navy ink, a terracotta accent. Dark is "Graphite": neutral greys, white for what is
+ * selected, blue only for links and data marks. --accent is selection, --link is anything that is read as a link or
+ * drawn as a data mark; in light mode they are the same colour.
+ */
 :root {
-  --paper: #f6f5f2;
-  --surface: #ffffff;
-  --line: #e3e1db;
-  --ink: #1c1b19;
-  --muted: #6b6860;
-  --accent: #1a56db;
-  --accent-ink: #1646b4;
-  --accent-soft: #e8effc;
-  --warn-ink: #8a5300;
-  --warn-soft: #fdf1d8;
+  --paper: #f7f4ec;
+  --surface: #fffdf8;
+  --line: #e3ddcf;
+  --ink: #17233b;
+  --muted: #56534a;
+  --accent: #9e4a1c;
+  --accent-ink: #833c15;
+  --accent-soft: #f5e8dc;
+  --link: #9e4a1c;
+  --warn-ink: #855200;
+  --warn-soft: #fbeecb;
   --on-accent: #ffffff;
-  --sea: #dde5ec;
+  --sea: #e8e3d8;
+  --shadow: 0 1px 2px rgb(23 35 59 / 0.06), 0 8px 24px -8px rgb(23 35 59 / 0.18);
   /* chart series */
   --c-ml: #1a56db;
   --c-unseen: #7c4fd0;
@@ -32,18 +38,20 @@
 }
 
 :root[data-theme="dark"] {
-  --paper: #121416;
-  --surface: #1c1f23;
-  --line: #2e3338;
-  --ink: #ecebe7;
-  --muted: #9b9a93;
-  --accent: #6da0ff;
-  --accent-ink: #a6c3ff;
-  --accent-soft: #1d2a44;
+  --paper: #0f1012;
+  --surface: #17181b;
+  --line: #2a2c31;
+  --ink: #edeef0;
+  --muted: #abaeb5;
+  --accent: #edeef0;
+  --accent-ink: #ffffff;
+  --accent-soft: #27292f;
+  --link: #7aa2ff;
   --warn-ink: #f0b955;
-  --warn-soft: #3a2d10;
-  --on-accent: #0b1220;
-  --sea: #0e1114;
+  --warn-soft: #342a12;
+  --on-accent: #111214;
+  --sea: #0c0d0f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 10px 28px -10px rgb(0 0 0 / 0.7);
   --c-ml: #6da0ff;
   --c-unseen: #b59cf5;
   --c-ridge: #e8a53a;
@@ -60,6 +68,14 @@
   color-scheme: dark;
 }
 
+/* The small sizes are a step up from Tailwind's, so that panels and tables read comfortably. */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
+}
+
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
@@ -71,18 +87,25 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-link: var(--link);
   --color-warn-ink: var(--warn-ink);
   --color-warn-soft: var(--warn-soft);
   --color-on-accent: var(--on-accent);
   --color-sea: var(--sea);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-public);
+  --font-deva: var(--font-plex-deva);
   --font-serif: var(--font-source-serif);
 }
 
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-public), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
 }
 
 @keyframes slide {
@@ -94,14 +117,13 @@ body {
   }
 }
 
-/* Map zoom buttons: plain white, like the controls people already know. */
-.maplibregl-ctrl-top-right {
-  top: 3rem !important;
-}
+/* Map zoom buttons, matched to the other floating cards. */
 .maplibregl-ctrl-group {
   background: var(--surface) !important;
+  border: 1px solid var(--line);
   border-radius: 8px !important;
-  box-shadow: 0 1px 2px rgb(60 64 67 / 0.3), 0 2px 6px 2px rgb(60 64 67 / 0.15) !important;
+  box-shadow: var(--shadow) !important;
+  overflow: hidden;
 }
 .maplibregl-ctrl-group button + button {
   border-top: 1px solid var(--line) !important;
@@ -116,7 +138,7 @@ body {
 /* Thin scrollbars for the side panels. */
 aside {
   scrollbar-width: thin;
-  scrollbar-color: rgb(28 27 25 / 0.25) transparent;
+  scrollbar-color: var(--line) transparent;
 }
 
 /* Horizontally scrolling rows (the variable pills on a phone) without a visible scrollbar. */

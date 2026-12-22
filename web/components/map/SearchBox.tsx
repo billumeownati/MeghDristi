@@ -85,8 +85,8 @@ export function SearchBox({ variant = "field" }: { variant?: "field" | "pill" })
   }
 
   return (
-    <div className={pill ? "relative min-w-0 flex-1" : "relative mb-5"}>
-      <label className={pill ? "sr-only" : "mb-2 block text-xs font-medium text-muted"} htmlFor="place-search">
+    <div className={pill ? "relative min-w-0 flex-1" : "relative mb-3.5"}>
+      <label className="sr-only" htmlFor="place-search">
         Search a place
       </label>
       <input
@@ -100,7 +100,7 @@ export function SearchBox({ variant = "field" }: { variant?: "field" | "pill" })
         autoComplete="off"
         spellCheck={false}
         maxLength={60}
-        placeholder={pill ? "Search a place in India" : "Town, district or state"}
+        placeholder={pill ? "Search a place in India" : "Search town, district or state"}
         value={text}
         onChange={(e) => {
           setText(e.target.value);
@@ -113,7 +113,7 @@ export function SearchBox({ variant = "field" }: { variant?: "field" | "pill" })
         className={
           pill
             ? "w-full bg-transparent py-2 text-base text-ink outline-none placeholder:text-muted" // 16 px: iOS zooms smaller inputs
-            : "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20"
+            : "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-link focus:ring-2 focus:ring-link/20"
         }
       />
       {showList && (
@@ -148,7 +148,7 @@ export function SearchBox({ variant = "field" }: { variant?: "field" | "pill" })
               {isError ? "Search is unavailable right now." : isFetching ? "Searching…" : "No place found."}
             </li>
           )}
-          <li role="presentation" className="border-t border-line px-3 pt-1.5 pb-1 text-[11px] text-muted">
+          <li role="presentation" className="border-t border-line px-3 pt-1.5 pb-1 text-xs text-muted">
             Place names: GeoNames (geonames.org), CC BY 4.0
           </li>
         </ul>

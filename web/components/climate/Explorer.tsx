@@ -112,7 +112,7 @@ export function Explorer() {
       <div className="flex flex-col gap-3">
         {GROUPS.map((g) => (
           <div key={g.name} className="flex flex-wrap items-center gap-2" role="group" aria-label={g.name}>
-            <span className="w-24 shrink-0 text-xs font-medium uppercase tracking-wide text-muted max-sm:w-full">{g.name}</span>
+            <span className="w-28 shrink-0 text-xs font-medium uppercase tracking-wide text-muted max-sm:w-full">{g.name}</span>
             {g.ids.map((id) => {
               const item = data.layers.find((l) => l.id === id);
               return item ? (
@@ -122,7 +122,7 @@ export function Explorer() {
                   aria-pressed={id === layerId}
                   onClick={() => setLayerId(id)}
                   className={`rounded-full border px-3 py-1.5 text-sm ${
-                    id === layerId ? "border-accent bg-accent-soft font-medium text-accent-ink" : "border-line bg-surface text-ink hover:border-muted"
+                    id === layerId ? "border-accent bg-accent font-medium text-on-accent" : "border-line bg-surface text-ink hover:border-muted"
                   }`}
                 >
                   {item.title}
@@ -133,12 +133,15 @@ export function Explorer() {
         ))}
       </div>
 
-      <h2 className="mt-8 font-serif text-2xl font-semibold tracking-tight text-ink">
+      {/* On a wide screen the map and the yearly record sit side by side. */}
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-2">
+      <div>
+      <h2 className="font-serif text-2xl font-semibold tracking-tight text-ink">
         {layer.title}, {layer.from}–{layer.to}
       </h2>
       <p className="mt-1 text-sm text-muted">{layer.note}.</p>
       {s !== null && p !== null && (
-        <p className="mt-3 text-[15px] leading-relaxed text-ink">
+        <p className="mt-3 text-[17px] leading-relaxed text-ink">
           Averaged over India: <strong>{signed(s)} {layer.unit} per decade</strong>
           {p < 0.05 ? ", a clear trend." : ", not a clear trend: it could be year-to-year noise."}
         </p>
@@ -151,13 +154,15 @@ export function Explorer() {
           <span>
             Show only clear trends
             <span className="block text-muted">
-              {clear.toLocaleString("en-IN")} of {cells.toLocaleString("en-IN")} cells pass the test that allows for testing thousands at once.
+              {clear.toLocaleString("en-IN")} of {cells.toLocaleString("en-IN")} places show a change that is unlikely to be chance.
             </span>
           </span>
         </label>
       </div>
 
+      </div>
       <Series key={layer.id} layer={layer} />
+      </div>
     </div>
   );
 }
@@ -228,7 +233,7 @@ function TrendMap({
         <canvas
           ref={canvas}
           role="img"
-          aria-label={`Map of India: change per decade in ${layer.title.toLowerCase()} in each grid cell, ${layer.from} to ${layer.to}`}
+          aria-label={`Map of India: change per decade in ${layer.title.toLowerCase()} in each place, ${layer.from} to ${layer.to}`}
           className="block w-full touch-pan-y text-ink/70"
           style={{ height: height || undefined }}
           onPointerMove={point}
@@ -242,9 +247,6 @@ function TrendMap({
           >
             <p className="text-sm font-semibold text-ink">
               {signed(value)} {layer.unit} per decade
-            </p>
-            <p className="text-muted">
-              {data.lat[hover.cell].toFixed(2)}° N, {data.lon[hover.cell].toFixed(2)}° E
             </p>
             <p className="text-muted">{layer.significant[hover.cell] === "1" ? "Clear trend" : "Not a clear trend"}</p>
           </div>
@@ -293,9 +295,9 @@ function Series({ layer }: { layer: Layer }) {
   const shown = at === null ? null : points[at];
 
   return (
-    <figure className="mt-8">
+    <figure className="rounded-xl border border-line bg-surface p-4 lg:sticky lg:top-4">
       <div ref={box} />
-      <figcaption className="text-[15px] font-semibold text-ink">All-India average, year by year</figcaption>
+      <figcaption className="text-[17px] font-semibold text-ink">All-India average, year by year</figcaption>
       <p className="mt-1 min-h-5 text-sm text-muted" aria-live="polite">
         {shown ? `${shown.year}: ${shown.v.toFixed(digits)} ${layer.unit}` : "Point at the chart to read a year. Dashed: the trend."}
       </p>
@@ -315,13 +317,13 @@ function Series({ layer }: { layer: Layer }) {
         {[low, (low + high) / 2, high].map((v) => (
           <g key={v}>
             <line x1={m.l} x2={W - m.r} y1={py(v)} y2={py(v)} style={{ stroke: "var(--line)" }} />
-            <text x={m.l - 6} y={py(v) + 4} textAnchor="end" fontSize="12" style={{ fill: "var(--muted)" }}>
+            <text x={m.l - 6} y={py(v) + 4} textAnchor="end" fontSize="13" style={{ fill: "var(--muted)" }}>
               {v.toFixed(digits)}
             </text>
           </g>
         ))}
         {years.map((y) => (
-          <text key={y} x={px(y)} y={H - 6} textAnchor="middle" fontSize="12" style={{ fill: "var(--muted)" }}>
+          <text key={y} x={px(y)} y={H - 6} textAnchor="middle" fontSize="13" style={{ fill: "var(--muted)" }}>
             {y}
           </text>
         ))}
@@ -330,13 +332,13 @@ function Series({ layer }: { layer: Layer }) {
           fill="none"
           strokeWidth="2"
           strokeLinejoin="round"
-          style={{ stroke: "var(--accent)" }}
+          style={{ stroke: "var(--link)" }}
         />
         <line x1={px(layer.from)} x2={px(layer.to)} y1={line(layer.from)} y2={line(layer.to)} strokeWidth="2" strokeDasharray="6 5" style={{ stroke: "var(--ink)" }} />
         {shown && (
           <g>
             <line x1={px(shown.year)} x2={px(shown.year)} y1={m.t} y2={H - m.b} style={{ stroke: "var(--muted)" }} />
-            <circle cx={px(shown.year)} cy={py(shown.v)} r="5" strokeWidth="2" style={{ fill: "var(--accent)", stroke: "var(--paper)" }} />
+            <circle cx={px(shown.year)} cy={py(shown.v)} r="5" strokeWidth="2" style={{ fill: "var(--link)", stroke: "var(--surface)" }} />
           </g>
         )}
       </svg>

@@ -10,6 +10,15 @@ export interface SelectedPoint {
   fly: boolean;
 }
 
+export interface MapView {
+  longitude: number;
+  latitude: number;
+  zoom: number;
+}
+
+/** What the map shows when you arrive, and what the logo brings you back to. */
+export const HOME = { variable: "tmax", lead: 1, product: "ml_p50", risk: null, playing: false, point: null } as const;
+
 interface MapState {
   variable: VariableId;
   lead: number;
@@ -18,17 +27,20 @@ interface MapState {
   risk: RiskId | null;
   playing: boolean;
   point: SelectedPoint | null;
-  set: (patch: Partial<Omit<MapState, "set">>) => void;
+  /** Where the map was last left; null means the whole country. */
+  view: MapView | null;
+  /** Goes up each time the logo is pressed, so that a map on screen can fly back. */
+  homeCount: number;
+  set: (patch: Partial<Omit<MapState, "set" | "goHome">>) => void;
+  goHome: () => void;
 }
 
 export const useMapStore = create<MapState>((set) => ({
-  variable: "tmax",
-  lead: 1,
-  product: "ml_p50",
-  risk: null,
-  playing: false,
-  point: null,
+  ...HOME,
+  view: null,
+  homeCount: 0,
   set: (patch) => set(patch),
+  goHome: () => set((s) => ({ ...HOME, view: null, homeCount: s.homeCount + 1 })),
 }));
 
 type LinkState = Pick<MapState, "variable" | "lead" | "product" | "risk" | "point">;
@@ -59,7 +71,9 @@ export function stateFromSearch(search: string): Partial<LinkState> {
   return out;
 }
 
+/** The query string for a view, empty for the home view so that its address stays plain. */
 export function searchFromState(s: LinkState): string {
+  if (s.variable === HOME.variable && s.lead === HOME.lead && s.product === HOME.product && !s.risk && !s.point) return "";
   let out = `?var=${s.variable}&lead=${s.lead}&product=${s.product}`;
   if (s.risk) out += `&risk=${s.risk}`;
   if (s.point) {

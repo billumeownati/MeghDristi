@@ -25,8 +25,8 @@ export function ogImage({ kicker, title, subtitle, chips }: Opts) {
           height: "100%",
           display: "flex",
           position: "relative",
-          background: "#f6f5f2",
-          color: "#1c1b19",
+          background: "#f7f4ec",
+          color: "#17233b",
         }}
       >
         {/* India, coloured like the temperature map: cool north to warm south */}
@@ -45,7 +45,7 @@ export function ogImage({ kicker, title, subtitle, chips }: Opts) {
               <stop offset="1" stopColor="#d73027" />
             </linearGradient>
           </defs>
-          <path d={d} fill="url(#fill)" stroke="#1c1b19" strokeOpacity=".85" strokeWidth="8" strokeLinejoin="round" />
+          <path d={d} fill="url(#fill)" stroke="#17233b" strokeOpacity=".85" strokeWidth="8" strokeLinejoin="round" />
         </svg>
         {/* text column */}
         <div
@@ -63,14 +63,14 @@ export function ogImage({ kicker, title, subtitle, chips }: Opts) {
               <div style={{ display: "flex", fontSize: 44, letterSpacing: -1 }}>
                 MeghDristi
               </div>
-              <div style={{ display: "flex", fontSize: 20, color: "#6b6860", letterSpacing: 3, marginTop: 4 }}>
+              <div style={{ display: "flex", fontSize: 20, color: "#666355", letterSpacing: 3, marginTop: 4 }}>
                 {kicker.toUpperCase()}
               </div>
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 58, lineHeight: 1.08, letterSpacing: -1.5 }}>{title}</div>
-            <div style={{ display: "flex", fontSize: 25, color: "#6b6860", marginTop: 20, lineHeight: 1.3 }}>
+            <div style={{ display: "flex", fontSize: 25, color: "#666355", marginTop: 20, lineHeight: 1.3 }}>
               {subtitle}
             </div>
           </div>
@@ -81,12 +81,12 @@ export function ogImage({ kicker, title, subtitle, chips }: Opts) {
                 style={{
                   display: "flex",
                   fontSize: 22,
-                  color: "#1c1b19",
+                  color: "#17233b",
                   padding: "9px 18px",
                   marginRight: 12,
                   borderRadius: 8,
-                  border: "1.5px solid #d8d5cc",
-                  background: "#ffffff",
+                  border: "1.5px solid #e3ddcf",
+                  background: "#fffdf8",
                 }}
               >
                 {c}

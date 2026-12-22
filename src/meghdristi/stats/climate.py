@@ -162,21 +162,23 @@ def layer(
 def build_layers(era: Yearly, ann: T.AnnualRain, temps: dict[str, np.ndarray], low: np.ndarray) -> list[dict]:
     everywhere = np.ones(len(low), dtype=bool)
     heat = era.between(*HEAT_YEARS)
-    imd = "IMD gauge grid"
-    land = "ERA5-Land reanalysis, below 1,000 m"
+    imd = "India Meteorological Department records"
+    land = "ERA5-Land, land below 1,000 m"
     return [
         layer("rain_total", "Yearly rainfall", "mm", imd, ann.idx["prcptot"], ann.years, everywhere, T.MIN_YEARS),
         layer("very_wet", "Very wet days", "days",
-              f"{imd}. Days wetter than the cell's 95th percentile of rainy days in 1961-1990",
+              f"{imd}. Days wetter than 19 in 20 rainy days at that place in 1961-1990",
               ann.idx["r95_days"], ann.years, everywhere, T.MIN_YEARS),
         layer("wettest", "Wettest day of the year", "mm", imd, ann.idx["rx1day"], ann.years, everywhere, T.MIN_YEARS),
-        layer("tmax", "Maximum temperature", "°C", f"{imd} (1 degree), below 1,000 m",
+        layer("tmax", "Maximum temperature", "°C", f"{imd}. Land below 1,000 m",
               temps["tmax"], ann.years, low, T.MIN_YEARS),
-        layer("tmin", "Minimum temperature", "°C", f"{imd} (1 degree), below 1,000 m",
+        layer("tmin", "Minimum temperature", "°C", f"{imd}. Land below 1,000 m",
               temps["tmin"], ann.years, low, T.MIN_YEARS),
-        layer("humid_days", "Humid-heat days", "days", f"{land}. Days with a wet-bulb of 28 °C or more",
+        layer("humid_days", "Very muggy days", "days",
+              f"{land}. Days when heat and humidity together (wet-bulb) reach 28 °C",
               heat.values["tw28"], heat.years, low, HEAT_MIN_YEARS),
-        layer("wet_bulb", "Warm-season wet-bulb", "°C", f"{land}. April to September mean of the daily high",
+        layer("wet_bulb", "Summer heat with humidity", "°C",
+              f"{land}. Daily peak of heat and humidity together (wet-bulb), April to September average",
               heat.values["tw_season"], heat.years, low, HEAT_MIN_YEARS),
         layer("hot_days", "Days of 40 °C or more", "days", land, heat.values["t40"], heat.years, low, HEAT_MIN_YEARS),
     ]  # fmt: skip

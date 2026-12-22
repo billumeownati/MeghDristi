@@ -17,10 +17,10 @@ function RiskScale({ risk, bare }: { risk: RiskMeta; bare: boolean }) {
   return (
     <>
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <span className="text-[13px] font-semibold">{risk.label}</span>
+        <span className="text-sm font-semibold">{risk.label}</span>
         <span className="text-xs text-muted">chance on this day</span>
       </div>
-      <ul className="grid grid-cols-4 gap-1 text-[11px] leading-tight">
+      <ul className="grid grid-cols-4 gap-1 text-xs leading-tight">
         {LEVEL_LABEL.map((label, level) => (
           <li key={label}>
             <span className="mb-1 block h-2.5 rounded-full ring-1 ring-black/10" style={{ background: level === 0 ? unlikely : risk.colors[level - 1] }} />
@@ -30,8 +30,8 @@ function RiskScale({ risk, bare }: { risk: RiskMeta; bare: boolean }) {
         ))}
       </ul>
       {nothing && <p className="mt-2 text-xs font-medium">No place reaches this in the forecast for this day.</p>}
-      {!bare && <p className="mt-1.5 text-[11px] leading-snug text-muted">{risk.criterion}</p>}
-      {risk.id === "rain" && <p className="mt-1.5 text-[11px] leading-snug text-muted">Heavy rain is hard to pin down: it rarely rises above “Possible”.</p>}
+      {!bare && <p className="mt-1.5 text-xs leading-snug text-muted">{risk.criterion}</p>}
+      {risk.id === "rain" && <p className="mt-1.5 text-xs leading-snug text-muted">Heavy rain is hard to pin down: it rarely rises above “Possible”.</p>}
     </>
   );
 }
@@ -49,11 +49,11 @@ export function Legend({ meta, bare = false }: { meta: VariableMeta; bare?: bool
       ) : (
         <>
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <span className="text-[13px] font-semibold">{meta.label}</span>
+        <span className="text-sm font-semibold">{meta.label}</span>
         <span className="text-xs text-muted">{meta.unit}</span>
       </div>
       <div className="h-2.5 w-full rounded-full ring-1 ring-black/10" style={{ background: legendGradient(meta) }} />
-      <div className="relative mt-1 h-4 text-[11px] tabular-nums text-muted">
+      <div className="relative mt-1 h-4 text-xs tabular-nums text-muted">
         {legendTicks(meta).map((t, i, all) => (
           <span
             key={t.at}
@@ -67,32 +67,32 @@ export function Legend({ meta, bare = false }: { meta: VariableMeta; bare?: bool
         </>
       )}
       {!risk && temperature && product === "ml_p50" && (
-        <p className="mt-1.5 text-[11px] leading-snug text-muted">
+        // Short screens give the room to the controls above; the phone dock always says it.
+        <p className={`mt-1.5 text-xs leading-snug text-muted ${bare ? "" : "[@media(max-height:760px)]:hidden"}`}>
           {bare
-            ? "Grey: no MeghDristi temperature above 1,000 m."
-            : "Grey: no MeghDristi temperature above 1,000 m (the observations are unreliable there). Raw ECMWF shows it."}
+            ? "Grey: mountains, not corrected."
+            : "Grey: mountains above 1,000 m, where we do not correct temperatures. “Before correction” shows them."}
         </p>
       )}
       {!bare && issued && (
-        <p className="mt-2 border-t border-line pt-2 text-[11px] text-muted">
-          Issued {issued}
-          {latest && !latest.isMock ? ` · ${latest.modelVersion}` : ""}
+        <p className="mt-2 border-t border-line pt-2 text-xs text-muted">
+          Forecast of {issued}
         </p>
       )}
-      <details className="group mt-1.5 text-[11px] text-muted">
+      <details className="group mt-1.5 text-xs text-muted">
         <summary className="cursor-pointer select-none list-none text-muted transition hover:text-ink">
           <span className="inline-block transition-transform group-open:rotate-90">›</span>{" "}
-          {bare && issued ? `Issued ${issued} · Details` : "Data & credits"}
+          {bare && issued ? `Forecast of ${issued} · Details` : "Data & credits"}
         </summary>
         <p className="mt-1.5 leading-snug">
-          {bare && latest && !latest.isMock ? `Model ${latest.modelVersion}. ` : ""}
           {bare && risk ? `${RISKS[risk].criterion} ` : ""}
-          Boundaries: Survey of India, via the National Water Data Portal; for orientation only. Weather: ECMWF IFS open
-          data via{" "}
+          Boundaries: Survey of India, via the National Water Data Portal; for orientation only. Weather: European weather
+          centre (ECMWF) open data via{" "}
           <a href="https://open-meteo.com/" className="underline underline-offset-2 hover:text-ink" target="_blank" rel="noreferrer">
             Open-Meteo.com
           </a>{" "}
-          (CC BY 4.0). Observations for training: IMD.
+          (CC BY 4.0). Our model learns from India Meteorological Department measurements.
+          {latest && !latest.isMock ? ` Model version: ${latest.modelVersion}.` : ""}
         </p>
       </details>
     </div>

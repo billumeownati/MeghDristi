@@ -68,7 +68,7 @@ export const VARIABLE_META: Record<VariableId, VariableMeta> = {
   },
   wind: {
     id: "wind",
-    label: "10 m wind speed",
+    label: "Wind speed",
     short: "Wind",
     unit: "m/s",
     domain: [0, 15],
