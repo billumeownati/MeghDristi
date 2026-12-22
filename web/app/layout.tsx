@@ -23,8 +23,10 @@ export const metadata: Metadata = {
   title: { default: "MeghDristi · India weather & extreme-risk map", template: "%s · MeghDristi" },
   description: DESCRIPTION,
   applicationName: "MeghDristi",
+  // The site is also served from the Vercel domain: point search engines at this one.
+  alternates: { canonical: "./" },
   // Link previews (WhatsApp, Telegram, Slack, X, LinkedIn, iMessage ...) use the generated opengraph-image of
-  // each route. Search engines stay away until real forecasts are live (remove `robots` at launch).
+  // each route.
   openGraph: {
     type: "website",
     siteName: "MeghDristi",
@@ -38,7 +40,6 @@ export const metadata: Metadata = {
     title: "MeghDristi · India weather & extreme-risk map",
     description: DESCRIPTION,
   },
-  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

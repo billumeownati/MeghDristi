@@ -147,3 +147,9 @@ committed.
 - Terrain and land cover from public Google Earth Engine datasets.
 - Boundaries from DataMeet, a community dataset, **not** an official Survey of India map.
 - Place names from [GeoNames](https://www.geonames.org) (CC BY 4.0).
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The licence does **not** cover the data: the sources above keep their own
+terms, including for the model files in `models/operational/` and the results in `reports/`, which are derived from
+them. Open-Meteo's free tier is for non-commercial use.
