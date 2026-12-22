@@ -24,7 +24,7 @@ export default function AccuracyPage() {
         <h1 className="font-serif text-[34px] font-semibold leading-tight tracking-tight text-balance">How accurate were we?</h1>
         <p className="mb-6 mt-3 text-muted">
           We keep our forecasts and later compare them with what the India Meteorological Department measured. Here is how
-          far off we were, next to the European forecast we start from (&ldquo;before correction&rdquo;).
+          far off we were, next to the forecast we start from, made by the European weather centre (ECMWF).
         </p>
         <Suspense fallback={<AccuracyView live={undefined} />}>
           <Scores />

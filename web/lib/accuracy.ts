@@ -4,7 +4,7 @@ import { getSql } from "@/lib/db";
 /** How many of the most recent checked days the page covers. */
 export const WINDOW_DAYS = 30;
 
-/** One day, measure and days-ahead, across India. `raw` marks the uncorrected European forecast. */
+/** One day, measure and days-ahead, across India. `raw` marks the European forecast as issued. */
 export interface ScoreRow {
   date: string;
   variable: string;

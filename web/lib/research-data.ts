@@ -12,7 +12,7 @@ export const SKILL: Record<"tmax" | "tmin" | "rain", { title: string; series: Sk
     title: "Maximum temperature",
     series: [
       { key: "raw", label: "Raw ECMWF", values: [-0.01, -0.09, -0.18, -0.57] },
-      { key: "bc", label: "Bias-corrected ECMWF", values: [0.472, 0.33, 0.201, 0.003] },
+      { key: "bc", label: "Bias-adjusted ECMWF", values: [0.472, 0.33, 0.201, 0.003] },
       { key: "ridge", label: "Ridge MOS", values: [0.553, 0.376, 0.289, 0.24] },
       { key: "unseen", label: "MeghDristi at unseen places", values: [0.605, 0.437, 0.337, 0.256] },
       { key: "ml", label: "MeghDristi", values: [0.651, 0.511, 0.401, 0.324] },
@@ -22,7 +22,7 @@ export const SKILL: Record<"tmax" | "tmin" | "rain", { title: string; series: Sk
     title: "Minimum temperature",
     series: [
       { key: "raw", label: "Raw ECMWF", values: [-0.09, -0.14, -0.2, -0.22] },
-      { key: "bc", label: "Bias-corrected ECMWF", values: [0.529, 0.456, 0.385, 0.307] },
+      { key: "bc", label: "Bias-adjusted ECMWF", values: [0.529, 0.456, 0.385, 0.307] },
       { key: "ridge", label: "Ridge MOS", values: [0.584, 0.433, 0.376, 0.343] },
       { key: "unseen", label: "MeghDristi at unseen places", values: [0.608, 0.457, 0.354, 0.293] },
       { key: "ml", label: "MeghDristi", values: [0.684, 0.571, 0.48, 0.405] },
@@ -32,7 +32,7 @@ export const SKILL: Record<"tmax" | "tmin" | "rain", { title: string; series: Sk
     title: "Daily rainfall",
     series: [
       { key: "raw", label: "Raw ECMWF", values: [0.112, -0.036, -0.09, -0.121] },
-      { key: "bc", label: "Bias-corrected ECMWF", values: [0.13, -0.017, -0.067, -0.101] },
+      { key: "bc", label: "Bias-adjusted ECMWF", values: [0.13, -0.017, -0.067, -0.101] },
       { key: "ridge", label: "Ridge MOS", values: [0.212, 0.131, 0.086, 0.042] },
       { key: "unseen", label: "MeghDristi at unseen places", values: [0.192, 0.134, 0.091, 0.052] },
       { key: "ml", label: "MeghDristi", values: [0.223, 0.164, 0.118, 0.069] },

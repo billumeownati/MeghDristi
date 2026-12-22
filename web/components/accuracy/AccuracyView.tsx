@@ -67,7 +67,7 @@ function Key() {
       </li>
       <li className="flex items-center gap-2">
         <span className="h-2.5 w-5 rounded-sm bg-(--c-bc)" aria-hidden="true" />
-        Before correction
+        ECMWF forecast
       </li>
     </ul>
   );
@@ -91,7 +91,7 @@ function Pair({ label, ours, raw, max, unit }: { label: string; ours: number; ra
       <span className="text-sm font-medium">{label}</span>
       <span className="space-y-0.5">
         {bar(ours, "bg-link", "Our forecast", true)}
-        {bar(raw, "bg-(--c-bc)", "Before correction", false)}
+        {bar(raw, "bg-(--c-bc)", "ECMWF forecast", false)}
       </span>
     </li>
   );
@@ -167,7 +167,7 @@ function Live({ live, measure }: { live: LiveScores | null | undefined; measure:
       </p>
       <div className="grid gap-3 sm:grid-cols-3">
         <Tile label="Our typical miss" value={`${ours.rmse.toFixed(1)} ${measure.unit}`} note={`On average ${leaning(ours.bias, measure)}.`} />
-        <Tile label="Before correction" value={`${raw.rmse.toFixed(1)} ${measure.unit}`} note={`On average ${leaning(raw.bias, measure)}.`} />
+        <Tile label="ECMWF’s typical miss" value={`${raw.rmse.toFixed(1)} ${measure.unit}`} note={`On average ${leaning(raw.bias, measure)}.`} />
         {ours.coverage !== null && (
           <Tile label="Inside our likely range" value={percent(ours.coverage)} note="We aim for about 80%." />
         )}
@@ -235,7 +235,7 @@ export function AccuracyView({ live }: { live: LiveScores | null | undefined }) 
         across India, with big misses counting extra. Smaller is better.
         {measure.id === "rain"
           ? " For rain it is driven by a few very heavy downpours."
-          : " Temperatures are checked below 1,000 m, where we correct them."}
+          : " Temperatures are checked below 1,000 m, where we adjust them."}
       </p>
 
       <h2 className="mb-3 mt-10 font-serif text-2xl font-semibold tracking-tight text-balance">Forecasts published on this site</h2>

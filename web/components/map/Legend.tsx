@@ -70,8 +70,8 @@ export function Legend({ meta, bare = false }: { meta: VariableMeta; bare?: bool
         // Short screens give the room to the controls above; the phone dock always says it.
         <p className={`mt-1.5 text-xs leading-snug text-muted ${bare ? "" : "[@media(max-height:760px)]:hidden"}`}>
           {bare
-            ? "Grey: mountains, not corrected."
-            : "Grey: mountains above 1,000 m, where we do not correct temperatures. “Before correction” shows them."}
+            ? "Grey: mountains, not adjusted."
+            : "Grey: mountains above 1,000 m, where we do not adjust temperatures. “ECMWF forecast” shows them."}
         </p>
       )}
       {!bare && issued && (

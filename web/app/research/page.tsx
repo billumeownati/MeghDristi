@@ -132,14 +132,14 @@ export default function ResearchPage() {
             What the model learned, and what India&apos;s rain is doing
           </h1>
           <p className="mt-6 max-w-[40rem] font-serif text-[21px] leading-[1.55] text-muted">
-            MeghDristi takes the ECMWF weather forecast and corrects it with a machine-learning model that has learned, from 18 months of past forecasts
+            MeghDristi takes the ECMWF weather forecast and adjusts it with a machine-learning model that has learned, from 18 months of past forecasts
             set against IMD observations, how ECMWF is wrong over different terrain. This note shows how well that works and how honest its
             uncertainty is. It also reports, from the same observations, how extreme rainfall has changed since 1951.
           </p>
 
           <div className="mt-12 grid gap-x-10 gap-y-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4">
             <Figure3 value="25%" text="lower error in maximum temperature than raw ECMWF at day 3, at places the model was never trained on." />
-            <Figure3 value="0.51" unit="vs 0.33" text="maximum-temperature skill at day 3: MeghDristi against ECMWF with a simple bias correction." />
+            <Figure3 value="0.51" unit="vs 0.33" text="maximum-temperature skill at day 3: MeghDristi against ECMWF with a simple bias adjustment." />
             <Figure3 value="77–80%" text="of real values fall inside the 80% band after calibration, on days 1 to 7. Before it, 67–72%." />
             <Figure3 value="+0.11" unit="°C / decade" text="warm-season wet-bulb temperature, a measure of humid heat, across lowland India, 1980–2025." />
           </div>
@@ -155,7 +155,7 @@ export default function ResearchPage() {
         </div>
 
         {/* 1 */}
-        <Section id="skill" n={1} title="Better than raw ECMWF at every lead, and better than a bias-corrected one">
+        <Section id="skill" n={1} title="Better than raw ECMWF at every lead, and better than a bias-adjusted one">
           <Prose>
             <p>
               The yardstick is the <strong>skill score</strong>: 1 is a perfect forecast, 0 is no better than the average for the date (climatology),
@@ -164,7 +164,7 @@ export default function ResearchPage() {
             <p>
               Raw ECMWF is not a fair opponent. Against IMD&apos;s grid it runs about 0.8 °C too cold by day and 0.7 °C too warm by night, so it scores
               below climatology. Subtracting each place&apos;s average error already fixes most of that, so{" "}
-              <strong>bias-corrected ECMWF is the bar to beat</strong>.
+              <strong>bias-adjusted ECMWF is the bar to beat</strong>.
             </p>
           </Prose>
 
@@ -200,7 +200,7 @@ export default function ResearchPage() {
             <div>
               <h3 className="text-sm font-semibold text-ink">Temperature</h3>
               <p className="mt-2 text-[17px] leading-relaxed text-ink">
-                At seen places the model scores 0.65 at day 1 and 0.32 at day 7 for maximum temperature, against 0.47 and 0.00 for bias-corrected
+                At seen places the model scores 0.65 at day 1 and 0.32 at day 7 for maximum temperature, against 0.47 and 0.00 for bias-adjusted
                 ECMWF. For minimum temperature it is 0.68 and 0.41 against 0.53 and 0.31.
               </p>
             </div>
@@ -208,14 +208,14 @@ export default function ResearchPage() {
               <h3 className="text-sm font-semibold text-ink">New places</h3>
               <p className="mt-2 text-[17px] leading-relaxed text-ink">
                 Most of India has no forecast history, so the dashed purple line leaves a whole 10° by 10° block out of training. Maximum temperature
-                still beats bias correction at every lead. Minimum temperature beats it at day 1, ties at day 3 and falls behind from day 5.
+                still beats bias adjustment at every lead. Minimum temperature beats it at day 1, ties at day 3 and falls behind from day 5.
               </p>
             </div>
             <div>
               <h3 className="text-sm font-semibold text-ink">Rain</h3>
               <p className="mt-2 text-[17px] leading-relaxed text-ink">
                 Daily rain is the hard one: skill is 0.22 at day 1 and 0.07 at day 7. Raw ECMWF is no better than climatology from day 3, so the
-                correction matters most here, but the absolute skill stays modest.
+                adjustment matters most here, but the absolute skill stays modest.
               </p>
             </div>
           </div>
@@ -261,7 +261,7 @@ export default function ResearchPage() {
             </Aside>
             <Aside tone="warn" title="Where it does not win">
               <p>
-                In the northwest, maximum temperature gains only 11%, and bias correction that uses a place&apos;s own history still scores higher for
+                In the northwest, maximum temperature gains only 11%, and bias adjustment that uses a place&apos;s own history still scores higher for
                 minimum temperature overall (0.46 against 0.40 at day 3). New places do not have such a history, which is the case the model is built for.
               </p>
             </Aside>
@@ -639,7 +639,7 @@ export default function ResearchPage() {
             {[
               ["ECMWF forecast", "The latest IFS forecast for seven days, fetched through Open-Meteo."],
               ["Add the land", "Terrain, land cover and each cell's local climate and season."],
-              ["Correct with LightGBM", "Quantile models give the low, middle and high value for each cell and day."],
+              ["Adjust with LightGBM", "Quantile models give the low, middle and high value for each cell and day."],
               ["Calibrate", "Bands are widened so they hold as often as they claim."],
               ["Publish", "Each issue is stored in a database and drawn on the map."],
             ].map(([h, t], i) => (
@@ -658,7 +658,7 @@ export default function ResearchPage() {
             {[
               "The scored period is short: 12 months and 100 places, with one monsoon. The new-place test uses 77 places for temperature, six each in the northeast and the Gangetic plain, and there are no confidence intervals yet on the regional bars.",
               "The skill scores are for daily values. Extremes are judged only through the risk levels, and a squared-error score flatters cautious forecasts.",
-              "Humidity, wind and pressure on the map are raw ECMWF: not yet corrected, and not yet scored against observations.",
+              "Humidity, wind and pressure on the map are raw ECMWF: not yet adjusted, and not yet scored against observations.",
               "The model's settings were fixed in advance and never tuned, so these numbers are a floor, not a ceiling.",
               "IMD's grid is the truth throughout. Where it is smoother than reality (mountains, coasts), a better forecast can score worse.",
               "This is a research product. It is not an official warning or advisory: for those, see the India Meteorological Department.",

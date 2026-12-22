@@ -10,7 +10,7 @@ import { LEADS, PRODUCTS, TODAY, VARIABLES, VARIABLE_META } from "@/lib/variable
 /** The look of everything that floats over the map. */
 export const CARD = "border border-line bg-surface shadow-(--shadow)";
 
-const PRODUCT_LABEL = { ml_p50: "Our forecast", ecmwf_raw: "Before correction" } as const;
+const PRODUCT_LABEL = { ml_p50: "Our forecast", ecmwf_raw: "ECMWF forecast" } as const;
 
 /** The forecast days the live issue has (the built-in list until it has loaded); risk layers start tomorrow. */
 export function useLeads(): readonly number[] {
@@ -175,7 +175,7 @@ export function ProductToggle() {
             type="button"
             aria-pressed={product === p}
             disabled={off}
-            title={off ? (lead === TODAY ? "Our forecast starts from tomorrow" : "We do not correct this one") : undefined}
+            title={off ? (lead === TODAY ? "Our forecast starts from tomorrow" : "We do not adjust this one") : undefined}
             onClick={() => set({ product: p })}
             className={`rounded-md px-1 py-1.5 text-base leading-tight max-sm:text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
               product === p ? "bg-surface text-ink shadow-sm ring-1 ring-line" : "text-muted hover:text-ink"

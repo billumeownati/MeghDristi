@@ -72,7 +72,7 @@ interface RowProps {
   rain: boolean;
 }
 
-/** A day: our forecast large, the range it should fall in under it, and the uncorrected figure to the side. */
+/** A day: our forecast large, the range it should fall in under it, and the ECMWF figure to the side. */
 function DayRow({ row, lo, hi, unit, active, label, onSelect, risk, corrected, rain }: RowProps) {
   const hasBand = row.p10 !== null && row.p90 !== null;
   const value = corrected ? (row.mean ?? row.p50) : row.raw; // rain: the expected amount where the issue has it
@@ -227,7 +227,7 @@ export function PointPanel() {
           <div className={`${COLUMNS} border-b border-line pb-1 text-xs leading-tight text-muted`} aria-hidden="true">
             <span className="self-end">Day</span>
             <span className="self-end">{corrected ? "Our forecast" : "Forecast"}</span>
-            <span className="text-right">{corrected ? "Before correction" : ""}</span>
+            <span className="text-right">{corrected ? "ECMWF forecast" : ""}</span>
           </div>
           <ul>
             {rows.map((r) => (
@@ -257,7 +257,7 @@ export function PointPanel() {
                   </Link>
                 </p>
                 <p>
-                  <span className="font-semibold text-ink">Before correction:</span> the forecast of the European weather centre
+                  <span className="font-semibold text-ink">ECMWF forecast:</span> the forecast of the European weather centre
                   (ECMWF). Ours adjusts it using past measurements from the India Meteorological Department.
                 </p>
                 {expected && (
@@ -267,7 +267,7 @@ export function PointPanel() {
             ) : (
               <p>
                 This is the forecast of the European weather centre (ECMWF).{" "}
-                {highUp ? "We do not correct temperatures above 1,000 m." : `We do not correct ${meta.label.toLowerCase()}.`}
+                {highUp ? "We do not adjust temperatures above 1,000 m." : `We do not adjust ${meta.label.toLowerCase()}.`}
               </p>
             )}
           </div>

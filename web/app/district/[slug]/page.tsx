@@ -142,7 +142,7 @@ async function Forecast({ params }: Pick<PageProps<"/district/[slug]">, "params"
       </div>
       <p className="mt-4 text-xs leading-relaxed text-muted">
         {d.rawTemperature
-          ? "Temperatures are from the European weather centre (ECMWF): much of this district is above 1,000 m, where we do not correct them. "
+          ? "Temperatures are from the European weather centre (ECMWF): much of this district is above 1,000 m, where we do not adjust them. "
           : "Today is the forecast of the European weather centre (ECMWF); from tomorrow our model adjusts temperature and rain using past measurements from the India Meteorological Department. "}
         Rain is the average amount we expect. Risk is a research estimate, not a warning; for official warnings see the India
         Meteorological Department.

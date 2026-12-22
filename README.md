@@ -1,7 +1,7 @@
 # MeghDristi (मेघदृष्टि)
 
 Seven-day weather forecasts and extreme-weather risk for India, on a public map that updates itself every morning.
-A machine-learning model corrects the ECMWF forecast using India Meteorological Department (IMD) observations and the
+A machine-learning model adjusts the ECMWF forecast using India Meteorological Department (IMD) observations and the
 shape of the land.
 
 **Live:** [meghdristi.debz.in](https://meghdristi.debz.in) · **Method and results:**
@@ -69,7 +69,7 @@ Full tables and caveats: [reports/](reports/).
 | ![Place forecast panel](docs/images/place.jpg) | <img src="docs/images/phone-risk.jpg" alt="Cold wave risk on a phone" width="260"> |
 
 - Maximum and minimum temperature, rain, humidity, wind and pressure for today and seven days ahead, on 4,964 cells of
-  a 0.25° grid. The first three are corrected by the model; the rest are raw ECMWF.
+  a 0.25° grid. The first three are adjusted by the model; the rest are raw ECMWF.
 - Heat-wave, cold-wave and heavy-rain risk, using IMD's thresholds.
 - Search for a town, district or state, or use your location. Links can be shared.
 - A page for every district with its seven days and any risk in it.
@@ -88,7 +88,7 @@ flowchart LR
         GEE --> FIT
     end
     subgraph daily[Every day at 05:00 IST, GitHub Actions]
-        LIVE[Latest ECMWF forecast] --> POST[Correct, add risk levels]
+        LIVE[Latest ECMWF forecast] --> POST[Adjust, add risk levels]
         POST --> DB[(Neon Postgres<br/>+ PostGIS)]
         DB --> VER[Score past forecasts<br/>against IMD]
         VER --> DB

@@ -23,7 +23,7 @@ const sourceSerif = Source_Serif_4({
 
 const SITE = "https://meghdristi.debz.in";
 const DESCRIPTION =
-  "Experimental research product: ML-corrected 7-day weather forecasts, extreme-weather risk and climate trends for India.";
+  "Experimental research product: ML-adjusted 7-day weather forecasts, extreme-weather risk and climate trends for India.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

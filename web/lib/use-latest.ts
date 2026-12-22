@@ -22,7 +22,7 @@ export function useLatest() {
 export function useEffectiveProduct(): { product: ProductId; available: readonly ProductId[] | null } {
   const { variable, product, lead } = useMapStore();
   const fromIssue = useLatest().data?.productsByVariable[variable] ?? null;
-  // Today (lead 0) has no correction yet: raw ECMWF only.
+  // Today (lead 0) has no forecast of ours yet: raw ECMWF only.
   const available: readonly ProductId[] | null = lead === TODAY ? ["ecmwf_raw"] : fromIssue;
   const effective = available && available.length > 0 && !available.includes(product) ? available[0] : product;
   return { product: effective, available };
