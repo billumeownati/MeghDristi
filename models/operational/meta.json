@@ -1,5 +1,5 @@
 {
- "version": "lgbm-q-v1",
+ "version": "lgbm-q-v2",
  "features": [
   "z_nwp",
   "clim",

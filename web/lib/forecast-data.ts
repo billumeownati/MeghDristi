@@ -36,6 +36,7 @@ export async function loadLatest(): Promise<{ data: ForecastLatest; source: Sour
       products: [...PRODUCTS],
       productsByVariable: Object.fromEntries(VARIABLES.map((v) => [v, [...PRODUCTS]])),
       risks: [...RISK_IDS],
+      rainExpected: false,
     };
     return { data, source: "builtin-mock" };
   }
@@ -67,6 +68,7 @@ export async function loadLatest(): Promise<{ data: ForecastLatest; source: Sour
         ]),
       ),
       risks: RISK_IDS.filter((id) => (row.pairs as string[]).includes(`${RISKS[id].variable}:${RISKS[id].product}`)),
+      rainExpected: (row.pairs as string[]).includes("rain:ml_mean"),
     },
     source: "neon",
   };
@@ -76,7 +78,7 @@ export async function loadLatest(): Promise<{ data: ForecastLatest; source: Sour
 export async function loadGrid(
   variable: VariableId,
   lead: number,
-  product: ProductId | RiskProduct,
+  product: ProductId | "ml_mean" | RiskProduct,
 ): Promise<{ data: Grid; source: Source } | null> {
   const sql = getSql();
   if (!sql) return { data: mockGrid(variable, lead, product), source: "builtin-mock" };

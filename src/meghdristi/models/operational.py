@@ -43,7 +43,8 @@ FEATURES = [
     *[f"ecmwf_{v}" for v in ML.NWP_VARIABLES],
     *ML.STATIC,
 ]  # fmt: skip
-MODEL_VERSION = "lgbm-q-v1"
+MODEL_VERSION = "lgbm-q-v2"  # v2: rain is shown as the expected amount, not the median
+RAIN_AMOUNT_FILE = "rain_amount.json.gz"
 # IMD's 1-degree temperature record is unreliable in the mountains (reports/baselines_notes.md), so the models learned
 # something that is not the real temperature there (at Leh, 4,500 m: raw ECMWF -12 C, model +12 C in December).
 # No MeghDristi temperature is produced for cells at or above this mean elevation; raw ECMWF is still shown.
@@ -140,6 +141,10 @@ def train_operational(out: Path | None = None) -> Path:
         "lgbm_params": ML.LGBM_PARAMS,
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+
+    from meghdristi.models import rain_amount  # it builds on this module
+
+    rain_amount.train(last_day=None, out=out)  # the same days as the quantile models above
     return out
 
 
@@ -162,6 +167,12 @@ class OperationalModels:
             v: {int(ld): {float(t): lgb.Booster(model_str=s) for t, s in taus.items()} for ld, taus in leads.items()}
             for v, leads in raw.items()
         }
+        # Expected rainfall (rain_amount.py). Kept beside the quantile bundle so one can be rebuilt without the other.
+        amount = d / RAIN_AMOUNT_FILE
+        self.amount = {}
+        if amount.exists():
+            with gzip.open(amount, "rt", encoding="utf-8") as f:
+                self.amount = {int(ld): lgb.Booster(model_str=s) for ld, s in json.load(f)["boosters"].items()}
 
     def climatology(self, var: str, date: pd.Timestamp) -> np.ndarray:
         design = B.harmonic_design(pd.DatetimeIndex([date]), self.meta["harmonics"][var])
@@ -173,6 +184,30 @@ class OperationalModels:
 
         `ecmwf` maps each of the six variable names to a (cells,) array of that day's ECMWF value.
         """
+        clim, sigma = self.climatology(var, valid), self.sigma[var]
+        x = self.features(var, valid, ecmwf)
+        z = _predict(self.models[var][lead], x)
+        z = z + np.asarray(self.meta["conformal_shift_z"][var][str(lead)])[:, None]
+        phys = clim[None, :] + z * sigma[None, :]
+        phys = np.sort(phys, axis=0)
+        if var == "rain":
+            phys = np.maximum(phys, 0.0)
+        bad = ~np.isfinite(clim) | ~np.isfinite(sigma) | ~np.isfinite(ecmwf[var])
+        if var in ("tmax", "tmin"):
+            bad |= ~(self.static[:, list(ML.STATIC).index("elev_mean")] < TEMP_MAX_ELEVATION_M)
+        phys[:, bad] = np.nan
+        return phys
+
+    def predict_rain_amount(self, lead: int, valid: pd.Timestamp, ecmwf: dict[str, np.ndarray]) -> np.ndarray:
+        """(cells,) expected rainfall in mm; NaN where a cell has no climatology or no ECMWF value."""
+        clim, sigma = self.climatology("rain", valid), self.sigma["rain"]
+        z = self.amount[lead].predict(self.features("rain", valid, ecmwf))
+        out = np.maximum(clim + z * sigma, 0.0)
+        out[~np.isfinite(clim) | ~np.isfinite(sigma) | ~np.isfinite(ecmwf["rain"])] = np.nan
+        return out
+
+    def features(self, var: str, valid: pd.Timestamp, ecmwf: dict[str, np.ndarray]) -> pd.DataFrame:
+        """The model inputs for one valid day, a row per cell."""
         clim, sigma = self.climatology(var, valid), self.sigma[var]
         phase = 2 * np.pi * (valid.dayofyear - 1.0) / 365.25
         cols: dict[str, np.ndarray] = {
@@ -186,15 +221,4 @@ class OperationalModels:
             cols[f"ecmwf_{v}"] = ecmwf[v]
         for i, name in enumerate(ML.STATIC):
             cols[name] = self.static[:, i]
-        x = pd.DataFrame({k: np.asarray(v, dtype=np.float32) for k, v in cols.items()})[self.meta["features"]]
-        z = _predict(self.models[var][lead], x)
-        z = z + np.asarray(self.meta["conformal_shift_z"][var][str(lead)])[:, None]
-        phys = clim[None, :] + z * sigma[None, :]
-        phys = np.sort(phys, axis=0)
-        if var == "rain":
-            phys = np.maximum(phys, 0.0)
-        bad = ~np.isfinite(clim) | ~np.isfinite(sigma) | ~np.isfinite(ecmwf[var])
-        if var in ("tmax", "tmin"):
-            bad |= ~(self.static[:, list(ML.STATIC).index("elev_mean")] < TEMP_MAX_ELEVATION_M)
-        phys[:, bad] = np.nan
-        return phys
+        return pd.DataFrame({k: np.asarray(v, dtype=np.float32) for k, v in cols.items()})[self.meta["features"]]

@@ -164,7 +164,7 @@ def run_scorecard(
     test_idx = np.flatnonzero(period_mask(dates, TEST))
     dates_test = dates[test_idx]
     all_cols = np.arange(len(truth.cells))
-    nwp = N.load_nwp(truth.cells, ML.NWP_VARIABLES) if with_nwp else None
+    nwp = N.load_nwp(truth.cells, ML.NWP_VARIABLES).upto(dates[-1]) if with_nwp else None
 
     rows: list[dict] = []
     dm_rows: list[dict] = []

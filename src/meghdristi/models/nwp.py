@@ -32,6 +32,12 @@ class NwpData:
     elevation_m: np.ndarray  # (locations,)
     values: dict[tuple[str, int], np.ndarray]  # (variable, lead) -> float32 (dates, locations)
 
+    def upto(self, last: pd.Timestamp) -> NwpData:
+        """Only the days up to `last`. Forecasts newer than the observations must not be paired with older ones."""
+        n = int(self.dates.searchsorted(last, side="right"))
+        values = {k: v[:n] for k, v in self.values.items()}
+        return NwpData(self.dates[:n], self.cell_ids, self.elevation_m, values)
+
 
 def load_nwp(cells: pd.DataFrame, variables: tuple[str, ...] = ("rain", "tmax", "tmin")) -> NwpData:
     """Read all cached months; keep locations that sit on a land cell of `cells` (cell_id, lat, lon)."""

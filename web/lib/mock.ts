@@ -30,8 +30,8 @@ function field(variable: VariableId, lat: number, lon: number, lead: number): nu
 }
 
 /** Raw-NWP stand-in: the same field with a small systematic bias, so the product toggle visibly differs. */
-function productAdjust(variable: VariableId, product: ProductId, v: number): number {
-  if (product === "ml_p50") return v;
+function productAdjust(variable: VariableId, product: ProductId | "ml_mean", v: number): number {
+  if (product === "ml_p50" || product === "ml_mean") return v;
   if (variable === "rain") return v * 1.25;
   if (variable === "tmax" || variable === "tmin") return v + 0.9;
   return v;
@@ -45,13 +45,13 @@ function riskLevel(variable: VariableId, lat: number, lon: number, lead: number)
   return v >= c ? 3 : v >= b ? 2 : v >= a ? 1 : 0;
 }
 
-export function mockGrid(variable: VariableId, lead: number, product: ProductId | RiskProduct): Grid {
+export function mockGrid(variable: VariableId, lead: number, product: ProductId | "ml_mean" | RiskProduct): Grid {
   const meta = VARIABLE_META[variable];
   const values = new Array<number>(cells.count);
   for (let i = 0; i < cells.count; i++) {
     const v = riskOfProduct(product)
       ? riskLevel(variable, cells.lat[i], cells.lon[i], lead)
-      : productAdjust(variable, product as ProductId, field(variable, cells.lat[i], cells.lon[i], lead));
+      : productAdjust(variable, product as ProductId | "ml_mean", field(variable, cells.lat[i], cells.lon[i], lead));
     values[i] = Math.round(v / meta.scale);
   }
   return {

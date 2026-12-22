@@ -45,7 +45,8 @@ Every number below is in `reports/`.
 |---|---|
 | Why compare with bias-corrected ECMWF as well as raw? | Much of the raw error is a near-constant offset between grids. Removing it is easy, so it is the fair bar. |
 | How did you avoid leakage? | Rolling-origin tests with a 7-day gap; observations only up to the day before issue; whole 10° blocks held out for the unseen-place test. |
-| Where does it lose? | For a place with its own long record, simple bias correction beats it on minimum temperature. Rain is shown as a median and runs low. |
+| Where does it lose? | For a place with its own long record, simple bias correction beats it on minimum temperature. Rain: the expected amount puts light rain on too many days and rarely reaches very heavy totals. |
+| Why show the mean for rain but the median for temperature? | Daily rain is mostly zero with a long tail, so the median ran 1.4 to 2.4 mm a day below the observed average. The mean model was picked on training data (against median and Tweedie), then confirmed on later months. It costs some average-error (MAE) to gain on bias and RMSE. |
 | Why LightGBM and not deep learning? | 18 months of forecasts at 100 places is small; trees do well there and are cheap to run daily. |
 | What would you do next? | A better rain model, more forecast history, ensemble inputs, and terrain-aware downscaling. |
 

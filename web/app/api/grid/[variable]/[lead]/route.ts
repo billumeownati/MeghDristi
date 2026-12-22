@@ -14,10 +14,11 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/grid/[variab
     return Response.json({ error: `lead must be one of ${LEADS.join(",")}` }, { status: 400 });
   }
   const riskHere = riskOfProduct(product)?.variable === variable; // a risk layer belongs to one variable
-  if (!isProduct(product) && !riskHere) return Response.json({ error: `unknown product: ${product}` }, { status: 400 });
+  const expectedRain = product === "ml_mean" && variable === "rain";
+  if (!isProduct(product) && !expectedRain && !riskHere) return Response.json({ error: `unknown product: ${product}` }, { status: 400 });
 
   try {
-    const grid = await loadGrid(variable, leadNum, product as ProductId | RiskProduct);
+    const grid = await loadGrid(variable, leadNum, product as ProductId | "ml_mean" | RiskProduct);
     if (!grid) return notFound("no such layer in the live forecast");
     return ok(grid.data, CACHE.grid, grid.source);
   } catch (err) {

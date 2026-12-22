@@ -55,6 +55,7 @@ interface RowProps {
 
 function LeadRow({ row, lo, hi, digits, active, label, onSelect, risk }: RowProps) {
   const hasBand = row.p10 !== null && row.p90 !== null;
+  const value = row.mean ?? row.p50; // rain: the expected amount where the issue has it
   return (
     <tr className={active ? "bg-accent-soft" : ""}>
       <th scope="row" className="whitespace-nowrap py-0.5 pl-1 pr-2 text-left font-normal">
@@ -86,8 +87,8 @@ function LeadRow({ row, lo, hi, digits, active, label, onSelect, risk }: RowProp
               style={{ left: `${pct(row.p10!, lo, hi)}%`, width: `${Math.max(1, pct(row.p90!, lo, hi) - pct(row.p10!, lo, hi))}%` }}
             />
           )}
-          {row.p50 !== null && (
-            <div className="absolute top-0 h-3 w-0.5 bg-accent" style={{ left: `${pct(row.p50, lo, hi)}%` }} />
+          {value !== null && (
+            <div className="absolute top-0 h-3 w-0.5 bg-accent" style={{ left: `${pct(value, lo, hi)}%` }} />
           )}
           {row.raw !== null && (
             <div
@@ -97,7 +98,7 @@ function LeadRow({ row, lo, hi, digits, active, label, onSelect, risk }: RowProp
           )}
         </div>
       </td>
-      <td className="whitespace-nowrap pr-1 text-right font-medium tabular-nums">{fmt(row.p50, digits)}</td>
+      <td className="whitespace-nowrap pr-1 text-right font-medium tabular-nums">{fmt(value, digits)}</td>
       <td className="whitespace-nowrap pr-1.5 text-right tabular-nums text-muted">{fmt(row.raw, digits)}</td>
     </tr>
   );
@@ -122,7 +123,9 @@ export function PointPanel() {
   if (!point) return null;
 
   const rows = data?.forecast[variable] ?? [];
-  const nums = rows.flatMap((r) => [r.p10, r.p50, r.p90, r.raw]).filter((v): v is number => v !== null);
+  const nums = rows.flatMap((r) => [r.p10, r.p50, r.p90, r.raw, r.mean ?? null]).filter((v): v is number => v !== null);
+  const expected = rows.some((r) => (r.mean ?? null) !== null);
+  const central = expected ? "Expected" : "P50";
   const lo = Math.min(...nums);
   const hi = Math.max(...nums);
   const digits = 1;
@@ -187,9 +190,9 @@ export function PointPanel() {
               <tr className="text-muted">
                 <th className="pl-1 text-left font-normal" />
                 <th className="text-left font-normal">
-                  <span className="text-accent">▮</span> P50 · <span className="text-accent/40">▬</span> P10–P90
+                  <span className="text-accent">▮</span> {central} · <span className="text-accent/40">▬</span> P10–P90
                 </th>
-                <th className="whitespace-nowrap pr-2 text-right font-normal">P50</th>
+                <th className="whitespace-nowrap pr-2 text-right font-normal">{central}</th>
                 <th className="whitespace-nowrap pr-1 text-right font-normal">
                   <span className="text-ink/60">●</span> ECMWF
                 </th>
@@ -213,6 +216,11 @@ export function PointPanel() {
           </table>
           {rows.some((r) => r.lead === TODAY) && (
             <p className="mt-2 text-[11px] leading-snug text-muted">Today is the ECMWF forecast as issued; the corrected value and band start tomorrow.</p>
+          )}
+          {expected && (
+            <p className="mt-2 text-[11px] leading-snug text-muted">
+              Expected is the average amount, so it can sit high in the P10–P90 band, or above it, on days that will probably be dry.
+            </p>
           )}
           {data.isMock && <p className="mt-2 text-[11px] text-warn-ink">Placeholder numbers, not a forecast.</p>}
         </>

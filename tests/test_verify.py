@@ -59,3 +59,13 @@ def test_only_past_unscored_days_are_due():
     assert [(valid.day, lead) for valid, _, lead, _ in verify.due([issue], today, set())] == [(21, 1)]
     done = {(pd.Timestamp("2026-12-21").date(), "tmax", 1, "m")}
     assert verify.due([issue], today, done) == []
+
+
+def test_forecasts_newer_than_the_observations_are_cut_off():
+    from meghdristi.models.nwp import NwpData
+
+    dates = pd.date_range("2025-12-30", "2026-01-02")
+    nwp = NwpData(dates, np.array([0]), np.array([1.0]), {("rain", 1): np.arange(4.0)[:, None]})
+    cut = nwp.upto(pd.Timestamp("2025-12-31"))
+    assert list(cut.dates) == list(dates[:2])
+    assert cut.values[("rain", 1)].ravel().tolist() == [0.0, 1.0]

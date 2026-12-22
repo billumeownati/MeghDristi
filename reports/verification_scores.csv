@@ -2,126 +2,126 @@ period,variable,lead,forecast,n,bias,mae,rmse,coverage
 2025 (final IMD grids),tmax,1,MeghDristi,11781,0.3830,0.9390,1.2680,0.8920
 2025 (final IMD grids),tmax,1,raw ECMWF,11781,-1.1121,1.7577,2.1405,
 2025 (final IMD grids),tmax,1,climatology,11781,0.4763,1.3883,1.8690,
-2026 (near-real-time),tmax,1,MeghDristi,11627,-0.0026,1.1536,1.5444,0.8526
-2026 (near-real-time),tmax,1,raw ECMWF,11627,-0.8790,1.7942,2.2122,
-2026 (near-real-time),tmax,1,climatology,11627,-0.3035,1.8999,2.4797,
+2026 (near-real-time),tmax,1,MeghDristi,16324,-0.1739,1.2052,1.5761,0.8438
+2026 (near-real-time),tmax,1,raw ECMWF,16324,-0.9436,1.8452,2.2773,
+2026 (near-real-time),tmax,1,climatology,16324,-0.4173,1.8698,2.4041,
 2025 (final IMD grids),tmax,2,MeghDristi,11781,0.3484,0.9704,1.3210,0.8984
 2025 (final IMD grids),tmax,2,raw ECMWF,11781,-1.1515,1.8224,2.2118,
 2025 (final IMD grids),tmax,2,climatology,11781,0.4763,1.3883,1.8690,
-2026 (near-real-time),tmax,2,MeghDristi,11627,0.0483,1.2015,1.6076,0.8589
-2026 (near-real-time),tmax,2,raw ECMWF,11627,-0.7439,1.7841,2.2118,
-2026 (near-real-time),tmax,2,climatology,11627,-0.3035,1.8999,2.4797,
+2026 (near-real-time),tmax,2,MeghDristi,16324,-0.1617,1.2667,1.6536,0.8448
+2026 (near-real-time),tmax,2,raw ECMWF,16324,-0.8516,1.8608,2.3123,
+2026 (near-real-time),tmax,2,climatology,16324,-0.4173,1.8698,2.4041,
 2025 (final IMD grids),tmax,3,MeghDristi,11781,0.3965,1.0254,1.4046,0.8955
 2025 (final IMD grids),tmax,3,raw ECMWF,11781,-1.1116,1.8390,2.2412,
 2025 (final IMD grids),tmax,3,climatology,11781,0.4763,1.3883,1.8690,
-2026 (near-real-time),tmax,3,MeghDristi,11627,0.0776,1.2694,1.6950,0.8474
-2026 (near-real-time),tmax,3,raw ECMWF,11627,-0.6161,1.7855,2.2292,
-2026 (near-real-time),tmax,3,climatology,11627,-0.3035,1.8999,2.4797,
+2026 (near-real-time),tmax,3,MeghDristi,16324,-0.1630,1.3463,1.7509,0.8333
+2026 (near-real-time),tmax,3,raw ECMWF,16324,-0.7489,1.8773,2.3499,
+2026 (near-real-time),tmax,3,climatology,16324,-0.4173,1.8698,2.4041,
 2025 (final IMD grids),tmax,4,MeghDristi,11781,0.4270,1.0580,1.4504,0.8858
 2025 (final IMD grids),tmax,4,raw ECMWF,11781,-1.0494,1.8324,2.2419,
 2025 (final IMD grids),tmax,4,climatology,11781,0.4763,1.3883,1.8690,
-2026 (near-real-time),tmax,4,MeghDristi,11627,0.1019,1.2970,1.7336,0.8407
-2026 (near-real-time),tmax,4,raw ECMWF,11627,-0.4886,1.7962,2.2532,
-2026 (near-real-time),tmax,4,climatology,11627,-0.3035,1.8999,2.4797,
+2026 (near-real-time),tmax,4,MeghDristi,16324,-0.1523,1.3825,1.8005,0.8254
+2026 (near-real-time),tmax,4,raw ECMWF,16324,-0.6393,1.9025,2.3883,
+2026 (near-real-time),tmax,4,climatology,16324,-0.4173,1.8698,2.4041,
 2025 (final IMD grids),tmax,5,MeghDristi,11781,0.4970,1.1108,1.5288,0.8902
 2025 (final IMD grids),tmax,5,raw ECMWF,11781,-1.0238,1.8527,2.2788,
 2025 (final IMD grids),tmax,5,climatology,11781,0.4763,1.3883,1.8690,
-2026 (near-real-time),tmax,5,MeghDristi,11627,0.1190,1.3431,1.8021,0.8464
-2026 (near-real-time),tmax,5,raw ECMWF,11627,-0.3883,1.8237,2.2975,
-2026 (near-real-time),tmax,5,climatology,11627,-0.3035,1.8999,2.4797,
+2026 (near-real-time),tmax,5,MeghDristi,16324,-0.1552,1.4332,1.8707,0.8279
+2026 (near-real-time),tmax,5,raw ECMWF,16324,-0.5639,1.9384,2.4484,
+2026 (near-real-time),tmax,5,climatology,16324,-0.4173,1.8698,2.4041,
 2025 (final IMD grids),tmax,6,MeghDristi,11781,0.4885,1.1678,1.5988,0.8769
 2025 (final IMD grids),tmax,6,raw ECMWF,11781,-1.8528,2.3763,2.8141,
 2025 (final IMD grids),tmax,6,climatology,11781,0.4763,1.3883,1.8690,
-2026 (near-real-time),tmax,6,MeghDristi,11627,0.1711,1.3797,1.8496,0.8438
-2026 (near-real-time),tmax,6,raw ECMWF,11627,-1.0488,2.0580,2.5457,
-2026 (near-real-time),tmax,6,climatology,11627,-0.3035,1.8999,2.4797,
+2026 (near-real-time),tmax,6,MeghDristi,16324,-0.1233,1.4768,1.9320,0.8250
+2026 (near-real-time),tmax,6,raw ECMWF,16324,-1.1695,2.1721,2.7044,
+2026 (near-real-time),tmax,6,climatology,16324,-0.4173,1.8698,2.4041,
 2025 (final IMD grids),tmax,7,MeghDristi,11781,0.5080,1.2081,1.6595,0.8773
 2025 (final IMD grids),tmax,7,raw ECMWF,11781,-1.8379,2.3923,2.8449,
 2025 (final IMD grids),tmax,7,climatology,11781,0.4763,1.3883,1.8690,
-2026 (near-real-time),tmax,7,MeghDristi,11627,0.1696,1.4141,1.8974,0.8444
-2026 (near-real-time),tmax,7,raw ECMWF,11627,-0.9709,2.0766,2.5816,
-2026 (near-real-time),tmax,7,climatology,11627,-0.3035,1.8999,2.4797,
+2026 (near-real-time),tmax,7,MeghDristi,16324,-0.1312,1.5150,1.9814,0.8261
+2026 (near-real-time),tmax,7,raw ECMWF,16324,-1.1071,2.2072,2.7589,
+2026 (near-real-time),tmax,7,climatology,16324,-0.4173,1.8698,2.4041,
 2025 (final IMD grids),tmin,1,MeghDristi,11781,0.5551,0.8766,1.1983,0.7448
 2025 (final IMD grids),tmin,1,raw ECMWF,11781,0.5377,1.3217,1.7344,
 2025 (final IMD grids),tmin,1,climatology,11781,-0.0832,1.2322,1.6523,
-2026 (near-real-time),tmin,1,MeghDristi,11627,-0.0986,1.0323,1.3443,0.7465
-2026 (near-real-time),tmin,1,raw ECMWF,11627,0.5095,1.4888,1.8995,
-2026 (near-real-time),tmin,1,climatology,11627,-0.7355,1.5911,2.0171,
+2026 (near-real-time),tmin,1,MeghDristi,16324,-0.1243,1.0094,1.3224,0.7372
+2026 (near-real-time),tmin,1,raw ECMWF,16324,0.5062,1.4482,1.8560,
+2026 (near-real-time),tmin,1,climatology,16324,-0.6947,1.4783,1.8889,
 2025 (final IMD grids),tmin,2,MeghDristi,11781,0.5725,0.9062,1.2532,0.7356
 2025 (final IMD grids),tmin,2,raw ECMWF,11781,0.4704,1.3134,1.7222,
 2025 (final IMD grids),tmin,2,climatology,11781,-0.0832,1.2322,1.6523,
-2026 (near-real-time),tmin,2,MeghDristi,11627,-0.0885,1.0591,1.3775,0.7384
-2026 (near-real-time),tmin,2,raw ECMWF,11627,0.4972,1.5001,1.9196,
-2026 (near-real-time),tmin,2,climatology,11627,-0.7355,1.5911,2.0171,
+2026 (near-real-time),tmin,2,MeghDristi,16324,-0.1311,1.0347,1.3523,0.7276
+2026 (near-real-time),tmin,2,raw ECMWF,16324,0.4786,1.4614,1.8777,
+2026 (near-real-time),tmin,2,climatology,16324,-0.6947,1.4783,1.8889,
 2025 (final IMD grids),tmin,3,MeghDristi,11781,0.6020,0.9398,1.3008,0.7280
 2025 (final IMD grids),tmin,3,raw ECMWF,11781,0.4393,1.3175,1.7266,
 2025 (final IMD grids),tmin,3,climatology,11781,-0.0832,1.2322,1.6523,
-2026 (near-real-time),tmin,3,MeghDristi,11627,-0.0954,1.0889,1.4109,0.7268
-2026 (near-real-time),tmin,3,raw ECMWF,11627,0.5155,1.5372,1.9626,
-2026 (near-real-time),tmin,3,climatology,11627,-0.7355,1.5911,2.0171,
+2026 (near-real-time),tmin,3,MeghDristi,16324,-0.1484,1.0615,1.3811,0.7180
+2026 (near-real-time),tmin,3,raw ECMWF,16324,0.4914,1.5001,1.9196,
+2026 (near-real-time),tmin,3,climatology,16324,-0.6947,1.4783,1.8889,
 2025 (final IMD grids),tmin,4,MeghDristi,11781,0.6016,0.9528,1.3171,0.7352
 2025 (final IMD grids),tmin,4,raw ECMWF,11781,0.4323,1.3324,1.7480,
 2025 (final IMD grids),tmin,4,climatology,11781,-0.0832,1.2322,1.6523,
-2026 (near-real-time),tmin,4,MeghDristi,11627,-0.0714,1.1132,1.4419,0.7257
-2026 (near-real-time),tmin,4,raw ECMWF,11627,0.5483,1.5798,2.0211,
-2026 (near-real-time),tmin,4,climatology,11627,-0.7355,1.5911,2.0171,
+2026 (near-real-time),tmin,4,MeghDristi,16324,-0.1338,1.0804,1.4057,0.7185
+2026 (near-real-time),tmin,4,raw ECMWF,16324,0.5225,1.5379,1.9719,
+2026 (near-real-time),tmin,4,climatology,16324,-0.6947,1.4783,1.8889,
 2025 (final IMD grids),tmin,5,MeghDristi,11781,0.6157,0.9689,1.3368,0.7369
 2025 (final IMD grids),tmin,5,raw ECMWF,11781,0.4320,1.3437,1.7593,
 2025 (final IMD grids),tmin,5,climatology,11781,-0.0832,1.2322,1.6523,
-2026 (near-real-time),tmin,5,MeghDristi,11627,-0.0481,1.1402,1.4758,0.7196
-2026 (near-real-time),tmin,5,raw ECMWF,11627,0.5731,1.6209,2.0682,
-2026 (near-real-time),tmin,5,climatology,11627,-0.7355,1.5911,2.0171,
+2026 (near-real-time),tmin,5,MeghDristi,16324,-0.1159,1.1047,1.4366,0.7149
+2026 (near-real-time),tmin,5,raw ECMWF,16324,0.5462,1.5778,2.0178,
+2026 (near-real-time),tmin,5,climatology,16324,-0.6947,1.4783,1.8889,
 2025 (final IMD grids),tmin,6,MeghDristi,11781,0.6378,1.0053,1.3853,0.7235
 2025 (final IMD grids),tmin,6,raw ECMWF,11781,0.1961,1.3414,1.7541,
 2025 (final IMD grids),tmin,6,climatology,11781,-0.0832,1.2322,1.6523,
-2026 (near-real-time),tmin,6,MeghDristi,11627,-0.0338,1.1503,1.4864,0.7190
-2026 (near-real-time),tmin,6,raw ECMWF,11627,0.3277,1.6095,2.0525,
-2026 (near-real-time),tmin,6,climatology,11627,-0.7355,1.5911,2.0171,
+2026 (near-real-time),tmin,6,MeghDristi,16324,-0.1011,1.1132,1.4482,0.7161
+2026 (near-real-time),tmin,6,raw ECMWF,16324,0.3468,1.5733,2.0111,
+2026 (near-real-time),tmin,6,climatology,16324,-0.6947,1.4783,1.8889,
 2025 (final IMD grids),tmin,7,MeghDristi,11781,0.6684,1.0393,1.4214,0.7257
 2025 (final IMD grids),tmin,7,raw ECMWF,11781,0.2010,1.3685,1.7795,
 2025 (final IMD grids),tmin,7,climatology,11781,-0.0832,1.2322,1.6523,
-2026 (near-real-time),tmin,7,MeghDristi,11627,0.0008,1.1864,1.5332,0.7268
-2026 (near-real-time),tmin,7,raw ECMWF,11627,0.3724,1.6468,2.0998,
-2026 (near-real-time),tmin,7,climatology,11627,-0.7355,1.5911,2.0171,
-2025 (final IMD grids),rain,1,MeghDristi,15147,-2.3755,3.6819,12.2868,0.8699
+2026 (near-real-time),tmin,7,MeghDristi,16324,-0.0772,1.1454,1.4913,0.7248
+2026 (near-real-time),tmin,7,raw ECMWF,16324,0.3883,1.6132,2.0645,
+2026 (near-real-time),tmin,7,climatology,16324,-0.6947,1.4783,1.8889,
+2025 (final IMD grids),rain,1,MeghDristi,15147,0.1213,4.2046,11.0457,0.8699
 2025 (final IMD grids),rain,1,raw ECMWF,15147,0.1556,4.4331,11.8978,
 2025 (final IMD grids),rain,1,climatology,15147,-0.4753,4.9003,12.7046,
-2026 (near-real-time),rain,1,MeghDristi,14949,-0.9030,1.1656,5.0225,0.8971
-2026 (near-real-time),rain,1,raw ECMWF,14949,-0.0654,1.5472,5.3348,
-2026 (near-real-time),rain,1,climatology,14949,0.1458,1.8080,4.9653,
-2025 (final IMD grids),rain,2,MeghDristi,15147,-2.3812,3.7186,12.3907,0.8732
+2026 (near-real-time),rain,1,MeghDristi,20988,0.2240,3.0117,9.0468,0.8715
+2026 (near-real-time),rain,1,raw ECMWF,20988,0.2482,3.1831,9.9903,
+2026 (near-real-time),rain,1,climatology,20988,0.3735,3.6132,10.2090,
+2025 (final IMD grids),rain,2,MeghDristi,15147,0.3347,4.3889,11.4422,0.8732
 2025 (final IMD grids),rain,2,raw ECMWF,15147,0.2563,4.5262,12.1868,
 2025 (final IMD grids),rain,2,climatology,15147,-0.4753,4.9003,12.7046,
-2026 (near-real-time),rain,2,MeghDristi,14949,-0.9131,1.1615,5.0601,0.9033
-2026 (near-real-time),rain,2,raw ECMWF,14949,-0.0274,1.5639,5.4298,
-2026 (near-real-time),rain,2,climatology,14949,0.1458,1.8080,4.9653,
-2025 (final IMD grids),rain,3,MeghDristi,15147,-2.4906,3.7523,12.5692,0.8727
+2026 (near-real-time),rain,2,MeghDristi,20988,0.2628,3.0917,9.2957,0.8771
+2026 (near-real-time),rain,2,raw ECMWF,20988,0.3589,3.3560,10.9731,
+2026 (near-real-time),rain,2,climatology,20988,0.3735,3.6132,10.2090,
+2025 (final IMD grids),rain,3,MeghDristi,15147,0.1717,4.4024,11.5059,0.8727
 2025 (final IMD grids),rain,3,raw ECMWF,15147,0.2214,4.6044,12.5102,
 2025 (final IMD grids),rain,3,climatology,15147,-0.4753,4.9003,12.7046,
-2026 (near-real-time),rain,3,MeghDristi,14949,-0.9239,1.1671,5.0617,0.8957
-2026 (near-real-time),rain,3,raw ECMWF,14949,-0.0162,1.5687,5.4923,
-2026 (near-real-time),rain,3,climatology,14949,0.1458,1.8080,4.9653,
-2025 (final IMD grids),rain,4,MeghDristi,15147,-2.5256,3.7866,12.6484,0.8690
+2026 (near-real-time),rain,3,MeghDristi,20988,0.1975,3.1230,9.4334,0.8675
+2026 (near-real-time),rain,3,raw ECMWF,20988,0.3423,3.3806,11.0076,
+2026 (near-real-time),rain,3,climatology,20988,0.3735,3.6132,10.2090,
+2025 (final IMD grids),rain,4,MeghDristi,15147,0.2547,4.4780,11.5272,0.8690
 2025 (final IMD grids),rain,4,raw ECMWF,15147,0.0558,4.5768,12.4412,
 2025 (final IMD grids),rain,4,climatology,15147,-0.4753,4.9003,12.7046,
-2026 (near-real-time),rain,4,MeghDristi,14949,-0.9255,1.1696,5.0884,0.8990
-2026 (near-real-time),rain,4,raw ECMWF,14949,-0.0666,1.5433,5.5304,
-2026 (near-real-time),rain,4,climatology,14949,0.1458,1.8080,4.9653,
-2025 (final IMD grids),rain,5,MeghDristi,15147,-2.6117,3.8197,12.7771,0.8688
+2026 (near-real-time),rain,4,MeghDristi,20988,0.2098,3.1670,9.5562,0.8718
+2026 (near-real-time),rain,4,raw ECMWF,20988,0.2002,3.3521,10.9695,
+2026 (near-real-time),rain,4,climatology,20988,0.3735,3.6132,10.2090,
+2025 (final IMD grids),rain,5,MeghDristi,15147,0.1842,4.5431,11.7410,0.8688
 2025 (final IMD grids),rain,5,raw ECMWF,15147,0.1671,4.7077,12.8736,
 2025 (final IMD grids),rain,5,climatology,15147,-0.4753,4.9003,12.7046,
-2026 (near-real-time),rain,5,MeghDristi,14256,-0.9501,1.1836,5.1346,0.8998
-2026 (near-real-time),rain,5,raw ECMWF,14256,-0.0923,1.5596,5.4985,
-2026 (near-real-time),rain,5,climatology,14256,0.1210,1.8016,4.9823,
-2025 (final IMD grids),rain,6,MeghDristi,15147,-2.5972,3.8430,12.8338,0.8734
+2026 (near-real-time),rain,5,MeghDristi,20295,0.1996,3.2912,9.7419,0.8709
+2026 (near-real-time),rain,5,raw ECMWF,20295,0.2487,3.5363,11.3613,
+2026 (near-real-time),rain,5,climatology,20295,0.3638,3.6703,10.3469,
+2025 (final IMD grids),rain,6,MeghDristi,15147,0.2318,4.6659,11.8751,0.8734
 2025 (final IMD grids),rain,6,raw ECMWF,15147,0.2312,4.8446,13.5857,
 2025 (final IMD grids),rain,6,climatology,15147,-0.4753,4.9003,12.7046,
-2026 (near-real-time),rain,6,MeghDristi,14949,-0.9525,1.1755,5.1102,0.9055
-2026 (near-real-time),rain,6,raw ECMWF,14949,-0.0710,1.5616,5.6184,
-2026 (near-real-time),rain,6,climatology,14949,0.1458,1.8080,4.9653,
-2025 (final IMD grids),rain,7,MeghDristi,15147,-2.6223,3.8661,12.8824,0.8656
+2026 (near-real-time),rain,6,MeghDristi,20988,0.2996,3.3127,9.6933,0.8744
+2026 (near-real-time),rain,6,raw ECMWF,20988,0.2875,3.5612,11.8042,
+2026 (near-real-time),rain,6,climatology,20988,0.3735,3.6132,10.2090,
+2025 (final IMD grids),rain,7,MeghDristi,15147,0.2830,4.7819,12.0179,0.8656
 2025 (final IMD grids),rain,7,raw ECMWF,15147,0.3330,4.9323,13.4278,
 2025 (final IMD grids),rain,7,climatology,15147,-0.4753,4.9003,12.7046,
-2026 (near-real-time),rain,7,MeghDristi,14256,-0.9658,1.1799,5.1430,0.8990
-2026 (near-real-time),rain,7,raw ECMWF,14256,-0.0851,1.5469,5.4834,
-2026 (near-real-time),rain,7,climatology,14256,0.1210,1.8016,4.9823,
+2026 (near-real-time),rain,7,MeghDristi,20295,0.2720,3.3764,9.9797,0.8710
+2026 (near-real-time),rain,7,raw ECMWF,20295,0.3445,3.6665,12.2951,
+2026 (near-real-time),rain,7,climatology,20295,0.3638,3.6703,10.3469,

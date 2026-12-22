@@ -9,7 +9,9 @@
    window to reset and carries on (it never publishes a partial fetch). The pull of the training archive shares this
    quota, so do not run both at once. Typical run time 10 to 15 minutes.
 2. **Post-process** with the bundle in `models/operational/` (`src/meghdristi/models/operational.py`): P10, P50, P90 of
-   max temperature, min temperature and rain for leads 1-7. Rh, wind and pressure are raw ECMWF only.
+   max temperature, min temperature and rain for leads 1-7, plus `ml_mean`, the expected rainfall, which is what the rain
+   map and place panel show (the band is still P10-P90, and risk levels still use the quantiles). Rh, wind and pressure
+   are raw ECMWF only.
 3. **Check**: every layer must have at least 90% of cells and the quantiles must not cross, otherwise nothing is
    published.
 4. **Publish** one `forecast_issues` row plus its `forecast_grids` in a single transaction, make it `live`, retire the
@@ -33,6 +35,23 @@ daily job needs neither).
 1. GitHub repository, Settings, Secrets and variables, Actions: add the secret `DATABASE_URL` (a connection string
    that can write, e.g. the owner login's pooled URL) and the variable `FORECAST_ENABLED` = `true`.
 2. Run the workflow once by hand ("Run workflow") and check the site.
+
+## Expected rainfall
+
+`src/meghdristi/models/rain_amount.py`, saved as `models/operational/rain_amount.json.gz`. The method was chosen with
+`meghdristi models rain-method` (`reports/rain_selection.csv`): each block of training months predicted by models that
+did not see it, days 1, 3 and 5 averaged.
+
+| Rain forecast | bias, mm | MAE | RMSE |
+|---|---|---|---|
+| Median (what was shown before) | -2.13 | 3.34 | 11.30 |
+| **Mean (squared error)** | +0.01 | 3.97 | 10.51 |
+| Tweedie | -0.45 | 3.73 | 10.55 |
+| Raw ECMWF | +0.26 | 4.24 | 11.85 |
+
+`train-operational` refits it with the quantile models; `train-rain-amount` refits it alone on the shipped models' days.
+The database needs migration `0004_rain_expected.sql` (`meghdristi db migrate`) **before** code that publishes
+`ml_mean` runs, or the publish is refused and the previous forecast stays live.
 
 ## Risk layers
 

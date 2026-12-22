@@ -26,8 +26,12 @@ All against IMD observations. Each table says which data the models had not seen
 
 | Period | Maximum temperature, °C | Minimum temperature, °C | Rain, mm/day |
 |---|---|---|---|
-| August to December 2025 | **0.94** / 1.76 | **0.88** / 1.32 | **3.68** / 4.43 |
-| January to May 2026 | **1.15** / 1.79 | **1.03** / 1.49 | **1.17** / 1.55 |
+| August to December 2025 | **0.94** / 1.76 | **0.88** / 1.32 | **4.20** / 4.43 |
+| January to July 2026 | **1.21** / 1.85 | **1.01** / 1.45 | **3.01** / 3.18 |
+
+Rain is shown as the expected (average) amount. That was chosen over the median on the training period, then checked
+on these months: the median's dry bias of 1.4 to 2.4 mm a day is gone, and on big misses (RMSE) it is 7 to 9% better
+than raw ECMWF one day ahead.
 
 **3. Uncertainty.** After conformal calibration the 80% temperature bands held 77–80% of observations in the
 evaluation year.
@@ -41,9 +45,9 @@ monsoon rain, and these data do not show a lasting weakening of the El Niño lin
 
 ### Where it falls short
 
-- Rain is hard. The forecast shown is a median, which runs below the observed average, and on a measure that punishes
-  big misses (RMSE) raw ECMWF was slightly better in August to December 2025.
-- On later months the temperature bands drifted: 84–90% for maximum (too wide), 72–75% for minimum (too narrow).
+- Rain is hard. The expected amount spreads rain over too many days (2.5 mm or more is forecast 1.6 to 2 times as often
+  as it happens) and very heavy rain (64.5 mm) far too rarely. Its average miss is also larger than the median's.
+- On later months the temperature bands drifted: 82–90% for maximum (too wide), 71–75% for minimum (too narrow).
 - Heat-wave and heavy-rain levels miss more than half of events.
 - No MeghDristi temperature above 1,000 m: the observation grid is too smooth there to train on or to judge by.
 - The forecast history behind the training is short (18 months, 100 places), and ensemble spread is not used.
@@ -69,7 +73,7 @@ flowchart LR
     subgraph history[Built once]
         IMD[IMD daily rain and temperature<br/>1951-2025] --> CUBE[0.25° cube<br/>quality checks]
         GEE[Terrain and land cover<br/>Google Earth Engine]
-        ARCH[Past ECMWF forecasts<br/>Open-Meteo] --> FIT[LightGBM quantile models<br/>+ conformal calibration]
+        ARCH[Past ECMWF forecasts<br/>Open-Meteo] --> FIT[LightGBM quantile models<br/>+ conformal calibration<br/>+ expected rainfall]
         CUBE --> FIT
         GEE --> FIT
     end

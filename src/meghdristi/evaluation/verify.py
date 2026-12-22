@@ -25,6 +25,7 @@ import pandas as pd
 from meghdristi import risk
 from meghdristi.data import imd_realtime as rt
 from meghdristi.db import mock
+from meghdristi.models import rain_amount
 from meghdristi.models.operational import PRODUCT, TARGETS, OperationalModels
 
 log = logging.getLogger(__name__)
@@ -36,6 +37,7 @@ NWP_VARIABLES = ("tmax", "tmin", "rain", "rh", "wind", "mslp")
 MAX_ELEVATION_M = 1000.0
 LARGE_GAP_C = 3.0
 RAW = "ecmwf_raw"
+MEAN = "ml_mean"  # expected rainfall: what the rain map shows where it exists (models/rain_amount.py)
 PRODUCTS = tuple(PRODUCT[t] for t in sorted(PRODUCT))  # P10, P50, P90
 
 
@@ -53,6 +55,12 @@ def elevation(models: OperationalModels) -> np.ndarray:
     from meghdristi.models import mos_ml as ML
 
     return models.static[:, list(ML.STATIC).index("elev_mean")]
+
+
+def shown(layers: dict, var: str, lead: int) -> np.ndarray | None:
+    """The MeghDristi value the website displays: expected rainfall for rain, otherwise the median."""
+    mean = layers.get((var, lead, MEAN))
+    return mean if mean is not None else layers.get((var, lead, "ml_p50"))
 
 
 # --- metrics ---------------------------------------------------------------------------------------------------------
@@ -79,7 +87,7 @@ def band_coverage(p10: np.ndarray, p90: np.ndarray, obs: np.ndarray, mask: np.nd
 def subset(models: OperationalModels, cells: np.ndarray) -> OperationalModels:
     """The same models restricted to some cells, so predicting at 100 places does not predict 4,964."""
     part = object.__new__(OperationalModels)
-    part.meta, part.models = models.meta, models.models
+    part.meta, part.models, part.amount = models.meta, models.models, models.amount
     part.beta = {v: b[cells] for v, b in models.beta.items()}  # (cells, harmonics)
     part.sigma = {v: s[cells] for v, s in models.sigma.items()}
     part.static, part.lat, part.lon = models.static[cells], models.lat[cells], models.lon[cells]
@@ -108,6 +116,13 @@ def recent_forecasts(start: str = FIRST_UNSEEN_DAY, end: str | None = None, lead
             for k, product in enumerate(PRODUCTS):
                 preds[(var, lead, product)] = q[k]
             preds[(var, lead, RAW)] = nwp.values[(var, lead)][rows].astype(float)
+            if var == "rain" and lead in models.amount:
+                preds[(var, lead, MEAN)] = np.stack(
+                    [
+                        models.predict_rain_amount(lead, day, {v: nwp.values[(v, lead)][row] for v in NWP_VARIABLES})
+                        for row, day in zip(rows, days, strict=True)
+                    ]
+                )
         log.info("%s predicted for %d days", var, len(days))
 
     late = days > YEARLY_END
@@ -129,12 +144,12 @@ def score_recent(days: pd.DatetimeIndex, models, preds: dict, obs: dict, clim: d
     periods = {"2025 (final IMD grids)": days <= YEARLY_END, "2026 (near-real-time)": days > YEARLY_END}
     periods = {k: v for k, v in periods.items() if v.any()}
     leads = sorted({k[1] for k in preds})
-    scores, gaps, levels, months = [], [], [], []
+    scores, gaps, levels, months, rain = [], [], [], [], []
     month_of = days.strftime("%Y-%m")
     coast = risk.coastal_mask(models.lat, models.lon)
     for var in TARGETS:
         for lead in leads:
-            ml = preds[(var, lead, "ml_p50")]
+            ml = shown(preds, var, lead)
             raw = preds[(var, lead, RAW)]
             p10, p90 = preds[(var, lead, "ml_p10")], preds[(var, lead, "ml_p90")]
             common = np.isfinite(ml) & np.isfinite(raw) & np.isfinite(obs[var]) & np.isfinite(clim[var])
@@ -148,6 +163,10 @@ def score_recent(days: pd.DatetimeIndex, models, preds: dict, obs: dict, clim: d
                     if name == "MeghDristi":
                         row["coverage"] = band_coverage(p10, p90, obs[var], mask)
                     scores.append(row)
+                if var == "rain" and (var, lead, MEAN) in preds:
+                    methods = {"expected": ml, "median": preds[(var, lead, "ml_p50")], "raw ECMWF": raw}
+                    table = rain_amount.score(methods, np.where(mask, obs[var], np.nan))
+                    rain.append(table.assign(period=period, lead=lead))
             if lead == leads[0]:
                 for month in month_of.unique():
                     mask = common & np.asarray(month_of == month)[:, None]
@@ -169,7 +188,9 @@ def score_recent(days: pd.DatetimeIndex, models, preds: dict, obs: dict, clim: d
                     )  # fmt: skip
         levels += _risk_rows(var, leads, preds, obs[var], clim[var], coast, low)
     tables = {"scores": scores, "gaps": gaps, "risk": levels, "months": months}
-    return {name: pd.DataFrame(rows) for name, rows in tables.items()}
+    out = {name: pd.DataFrame(rows) for name, rows in tables.items()}
+    out["rain"] = pd.concat(rain, ignore_index=True) if rain else pd.DataFrame()
+    return out
 
 
 def _risk_rows(var, leads, preds, obs, clim, coast, low) -> list[dict]:
@@ -207,7 +228,7 @@ def load_issues(conn) -> list[dict]:
         layers = conn.execute(
             'select variable, lead, product, scale, "offset", data from forecast_grids '
             "where issue_id = %s and variable = any(%s) and product = any(%s) and lead >= 1",
-            (issue_id, list(TARGETS), [*PRODUCTS, RAW]),
+            (issue_id, list(TARGETS), [*PRODUCTS, MEAN, RAW]),
         ).fetchall()
         grids = {
             (v, ld, p): mock.unpack_int16(np.frombuffer(bytes(data), dtype="<i2"), scale, offset)
@@ -230,7 +251,7 @@ def due(issues: list[dict], today: pd.Timestamp, done: set) -> list[tuple]:
 
 def score_day(var: str, grids: dict, lead: int, obs: np.ndarray, elev: np.ndarray) -> list[dict]:
     """Scores of one layer against one day's observations: one row for MeghDristi, one for raw ECMWF."""
-    ml, raw = grids.get((var, lead, "ml_p50")), grids.get((var, lead, RAW))
+    ml, raw = shown(grids, var, lead), grids.get((var, lead, RAW))
     if ml is None or raw is None:
         return []
     mask = np.isfinite(ml) & np.isfinite(raw) & np.isfinite(obs)
@@ -239,9 +260,9 @@ def score_day(var: str, grids: dict, lead: int, obs: np.ndarray, elev: np.ndarra
     if not mask.any():
         return []
     rows = []
-    for product, pred in (("ml_p50", ml), (RAW, raw)):
+    for product, pred in (("meghdristi", ml), (RAW, raw)):
         row = errors(pred, obs, mask) | {"product": product, "coverage": None}
-        if product == "ml_p50":
+        if product == "meghdristi":
             row["coverage"] = band_coverage(grids[(var, lead, "ml_p10")], grids[(var, lead, "ml_p90")], obs, mask)
         rows.append(row)
     return rows
@@ -260,7 +281,7 @@ def score_issues(issues: list[dict], models: OperationalModels, today: pd.Timest
         if (var, valid) not in cache:
             cache[(var, valid)] = observed_realtime(var, pd.DatetimeIndex([valid]), models.lat, models.lon)[0]
         for row in score_day(var, issue["grids"], lead, cache[(var, valid)], elev):
-            version = issue["model_version"] if row["product"] == "ml_p50" else RAW
+            version = issue["model_version"] if row["product"] == "meghdristi" else RAW
             rows.append(
                 {"valid_date": valid.date(), "variable": var, "lead": lead, "model_version": version,
                  "issue_version": issue["model_version"], "n": row["n"], "rmse": row["rmse"], "bias": row["bias"],
@@ -332,6 +353,19 @@ def build_report(days: pd.DatetimeIndex, tables: dict[str, pd.DataFrame], n_plac
                     f"| {raw.rmse:.2f} | {ml.bias:+.2f} | {raw.bias:+.2f} | {ml.coverage:.0%} |"
                 )
             lines.append("")
+    if len(tables["rain"]):
+        lines += ["## Rain: expected amount against the median", ""]
+        lines += ["CSI: of the 'at least this much' days forecast or observed, the share that were both;",
+                  "frequency is forecast days over observed days (1 is right).", ""]  # fmt: skip
+        lines += ["| Period | Day | Forecast | bias | MAE | RMSE | CSI 2.5 mm | CSI 15.6 mm | CSI 64.5 mm "
+                  "| frequency 2.5 mm | frequency 64.5 mm |", "|---|" + "---|" * 10]  # fmt: skip
+        for r in tables["rain"].to_dict("records"):
+            lines.append(
+                f"| {r['period'][:4]} | {r['lead']} | {r['method']} | {r['bias']:+.2f} | {r['mae']:.2f} "
+                f"| {r['rmse']:.2f} | {r['csi_2.5']:.2f} | {r['csi_15.6']:.2f} | {r['csi_64.5']:.2f} "
+                f"| {r['freq_2.5']:.2f} | {r['freq_64.5']:.2f} |"
+            )
+        lines.append("")
     lines += ["## Month by month, one day ahead", ""]
     lines += ["MAE, MeghDristi / raw ECMWF.", "", "| Month | Max temp | Min temp | Rain |", "|---|---|---|---|"]
     mae = tables["months"].pivot_table(index="month", columns=["variable", "forecast"], values="mae")

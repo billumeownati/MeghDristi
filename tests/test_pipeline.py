@@ -170,6 +170,10 @@ def test_today_is_published_as_raw_ecmwf_only():
 
     class FakeModels:
         lat, lon = np.full(n, 28.6), np.full(n, 77.2)
+        amount = dict.fromkeys(pipeline.LEADS)
+
+        def predict_rain_amount(self, lead, valid, today):
+            return today["rain"] + 2
 
         def climatology(self, var, date):
             return np.full(n, 20.0)
@@ -183,4 +187,6 @@ def test_today_is_published_as_raw_ecmwf_only():
     assert {lead for (_, lead, _) in grids} == {0, *pipeline.LEADS}
     assert (grids[("tmax", 0, "ecmwf_raw")] == 0).all()
     assert (grids[("tmax", 3, "ml_p50")] == 3).all()
+    assert (grids[("rain", 3, "ml_mean")] == 5).all()
+    assert [v for (v, lead, p) in grids if lead == 3 and p == "ml_mean"] == ["rain"]
     pipeline.check_grids(grids, n)

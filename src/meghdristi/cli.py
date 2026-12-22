@@ -257,6 +257,25 @@ def models_train_operational_cmd() -> None:
     typer.echo(str(train_operational()))
 
 
+@models_app.command("rain-method")
+def models_rain_method_cmd() -> None:
+    """Compare median, mean and Tweedie rain forecasts on the training period (reports/rain_selection.csv)."""
+    from meghdristi.config import project_root
+    from meghdristi.models.rain_amount import select
+
+    path = project_root() / "reports" / "rain_selection.csv"
+    select().to_csv(path, index=False, float_format="%.4f")
+    typer.echo(str(path))
+
+
+@models_app.command("train-rain-amount")
+def models_train_rain_amount_cmd() -> None:
+    """Refit only the expected-rainfall models, on the same days as the shipped quantile models."""
+    from meghdristi.models.rain_amount import train
+
+    typer.echo(str(train()))
+
+
 @models_app.command("explain")
 def models_explain_cmd() -> None:
     """Where the LightGBM post-processing helps (elevation, region, season) and what it uses (reports/explain.md)."""

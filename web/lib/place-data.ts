@@ -139,6 +139,7 @@ export async function pointForecast(lat: number, lon: number): Promise<Point | n
             p10: s.ml_p10 ?? null,
             p50: s.ml_p50 ?? null,
             p90: s.ml_p90 ?? null,
+            mean: s.ml_mean ?? null,
             raw: s.ecmwf_raw ?? null,
             risk: risk ? (s[risk.product] ?? null) : null,
           };

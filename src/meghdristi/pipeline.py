@@ -54,6 +54,8 @@ def build_grids(
             q = models.predict(var, lead, valid, today)
             for i, tau in enumerate(sorted(PRODUCT)):
                 grids[(var, lead, PRODUCT[tau])] = q[i]
+        if lead in models.amount:  # the rain map shows the expected amount; the median runs well below it
+            grids[("rain", lead, "ml_mean")] = models.predict_rain_amount(lead, valid, today)
         for hazard, (var, product) in risk.HAZARDS.items():
             q = np.stack([grids[(var, lead, PRODUCT[tau])] for tau in sorted(PRODUCT)])
             grids[(var, lead, product)] = risk.levels(hazard, q, models.climatology(var, valid), coastal)

@@ -249,7 +249,7 @@ def iter_setups(leads: tuple[int, ...], variables: tuple[str, ...], window: tupl
     truth = load_truth(variables=variables)
     dates = truth.dates
     train_idx = np.flatnonzero(period_mask(dates, TRAIN))
-    nwp = N.load_nwp(truth.cells, NWP_VARIABLES)
+    nwp = N.load_nwp(truth.cells, NWP_VARIABLES).upto(dates[-1])
     cids = nwp.cell_ids
     pos = dates.get_indexer(nwp.dates)
     cells = truth.cells.iloc[cids].reset_index(drop=True)

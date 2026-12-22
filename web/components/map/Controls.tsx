@@ -27,6 +27,7 @@ const PRODUCT_NOTE = {
   ml_p50: "ECMWF forecast corrected by a machine-learning model trained on IMD observations.",
   ecmwf_raw: "The ECMWF forecast as issued, with no correction.",
 } as const;
+const RAIN_NOTE = "Expected rainfall: ECMWF corrected by a machine-learning model trained on IMD observations.";
 const TODAY_NOTE = "Today is the ECMWF forecast as issued. The correction covers tomorrow onward.";
 
 const RISK_NOTE = "The chance a place meets IMD's criterion, read from the model's forecast range. Not a warning.";
@@ -131,10 +132,11 @@ function MobileControls({ loading }: { loading: boolean }) {
 }
 
 function DesktopControls({ loading, children }: { loading: boolean; children?: ReactNode }) {
-  const { lead, risk } = useMapStore();
+  const { variable, lead, risk } = useMapStore();
   const hasRisk = (useLatest().data?.risks.length ?? 0) > 0;
   const { product } = useEffectiveProduct();
   const latest = useLatest().data;
+  const rainExpected = variable === "rain" && latest?.rainExpected === true;
   const [collapsed, setCollapsed] = useState(false);
   const day = leadDate(latest?.issue, lead);
 
@@ -193,7 +195,7 @@ function DesktopControls({ loading, children }: { loading: boolean; children?: R
             <>
               <span className={SECTION}>Forecast</span>
               <ProductToggle />
-              <p className="mt-2 text-xs leading-snug text-muted">{lead === TODAY ? TODAY_NOTE : PRODUCT_NOTE[product]}</p>
+              <p className="mt-2 text-xs leading-snug text-muted">{lead === TODAY ? TODAY_NOTE : rainExpected && product === "ml_p50" ? RAIN_NOTE : PRODUCT_NOTE[product]}</p>
             </>
           )}
 
