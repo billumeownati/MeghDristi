@@ -23,6 +23,7 @@ from meghdristi.evaluation.splits import EMBARGO_DAYS
 from meghdristi.models import mos_ml as ML
 from meghdristi.models.operational import (
     FEATURES,
+    LAST_TRAIN_DAY,
     LEADS,
     QUANTILE_ROUNDS,
     RAIN_AMOUNT_FILE,
@@ -33,7 +34,7 @@ from meghdristi.models.scorecard import WINDOW
 
 log = logging.getLogger(__name__)
 
-TRAIN_END = "2025-07-31"  # the operational models' last training day
+TRAIN_END = LAST_TRAIN_DAY
 KINDS = ("median", "mean", "tweedie")
 SELECT_LEADS = (1, 3, 5)
 FOLDS = 6
@@ -118,7 +119,7 @@ def select(leads: tuple[int, ...] = SELECT_LEADS) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
-def train(last_day: str | None = TRAIN_END, out: Path | None = None) -> Path:
+def train(last_day: str | None = TRAIN_END, out: Path | None = None, truth=None) -> Path:
     """Fit the expected-rainfall model for every lead and save it beside the quantile models.
 
     `last_day` defaults to the quantile models' last day, so that later months stay unseen by both.
@@ -126,7 +127,7 @@ def train(last_day: str | None = TRAIN_END, out: Path | None = None) -> Path:
     out = out or op_dir()
     boosters: dict[str, str] = {}
     rows_used: dict[str, int] = {}
-    for su in ML.iter_setups(LEADS, ("rain",), WINDOW):
+    for su in ML.iter_setups(LEADS, ("rain",), WINDOW, truth=truth):
         t = su.table
         x = t.features[FEATURES]
         ok = np.isfinite(t.z_obs) & np.isfinite(x["z_nwp"].to_numpy())

@@ -1,8 +1,8 @@
 # Reading the downscaling results
 
 Tables: [downscaling.md](downscaling.md). Code: `src/meghdristi/models/downscale.py` (baselines and LightGBM) and
-`unet.py` (the network). Run: `meghdristi data downscale-fields`, `meghdristi models unet`, then
-`meghdristi models downscale`.
+`unet.py` (the network). Run: `meghdristi data downscale-fields`, `meghdristi models unet`,
+`meghdristi models unet-unseen`, then `meghdristi models downscale`.
 
 Box: Northeast India and West Bengal (21.5-29.5 N, 85.8-97.5 E). Trained on 2001-2014, tuned on 2015-2016, scored on
 2017-2019. Nothing here is used by the website or the daily forecast.
@@ -20,16 +20,37 @@ Box: Northeast India and West Bengal (21.5-29.5 N, 85.8-97.5 E). Trained on 2001
   rain (64.5 mm forecast 0.85 times as often as observed, very-wet-day total 0.84, critical success index 0.19 against
   ERA5's 0.13). LightGBM with the same mapping gained under 2% over ERA5.
 
-## Where the past is not known, the U-Net fails for temperature
+## Where the past is not known, the first U-Net failed and a changed one works
 
-- Maximum-temperature RMSE is 2.15 degC, 71% worse than LightGBM (1.26) and worse even than plain interpolation
-  (2.02). Minimum temperature is 30% worse (1.55 against 1.20).
-- It gets the fine pattern better than LightGBM (correlation 0.86 against 0.67) but not the overall level. Much of
-  ERA5's warm bias remains (+1.13 degC for maximum), visible as round hot patches in `downscaling_maps.png`.
-- The likely reason, **not tested**: the network is given latitude and longitude, so it can tie its correction to a
-  location, and nothing in training constrains what it does inside a block that is never scored. Trying it without
-  those inputs is the next experiment. It should be chosen on the tuning years, not on these test scores.
-- For rain the U-Net is only 1% better than LightGBM at places left out, and both miss almost all heavy rain there.
+The first network, given latitude and longitude and always shown the whole box, was 71% worse than LightGBM for maximum
+temperature (RMSE 2.15 against 1.26 degC, worse even than plain interpolation at 2.02) and 30% worse for minimum
+temperature (1.55 against 1.20). It placed the fine pattern well but not the overall level, leaving round hot patches in
+the map (`downscaling_maps.png`, "U-Net, place left out").
+
+Three changes were compared on the tuning years only, at the left-out blocks (`unet_unseen.csv`, two of the five
+folds; `meghdristi models unet-unseen`):
+
+| Network | Tuning-year RMSE, degC |
+|---|---|
+| as first built | 2.00 |
+| no latitude or longitude | 1.68 |
+| no latitude or longitude, trained on random patches | 0.98 (chosen) |
+| the same, with half as many channels | 1.09 |
+
+Removing position helped less than I expected. Most of the gain came from training on random patches.
+
+On the test years, the chosen network at places left out:
+
+- **Beats LightGBM.** RMSE 1.18 against 1.26 degC for maximum temperature (6.3% better, 95% interval 5.2 to 7.3%) and
+  1.05 against 1.20 for minimum (12.4% better, 11.8 to 13.0%). On the hottest 5% of days, 1.24 against 1.42; on the
+  coldest, 1.49 against 1.62.
+- **Gains in the hills, not on the plains.** Above 1,000 m it is well ahead (for example 1.45 against 1.73 degC for
+  maximum temperature at 1,000-3,000 m). Below 200 m LightGBM is still better (0.86 against 0.95 for maximum, 0.80
+  against 0.86 for minimum).
+- **Places the detail better.** Correlation of the fine pattern with ERA5-Land is 0.87 against 0.67.
+
+For rain the first U-Net is only 1% better than LightGBM at places left out, and both miss almost all heavy rain there.
+The changes above were not tried for rain.
 
 ## Temperature, LightGBM against simple methods
 
@@ -52,4 +73,5 @@ quantile mapping.
   right on the ground, and no station data was used.
 - Both ERA5 products were taken from Google Earth Engine's daily collections, which use UTC days and, for ERA5, end in
   July 2020. IMD's rain day ends at 08:30 IST, so ERA5 is shifted by one day for rain.
-- One random seed per network, and the network's size and settings were fixed in advance, not tuned.
+- One random seed per network. The first network's size and settings were fixed in advance. The one for left-out places
+  is the best of four tried, after the test years had already shown that the first one failed there.

@@ -40,8 +40,8 @@ Every number below is in `reports/`.
   events a day ahead against 15% for the raw forecast.
 - Analysed 75 years of rainfall with autocorrelation-corrected trend tests and false-discovery control, and tested the
   "weakening El Niño–monsoon link" against what chance alone would produce.
-- Built a PyTorch U-Net for downscaling that cut temperature error 12–16% below LightGBM where past data exists, and
-  showed with a leave-region-out test that it fails at unseen places.
+- Built a PyTorch U-Net for downscaling that cut temperature error 12–16% below LightGBM where past data exists; found
+  with a leave-region-out test that it failed at unseen places, and fixed it to beat LightGBM there by 6–12%.
 
 ## Questions an interviewer may ask
 
@@ -53,9 +53,9 @@ Every number below is in `reports/`.
 | Where does it lose? | For a place with its own long record, simple bias correction beats it on minimum temperature. Rain: the expected amount puts light rain on too many days and rarely reaches very heavy totals. |
 | Why show the mean for rain but the median for temperature? | Daily rain is mostly zero with a long tail, so the median ran 1.4 to 2.4 mm a day below the observed average. The mean model was picked on training data (against median and Tweedie), then confirmed on later months. It costs some average-error (MAE) to gain on bias and RMSE. |
 | Why LightGBM and not deep learning? | For the daily forecast, 18 months at 100 places is small; trees do well there and are cheap to run. For downscaling, with 14 years of full maps, I did build a U-Net. |
-| Did the U-Net beat LightGBM? | Where past data exists, clearly: 12–16% lower temperature error. On places it never saw, it was 30–71% worse for temperature. It got the terrain pattern right but not the overall level, probably because it leaned on position. So I would not use it where there is no history. |
-| What would you do next? | A better rain model, more forecast history, ensemble inputs, and a U-Net that still works at unseen places. |
+| Did the U-Net beat LightGBM? | Where past data exists, clearly: 12–16% lower temperature error. On places it never saw, my first network was 30–71% worse: it got the terrain pattern right but not the overall level. Removing position from its inputs and, above all, training it on random patches (chosen on the tuning years) made it 6–12% better than LightGBM there. The gain is in the hills; on the low plains LightGBM is still a little better. |
+| What would you do next? | A better rain model, more forecast history, ensemble inputs, and several random seeds for the networks. |
 
 ## Not done yet
 
-A separate API service, and the other analyses that need ERA5.
+The other analyses that need ERA5.

@@ -34,6 +34,9 @@ from meghdristi.models.scorecard import WINDOW
 log = logging.getLogger(__name__)
 
 TARGETS = ("tmax", "tmin", "rain")
+# The last day the committed models learned from. Later months are what `models verify-recent` tests them on, so
+# moving it is a deliberate step (models/retrain.py), not something a newer download should do by itself.
+LAST_TRAIN_DAY = "2025-07-31"
 LEADS = tuple(range(1, 8))
 OP_TAUS = (0.1, 0.5, 0.9)
 PRODUCT = {0.1: "ml_p10", 0.5: "ml_p50", 0.9: "ml_p90"}
@@ -90,13 +93,14 @@ def fit_setup(su: ML.Setup, use_day: np.ndarray | None = None) -> tuple[dict[flo
     return _fit_quantiles(x.iloc[rows], t.z_obs[rows]), shift, int(len(rows))
 
 
-def train_operational(out: Path | None = None) -> Path:
-    """Fit climatologies and all quantile models on every NWP month available and write the bundle."""
+def train_operational(out: Path | None = None, last_day: str = LAST_TRAIN_DAY, truth=None) -> Path:
+    """Fit climatologies and all quantile models on the NWP days up to `last_day` and write the bundle."""
     from meghdristi.models.truth import load_truth
 
     out = out or op_dir()
     out.mkdir(parents=True, exist_ok=True)
-    truth = load_truth(variables=TARGETS)
+    if truth is None:
+        truth = load_truth(variables=TARGETS)
     dates = truth.dates
     train_idx = np.flatnonzero(period_mask(dates, TRAIN))
     arrays: dict[str, np.ndarray] = {}
@@ -117,8 +121,10 @@ def train_operational(out: Path | None = None) -> Path:
     boosters: dict[str, dict[str, dict[str, str]]] = {}
     shifts: dict[str, dict[str, list[float]]] = {}
     rows_used: dict[str, int] = {}
-    for su in ML.iter_setups(LEADS, TARGETS, WINDOW):
-        models, shift, n_rows = fit_setup(su)
+    used = None
+    for su in ML.iter_setups(LEADS, TARGETS, WINDOW, truth=truth):
+        used = np.asarray(su.nwp.dates <= pd.Timestamp(last_day))
+        models, shift, n_rows = fit_setup(su, used)
         boosters.setdefault(su.variable, {})[str(su.lead)] = {
             str(tau): m.model_to_string() for tau, m in models.items()
         }
@@ -135,7 +141,7 @@ def train_operational(out: Path | None = None) -> Path:
         "harmonics": harmonics,
         "conformal_shift_z": shifts,
         "trained_rows": rows_used,
-        "nwp_months": [WINDOW[0][:7], WINDOW[1][:7]],
+        "nwp_months": [f"{su.nwp.dates[used][0]:%Y-%m}", f"{su.nwp.dates[used][-1]:%Y-%m}"],
         "n_cells": n_cells,
         "rounds": QUANTILE_ROUNDS,
         "lgbm_params": ML.LGBM_PARAMS,
@@ -144,7 +150,7 @@ def train_operational(out: Path | None = None) -> Path:
 
     from meghdristi.models import rain_amount  # it builds on this module
 
-    rain_amount.train(last_day=None, out=out)  # the same days as the quantile models above
+    rain_amount.train(last_day=last_day, out=out, truth=truth)  # the same days as the quantile models above
     return out
 
 

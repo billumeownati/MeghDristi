@@ -70,6 +70,7 @@ def gain(variable: str, setting: str, methods: dict[str, np.ndarray], truth: np.
 PAIRS = (
     ("offset + U-Net", "offset + LightGBM"), ("U-Net", "LightGBM"),
     ("U-Net + quantile mapping", "LightGBM + quantile mapping"),
+    ("U-Net, no position", "LightGBM"),  # places left out: the variant `models unet-unseen` chose
 )  # fmt: skip
 
 
@@ -169,8 +170,10 @@ def map_figure(t: D.Temperature, region: D.Region, path: Path) -> str:
         "Bilinear": (fine(t.preds["unseen"]["bilinear"][i]), G.FINE),
         "LightGBM, place left out": (fine(t.preds["unseen"]["LightGBM"][i]), G.FINE),
     }
-    if "U-Net" in t.preds["unseen"]:
-        panels["U-Net, place left out"] = (fine(t.preds["unseen"]["U-Net"][i]), G.FINE)
+    networks = {"U-Net": "U-Net, place left out", "U-Net, no position": "U-Net without position, left out"}
+    for method, title in networks.items():
+        if method in t.preds["unseen"]:
+            panels[title] = (fine(t.preds["unseen"][method][i]), G.FINE)
     panels["ERA5-Land (0.1 deg)"] = (fine(truth[i]), G.FINE)
     lo, hi = np.nanpercentile(truth[i], [1, 99])
     columns = (len(panels) + 1) // 2
@@ -263,7 +266,8 @@ def run(out: Path | None = None) -> Path:
     temps, bands, gains, versus, day = [], [], [], [], ""
     for var in ("tmax", "tmin"):
         result = D.run_temperature(region, var)
-        add_unet(result.preds, var, result.preds["unseen"]["LightGBM"].shape)
+        for name in (var, f"unseen_{var}"):  # `models unet`, then `models unet-unseen`
+            add_unet(result.preds, name, result.preds["unseen"]["LightGBM"].shape)
         scores, by_band, gain, against = temperature_scores(result, region, var)
         temps.append(scores)
         bands.append(by_band)

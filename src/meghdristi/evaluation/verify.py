@@ -95,14 +95,18 @@ def subset(models: OperationalModels, cells: np.ndarray) -> OperationalModels:
     return part
 
 
-def recent_forecasts(start: str = FIRST_UNSEEN_DAY, end: str | None = None, leads: tuple[int, ...] = LEADS):
-    """Predictions and observations at the archive's places for every day from `start` to `end`."""
+def recent_forecasts(start: str = FIRST_UNSEEN_DAY, end: str | None = None, leads: tuple[int, ...] = LEADS,
+                     bundle: Path | None = None):  # fmt: skip
+    """Predictions and observations at the archive's places for every day from `start` to `end`.
+
+    `bundle` is the folder of the models to run; by default the ones the daily job uses.
+    """
     from meghdristi.models.nwp import load_nwp
     from meghdristi.models.truth import load_truth
 
     truth = load_truth(start, str(YEARLY_END.date()), variables=TARGETS)
     nwp = load_nwp(truth.cells, NWP_VARIABLES)
-    models = subset(OperationalModels(), nwp.cell_ids)
+    models = subset(OperationalModels(bundle), nwp.cell_ids)
     rows = np.flatnonzero((nwp.dates >= pd.Timestamp(start)) & (nwp.dates <= pd.Timestamp(end or nwp.dates[-1])))
     days = nwp.dates[rows]
 

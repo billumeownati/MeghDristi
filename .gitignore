@@ -34,3 +34,5 @@ web/.vercel/
 .claude/settings.local.json
 
 data/catalog.yaml.lock
+# retrained models waiting for the comparison
+models/candidate/

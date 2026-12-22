@@ -239,14 +239,18 @@ class Setup:
     elev: np.ndarray  # (locations,) mean elevation of the cell, m
 
 
-def iter_setups(leads: tuple[int, ...], variables: tuple[str, ...], window: tuple[str, str]):
-    """Yield a `Setup` per (variable, lead): the shared preparation of the scorecard, the ablation and the quantiles."""
+def iter_setups(leads: tuple[int, ...], variables: tuple[str, ...], window: tuple[str, str], truth=None):
+    """Yield a `Setup` per (variable, lead): the shared preparation of the scorecard, the ablation and the quantiles.
+
+    `truth` replaces the observations read from the cube (retraining adds months the cube does not have yet).
+    """
     from meghdristi.evaluation.splits import TRAIN, check_periods, period_mask
     from meghdristi.models import baselines as B
     from meghdristi.models.truth import load_truth
 
     check_periods()
-    truth = load_truth(variables=variables)
+    if truth is None:
+        truth = load_truth(variables=variables)
     dates = truth.dates
     train_idx = np.flatnonzero(period_mask(dates, TRAIN))
     nwp = N.load_nwp(truth.cells, NWP_VARIABLES).upto(dates[-1])

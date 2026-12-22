@@ -42,3 +42,13 @@ def test_on_grid_puts_points_back_and_leaves_the_rest_empty():
     out = unet.on_grid(np.array([[1.0, 2.0]], dtype=np.float32), mask)
     assert out[0, 0, 0] == 1.0 and out[0, 1, 1] == 2.0
     assert np.isnan(out[0, 0, 1]) and np.isnan(out[0, 1, 0])
+
+
+def test_training_on_crops_still_keeps_the_whole_map_for_prediction():
+    days, height, width = 24, 24, 32
+    daily = torch.randn(days, 1, height, width)
+    inputs = unet.Inputs(daily, torch.zeros(1, height, width), torch.zeros(days, 2))
+    keep = np.ones((height, width), dtype=bool)
+    net, _ = unet.fit(inputs, daily.clone(), keep, np.arange(16), np.arange(16, 24), unet.squared_error,
+                      max_epochs=2, width=8, crop=(16, 16))  # fmt: skip
+    assert unet.predict(net, inputs, np.arange(3)).shape == (3, 1, height, width)

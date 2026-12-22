@@ -273,6 +273,22 @@ def models_train_operational_cmd() -> None:
     typer.echo(str(train_operational()))
 
 
+@models_app.command("retrain")
+def models_retrain_cmd() -> None:
+    """Fit the daily models on a longer history into models/candidate/ (the daily job is not touched)."""
+    from meghdristi.models.retrain import train_candidate
+
+    typer.echo(str(train_candidate()))
+
+
+@models_app.command("compare-candidate")
+def models_compare_candidate_cmd() -> None:
+    """Score models/candidate against models/operational on later months; writes reports/retraining.md."""
+    from meghdristi.models.retrain import compare
+
+    typer.echo(str(compare()))
+
+
 @models_app.command("rain-method")
 def models_rain_method_cmd() -> None:
     """Compare median, mean and Tweedie rain forecasts on the training period (reports/rain_selection.csv)."""
@@ -306,6 +322,14 @@ def models_unet_cmd() -> None:
     from meghdristi.models.unet import run_all
 
     run_all()
+
+
+@models_app.command("unet-unseen")
+def models_unet_unseen_cmd() -> None:
+    """Try U-Net variants at places left out, choosing on the tuning years (reports/unet_unseen.csv)."""
+    from meghdristi.models.unet_unseen import run
+
+    typer.echo(run())
 
 
 @models_app.command("explain")

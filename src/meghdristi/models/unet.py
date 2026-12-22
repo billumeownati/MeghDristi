@@ -102,8 +102,12 @@ def on_grid(values: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return out
 
 
-def build_inputs(region: D.Region, pts: D.Points, shape: tuple[int, int], land: np.ndarray, device: str) -> Inputs:
-    """`pts` covers every point of the grid, row by row; `land` is the (height, width) mask of scored points."""
+def build_inputs(region: D.Region, pts: D.Points, shape: tuple[int, int], land: np.ndarray, device: str,
+                 position: bool = True) -> Inputs:  # fmt: skip
+    """`pts` covers every point of the grid, row by row; `land` is the (height, width) mask of scored points.
+
+    `position` gives the network latitude and longitude, as LightGBM has them.
+    """
     days = np.arange(len(region.dates))
     train = D.period(region.dates, D.TRAIN)
     fields = []
@@ -113,11 +117,11 @@ def build_inputs(region: D.Region, pts: D.Points, shape: tuple[int, int], land: 
             value = np.log1p(np.maximum(value, 0.0))
         value = (value - value[train].mean()) / value[train].std()
         fields.append(value.reshape(len(days), *shape).astype(np.float32))
-    fixed = np.stack([
-        pts.elev / 1000.0, (pts.elev - pts.coarse_elev) / 500.0, pts.elev_std / 300.0,
-        land.ravel().astype(np.float32),
-        (pts.lat - pts.lat.mean()) / pts.lat.std(), (pts.lon - pts.lon.mean()) / pts.lon.std(),
-    ]).reshape(-1, *shape)  # fmt: skip
+    static = [pts.elev / 1000.0, (pts.elev - pts.coarse_elev) / 500.0, pts.elev_std / 300.0,
+              land.ravel().astype(np.float32)]  # fmt: skip
+    if position:
+        static += [(pts.lat - pts.lat.mean()) / pts.lat.std(), (pts.lon - pts.lon.mean()) / pts.lon.std()]
+    fixed = np.stack(static).reshape(-1, *shape)
     phase = 2 * np.pi * (region.dates.dayofyear.to_numpy() - 1) / 365.25
     season = np.stack([np.sin(phase), np.cos(phase)], axis=1)
     return Inputs(
@@ -145,12 +149,16 @@ def tweedie(out: torch.Tensor, target: torch.Tensor, power: float = TWEEDIE_POWE
 
 
 def fit(inputs: Inputs, target: torch.Tensor, keep: np.ndarray, train: np.ndarray, val: np.ndarray, loss,
-        seed: int = 0, max_epochs: int = MAX_EPOCHS) -> tuple[UNet, int]:  # fmt: skip
-    """Train on the pixels in `keep`; stop when the tuning-year loss stops falling and return the best network."""
+        seed: int = 0, max_epochs: int = MAX_EPOCHS, width: int = WIDTH,
+        crop: tuple[int, int] | None = None) -> tuple[UNet, int]:  # fmt: skip
+    """Train on the pixels in `keep`; stop when the tuning-year loss stops falling and return the best network.
+
+    `crop` trains on a random (height, width) window of the map each step; tuning always uses whole maps.
+    """
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     device = inputs.daily.device
-    net = UNet(inputs.channels, target.shape[1]).to(device)
+    net = UNet(inputs.channels, target.shape[1], width).to(device)
     best_state, best, best_epoch = None, np.inf, 0
     optimiser = torch.optim.AdamW(net.parameters(), lr=LEARNING_RATE, weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.OneCycleLR(
@@ -160,12 +168,20 @@ def fit(inputs: Inputs, target: torch.Tensor, keep: np.ndarray, train: np.ndarra
     scaler = torch.amp.GradScaler(enabled=mixed)
     where = torch.from_numpy(keep).to(device)
 
-    def batch_loss(days: torch.Tensor) -> torch.Tensor:
+    everywhere = (slice(None), slice(None))
+
+    def batch_loss(days: torch.Tensor, at: tuple[slice, slice] = everywhere) -> torch.Tensor:
         with torch.autocast(device.type, enabled=mixed):
-            out = net(inputs(days))
-        y = target[days]
-        ok = torch.isfinite(y) & where
+            out = net(inputs(days)[..., at[0], at[1]])
+        y = target[days][..., at[0], at[1]]
+        ok = torch.isfinite(y) & where[at]
         return masked_mean(loss(out.float(), torch.nan_to_num(y)), ok)
+
+    def window() -> tuple[slice, slice]:
+        if crop is None:
+            return everywhere
+        top, left = (int(rng.integers(0, full - part + 1)) for full, part in zip(where.shape, crop, strict=True))
+        return slice(top, top + crop[0]), slice(left, left + crop[1])
 
     train_days = torch.from_numpy(train).to(device)
     val_days = torch.from_numpy(val).to(device)
@@ -174,7 +190,7 @@ def fit(inputs: Inputs, target: torch.Tensor, keep: np.ndarray, train: np.ndarra
         order = train_days[torch.from_numpy(rng.permutation(len(train))).to(device)]
         for start in range(0, len(order), BATCH):
             optimiser.zero_grad(set_to_none=True)
-            value = batch_loss(order[start : start + BATCH])
+            value = batch_loss(order[start : start + BATCH], window())
             scaler.scale(value).backward()
             scaler.step(optimiser)
             scaler.update()
@@ -205,15 +221,30 @@ def predict(net: UNet, inputs: Inputs, days: np.ndarray) -> np.ndarray:
 # --- temperature ----------------------------------------------------------------------------------------------
 
 
-def run_temperature(region: D.Region, device: str, max_epochs: int = MAX_EPOCHS) -> dict[str, int]:
+@dataclass
+class TemperatureTask:
+    """Both temperatures on the fine grid: what the network sees and what it has to add to interpolated ERA5."""
+
+    inputs: Inputs
+    mask: np.ndarray  # (height, width) land
+    land: D.Points
+    months: np.ndarray
+    train: np.ndarray
+    val: np.ndarray
+    test: np.ndarray
+    base: dict[str, np.ndarray]  # variable -> (days, land pixels) interpolated ERA5
+    residual: dict[str, np.ndarray]  # variable -> ERA5-Land minus that
+    scale: dict[str, float]
+
+
+def temperature_task(region: D.Region, device: str, position: bool = True) -> TemperatureTask:
     fine = {v: D.load_fine(v) for v in ("tmax", "tmin")}
     mask = fine["tmax"][1]
     if not np.array_equal(mask, fine["tmin"][1]):
         raise ValueError("maximum and minimum temperature cover different pixels")
     lat, lon = np.meshgrid(G.FINE.lat, G.FINE.lon, indexing="ij")
     pts = D.make_points(region, lat.ravel(), lon.ravel())
-    inputs = build_inputs(region, pts, mask.shape, mask, device)
-    months = region.dates.month.to_numpy()
+    inputs = build_inputs(region, pts, mask.shape, mask, device, position)
     train, val, test = (np.flatnonzero(D.period(region.dates, span)) for span in (D.TRAIN, D.VAL, D.TEST))
     days = np.arange(len(region.dates))
     land = D.make_points(region, lat[mask], lon[mask])
@@ -224,32 +255,52 @@ def run_temperature(region: D.Region, device: str, max_epochs: int = MAX_EPOCHS)
         )
         residual[var] = values - base[var]
     scale = {v: float(r[train].std()) for v, r in residual.items()}
-    offsets = {v: D.month_offsets(r[train], months[train]).astype(np.float32) for v, r in residual.items()}
+    return TemperatureTask(inputs, mask, land, region.dates.month.to_numpy(), train, val, test, base, residual, scale)
+
+
+def fit_temperature(task: TemperatureTask, name: str, keep_land: np.ndarray, spans: list[np.ndarray],
+                    take_off: dict[str, np.ndarray] | None = None, **options) -> tuple[list[dict], int]:  # fmt: skip
+    """Train one network on the land pixels in `keep_land`; predict both temperatures there for each set of days."""
+    started = time.time()
+    months, names = task.months, list(task.residual)
+    goal = {v: task.residual[v] - (0 if take_off is None else take_off[v][months - 1]) for v in names}
+    target = torch.from_numpy(
+        np.stack([on_grid(goal[v] / task.scale[v], task.mask) for v in names], axis=1)
+    ).to(task.inputs.daily.device)  # fmt: skip
+    keep = np.zeros(task.mask.shape, dtype=bool)
+    keep[task.mask] = keep_land
+    net, epochs = fit(task.inputs, target, keep, task.train, task.val, squared_error, **options)
+    results = []
+    for days in spans:
+        out = predict(net, task.inputs, days)
+        back = {v: 0 if take_off is None else take_off[v][months[days] - 1] for v in names}
+        results.append(
+            {v: task.base[v][days] + out[:, i][:, task.mask] * task.scale[v] + back[v] for i, v in enumerate(names)}
+        )
+    log.info("temperature, %s: best epoch %d, %.0f s", name, epochs, time.time() - started)
+    return results, epochs
+
+
+def run_temperature(region: D.Region, device: str, max_epochs: int = MAX_EPOCHS) -> dict[str, int]:
+    task = temperature_task(region, device)
+    months, train, test, land = task.months, task.train, task.test, task.land
+    offsets = {v: D.month_offsets(r[train], months[train]).astype(np.float32) for v, r in task.residual.items()}
     folds = D.blocks_to_folds(land.lat, land.lon)
-    preds = {v: {} for v in fine}
+    preds = {v: {} for v in task.residual}
     epochs: dict[str, int] = {}
 
     def run(name: str, take_off: dict[str, np.ndarray] | None, keep_land: np.ndarray) -> dict[str, np.ndarray]:
-        """Train one network; return the test-year predictions of both temperatures at the land pixels."""
-        started = time.time()
-        goal = {v: residual[v] - (0 if take_off is None else take_off[v][months - 1]) for v in fine}
-        target = torch.from_numpy(
-            np.stack([on_grid(goal[v] / scale[v], mask) for v in fine], axis=1)
-        ).to(device)  # fmt: skip
-        keep = np.zeros(mask.shape, dtype=bool)
-        keep[mask] = keep_land
-        net, epochs[name] = fit(inputs, target, keep, train, val, squared_error, max_epochs=max_epochs)
-        out = predict(net, inputs, test)
-        log.info("temperature, %s: best epoch %d, %.0f s", name, epochs[name], time.time() - started)
-        back = {v: 0 if take_off is None else take_off[v][months[test] - 1] for v in fine}
-        return {v: base[v][test] + out[:, i][:, mask] * scale[v] + back[v] for i, v in enumerate(fine)}
+        (values,), epochs[name] = fit_temperature(
+            task, name, keep_land, [test], take_off, max_epochs=max_epochs
+        )  # fmt: skip
+        return values
 
-    every = np.ones(mask.sum(), dtype=bool)
+    every = np.ones(task.mask.sum(), dtype=bool)
     for method, take_off in (("U-Net", None), ("offset + U-Net", offsets)):
         for var, value in run(f"all pixels, {method}", take_off, every).items():
             preds[var][f"seen|{method}"] = value
-    for var in fine:
-        preds[var]["unseen|U-Net"] = np.empty((len(test), mask.sum()), dtype=np.float32)
+    for var in preds:
+        preds[var]["unseen|U-Net"] = np.empty((len(test), task.mask.sum()), dtype=np.float32)
     for k in range(D.FOLDS):
         held = folds == k
         for var, value in run(f"fold {k + 1} of {D.FOLDS}", None, ~held).items():
