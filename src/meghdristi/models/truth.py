@@ -58,7 +58,8 @@ def load_truth(start: str = "1981-01-01", end: str = "2025-12-31", variables: tu
         out = np.empty((len(dates), n_cells), dtype=np.float32)
         pos = 0
         for year in sorted(set(dates.year)):
-            block = ds[var].sel(time=slice(f"{year}-01-01", f"{year}-12-31")).values
+            first, last = dates[dates.year == year][[0, -1]]
+            block = ds[var].sel(time=slice(first, last)).values
             block = block[:, iy, ix]
             out[pos : pos + len(block)] = block
             pos += len(block)

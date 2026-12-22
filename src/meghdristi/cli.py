@@ -304,6 +304,32 @@ def eda_monsoon_cmd() -> None:
     typer.echo(str(write_report(run_monsoon())))
 
 
+@models_app.command("verify-recent")
+def verify_recent_cmd(
+    start: str = typer.Option("2025-08-01", help="First day to score."),
+    end: str = typer.Option(None, help="Last day to score (default: the newest archived)."),
+) -> None:
+    """Score the operational models on months they never saw; writes reports/verification.md."""
+    from meghdristi.evaluation.verify import write_report
+
+    typer.echo(str(write_report(start, end)))
+
+
+@pipeline_app.command("verify")
+def pipeline_verify_cmd(save: bool = typer.Option(False, help="Store the scores in the verification table.")) -> None:
+    """Compare the published forecasts whose days have passed with IMD's near-real-time observations."""
+    from meghdristi.evaluation.verify import run_published
+
+    result = run_published(do_save=save)
+    typer.echo(f"{result['issues']} issues, {len(result['rows'])} day/variable scores, {result['saved']} saved")
+    for r in result["rows"]:
+        typer.echo(
+            f"{r['valid_date']} {r['variable']:5s} day {r['lead']} {r['model_version']:24s} n={r['n']:5d} "
+            f"rmse={r['rmse']:.2f} bias={r['bias']:+.2f}"
+            + ("" if r["coverage"] is None else f" band={r['coverage']:.0%}")
+        )
+
+
 @data_app.command("gazetteer")
 def gazetteer_cmd(force: bool = typer.Option(False, help="Re-download.")) -> None:
     """Indian towns and villages from GeoNames (for place search)."""

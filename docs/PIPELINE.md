@@ -40,6 +40,17 @@ For leads 1-7 the job also writes `risk_heat` (on tmax), `risk_cold` (on tmin) a
 from the three quantiles and IMD's criteria (`src/meghdristi/risk.py`). `meghdristi models risk-backtest` scores them on
 held-out months (`reports/risk.md`).
 
+## Checking against observations
+
+After publishing, the job runs `meghdristi pipeline verify --save`. For every stored issue (kept 90 days), each day
+that has passed is compared with IMD's near-real-time grids, and one row per day, variable and lead goes into the
+`verification` table for MeghDristi and for raw ECMWF (`model_version = 'ecmwf_raw'`): number of cells, RMSE, bias
+and, for MeghDristi, how often the 80% band held. The step may fail without failing the job (IMD's server may be
+unreachable from the runner); unscored days are picked up on a later run. Without `--save` it only prints.
+
+`meghdristi models verify-recent` is the same question asked of the months after the training data, from the forecast
+archive (`reports/verification.md`).
+
 ## Known differences between training and running
 
 - No observation input at run time (IMD arrives days late); the research models used the newest observed anomaly.

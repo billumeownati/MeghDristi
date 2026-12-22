@@ -27,3 +27,8 @@ jobs:
         run: uv run --no-sync meghdristi pipeline forecast --publish
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Score past forecasts against IMD observations
+        continue-on-error: true  # the forecast is already live; IMD's server must not fail the job
+        run: uv run --no-sync meghdristi pipeline verify --save
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
