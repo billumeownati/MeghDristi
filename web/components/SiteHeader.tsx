@@ -10,6 +10,7 @@ const PAGES = [
   { id: "map", label: "Map", href: "/" },
   { id: "districts", label: "Districts", href: "/district" },
   { id: "climate", label: "Climate", href: "/climate" },
+  { id: "accuracy", label: "Accuracy", href: "/accuracy" },
   { id: "research", label: "Research", href: "/research" },
 ] as const;
 
@@ -58,7 +59,7 @@ export function SiteHeader({ active }: { active?: Section }) {
       </nav>
 
       <div className="ml-auto flex items-center gap-2">
-        <p className="hidden items-center gap-2 text-xs text-muted md:flex">
+        <p className="hidden items-center gap-2 whitespace-nowrap text-xs text-muted lg:flex">
           <span className="h-1.5 w-1.5 rounded-full bg-warn-ink" aria-hidden="true" />
           <span className="max-lg:hidden">Research forecast,</span> not an official warning
         </p>

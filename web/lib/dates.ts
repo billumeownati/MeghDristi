@@ -23,6 +23,13 @@ const ISSUE = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
 });
 
+const DAY_MONTH = fmt({ weekday: "short", day: "numeric", month: "short" });
+const MONTH_YEAR = fmt({ month: "long", year: "numeric" });
+
+/** "Tue, 22 Dec" */
+export const dayMonth = (d: Date) => DAY_MONTH.format(d);
+/** "August 2025" */
+export const monthYear = (d: Date) => MONTH_YEAR.format(d);
 export const weekdayShort = (d: Date) => WEEKDAY.format(d);
 export const dayNumber = (d: Date) => DAY.format(d);
 export const dateLong = (d: Date) => LONG.format(d);

@@ -251,7 +251,10 @@ export function PointPanel() {
               <>
                 <p>
                   <span className="font-semibold text-ink">Likely:</span> the real value should fall in this range about 8 days
-                  in 10. The shaded bar shows it, and the mark is our forecast.
+                  in 10. The shaded bar shows it, and the mark is our forecast.{" "}
+                  <Link href="/accuracy" className="font-medium text-link hover:underline">
+                    How accurate were we?
+                  </Link>
                 </p>
                 <p>
                   <span className="font-semibold text-ink">Before correction:</span> the forecast of the European weather centre

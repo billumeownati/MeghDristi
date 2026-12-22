@@ -158,7 +158,7 @@ function DesktopControls({ children }: { children?: ReactNode }) {
             </>
           )}
           {/* The header has no room for this below 768 px. */}
-          <p className="mt-2 text-xs text-muted md:hidden">Research forecast, not an official warning</p>
+          <p className="mt-2 text-xs text-muted lg:hidden">Research forecast, not an official warning</p>
         </aside>
         <div className="pointer-events-auto shrink-0">{children}</div>
       </div>

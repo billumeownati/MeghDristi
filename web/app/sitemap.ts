@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/`, changeFrequency: "daily" },
     { url: `${SITE}/research`, changeFrequency: "monthly" },
     { url: `${SITE}/climate`, changeFrequency: "monthly" },
+    { url: `${SITE}/accuracy`, changeFrequency: "daily" },
     { url: `${SITE}/district`, changeFrequency: "monthly" },
     ...districts.map((d) => ({ url: `${SITE}/district/${d.slug}`, changeFrequency: "daily" as const })),
   ];

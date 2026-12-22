@@ -25,6 +25,7 @@ import pandas as pd
 from meghdristi import risk
 from meghdristi.data import imd_realtime as rt
 from meghdristi.db import mock
+from meghdristi.evaluation import site_accuracy
 from meghdristi.models import rain_amount
 from meghdristi.models.operational import PRODUCT, TARGETS, OperationalModels
 
@@ -403,4 +404,6 @@ def write_report(start: str = FIRST_UNSEEN_DAY, end: str | None = None, out: Pat
     out = out or project_root() / "reports" / "verification.md"
     out.write_text(build_report(days[: last + 1], tables, len(models.lat)), encoding="utf-8")
     tables["scores"].to_csv(out.with_name("verification_scores.csv"), index=False, float_format="%.4f")
+    if out == project_root() / "reports" / "verification.md":
+        site_accuracy.write_past()  # the website's accuracy page shows the same numbers
     return out
