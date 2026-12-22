@@ -24,7 +24,7 @@ import { PointPanel } from "./PointPanel";
 setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
 // No third-party basemap on purpose: default web basemaps draw India's boundary differently from India's official
-// depiction (blueprint §5.3). We draw the outline and state lines ourselves from DataMeet's community data
+// depiction (blueprint §5.3). We draw the outline and state lines ourselves from Survey of India data
 // (public/data/india-boundaries.json, made by `meghdristi data web-boundaries`).
 const BLANK_STYLE: StyleSpecification = {
   version: 8,

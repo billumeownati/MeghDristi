@@ -31,6 +31,8 @@ COLUMNS = [
 CITY_MIN = 100_000
 TOWN_MIN = 10_000
 MAX_ALTERNATES = 16
+# GeoNames' romanisation where another spelling is the one in use; the GeoNames one stays searchable.
+SPELLINGS = {"Hugli": "Hooghly"}
 
 
 def fetch(force: bool = False) -> Path:
@@ -85,10 +87,11 @@ def parse(zip_path: Path) -> pd.DataFrame:
         )
     india = raw[raw["country"] == "IN"].copy()
     population = india["population"].fillna(0).astype(int)
+    source_names = india["asciiname"].fillna(india["name"]).astype(str).str.strip()
     out = pd.DataFrame(
         {
             "geoname_id": india["geonameid"].astype(int).to_numpy(),
-            "name": india["asciiname"].fillna(india["name"]).astype(str).str.strip().to_numpy(),
+            "name": source_names.replace(SPELLINGS).to_numpy(),
             "kind": [kind_for(p) for p in population],
             "population": population.to_numpy(),
             "lat": india["lat"].astype(float).round(5).to_numpy(),
@@ -96,7 +99,8 @@ def parse(zip_path: Path) -> pd.DataFrame:
         }
     )
     out["alt_names"] = [
-        ascii_alternates(alts, nm) for alts, nm in zip(india["alternatenames"].fillna(""), out["name"], strict=True)
+        ascii_alternates(alts if source == nm else f"{source},{alts}", nm)
+        for alts, source, nm in zip(india["alternatenames"].fillna(""), source_names, out["name"], strict=True)
     ]
     out = out[out["name"].str.len() > 0]
     return out.sort_values("geoname_id").reset_index(drop=True)

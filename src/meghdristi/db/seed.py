@@ -32,10 +32,11 @@ def _real_issue_count(conn: psycopg.Connection) -> int:
 def seed_geography(conn: psycopg.Connection, *, force: bool = False) -> dict[str, int]:
     """Replace states, districts, cells and places in one transaction.
 
-    Refuses when real (non-mock) forecasts exist, because reloading geography deletes everything that points at it.
+    Refuses when real (non-mock) forecasts exist unless forced. The reload empties everything that points at the
+    geography (district summaries and explanations); forecast issues and their grids are indexed by cell_id and stay.
     """
     if _real_issue_count(conn) and not force:
-        raise RuntimeError("real forecasts exist; reloading geography would delete them (pass force=True)")
+        raise RuntimeError("real forecasts exist; pass force=True to reload geography under them")
 
     states = geography.load_states()
     districts = geography.load_districts(states)

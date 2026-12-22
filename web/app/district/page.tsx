@@ -41,8 +41,8 @@ export default function DistrictsPage() {
       <main className="mx-auto max-w-3xl px-5 pb-20 pt-10">
         <h1 className="font-serif text-[34px] font-semibold leading-tight tracking-tight">Weather by district</h1>
         <p className="mb-6 mt-3 text-muted">
-          Seven days ahead for each district, from the same forecast as the map. Districts follow the 2011 census
-          boundaries.
+          Seven days ahead for each district, from the same forecast as the map. District boundaries are Survey of
+          India&apos;s, from the National Water Data Portal.
         </p>
         <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
           <List />

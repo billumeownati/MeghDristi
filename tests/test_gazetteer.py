@@ -129,3 +129,10 @@ def test_web_boundaries_cover_the_claimed_extent():
     assert west <= lon_min < 68.5 and 97.0 < lon_max <= east
     assert south <= lat_min < 7.5 and 36.5 < lat_max <= north
     assert sum(f["properties"]["kind"] == "state" for f in fc["features"]) == 36
+
+
+def test_parse_uses_the_spelling_in_use_and_keeps_the_old_one_searchable(tmp_path):
+    rows = [_row(1, "Hugli", 22.9, 88.39, 177_005, alts="Hooghly,Hooghly-Chinsura")]
+    df = gz.parse(_zip(tmp_path, rows))
+    assert df.loc[0, "name"] == "Hooghly"
+    assert df.loc[0, "alt_names"] == "Hugli Hooghly-Chinsura"

@@ -6,6 +6,7 @@ import { cache, Suspense } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { dateLong, dayNumber, issueLabel, leadDate, weekdayShort } from "@/lib/dates";
 import { loadDistrict, type DistrictDay } from "@/lib/district";
+import { MAX_CELL_KM } from "@/lib/place-data";
 import { LEVEL_LABEL, RISKS } from "@/lib/risk";
 
 const load = cache(loadDistrict); // the title and the page ask for the same district
@@ -15,6 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/district/[slug]">
   await connection();
   const d = await load(slug);
   if (!d) return { title: "District not found" };
+  if (d.cells === 0) return { title: `${d.name}, ${d.state}` };
   const title = `${d.name}, ${d.state}: 7-day forecast`;
   return {
     title,
@@ -47,6 +49,22 @@ async function Forecast({ params }: Pick<PageProps<"/district/[slug]">, "params"
   await connection();
   const d = await load(slug);
   if (!d) notFound();
+  if (d.cells === 0) {
+    return (
+      <>
+        <p className="text-sm text-muted">{d.state}</p>
+        <h1 className="mt-1 font-serif text-[34px] font-semibold leading-tight tracking-tight">{d.name}</h1>
+        <p className="mt-3 text-muted">
+          There is no forecast for this district: the forecast grid has no cell within {MAX_CELL_KM} km of it.
+        </p>
+        <p className="mt-6 text-sm font-medium">
+          <Link href="/district" className="text-accent hover:underline">
+            All districts →
+          </Link>
+        </p>
+      </>
+    );
+  }
   const map = `/?var=rain&lead=1&product=ml_p50&lat=${d.lat}&lon=${d.lon}`;
   return (
     <>

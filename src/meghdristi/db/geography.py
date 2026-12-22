@@ -97,41 +97,57 @@ def load_states() -> gpd.GeoDataFrame:
     """The 36 states and union territories. state_id is 1..36 in name order."""
     import geopandas as gpd
 
-    raw = gpd.read_file(data_dir("raw") / "boundaries" / "datameet" / "states" / "Admin2.shp").to_crs(4326)
-    raw = raw.sort_values("ST_NM").reset_index(drop=True)
+    from meghdristi.data.boundaries import STATE_NAMES, read_layer
+
+    raw = read_layer("states")
+    raw["name"] = raw["state_name"].replace(STATE_NAMES)
+    raw = raw.sort_values("name").reset_index(drop=True)
     return gpd.GeoDataFrame(
         {
             "state_id": np.arange(1, len(raw) + 1),
-            "slug": [slugify(n) for n in raw["ST_NM"]],
-            "name": raw["ST_NM"].to_numpy(),
+            "slug": [slugify(n) for n in raw["name"]],
+            "name": raw["name"].to_numpy(),
         },
         geometry=[as_multipolygon(g) for g in raw.geometry],
         crs=4326,
     )
 
 
+def district_ids(codes: pd.Series) -> np.ndarray:
+    """Local Government Directory codes as integers. Districts with no code of their own (999, shared by those in
+    Pakistan-administered Kashmir) are numbered from 1000 in the order given."""
+    ids = codes.astype(int).to_numpy().copy()
+    uncoded = ids == 999
+    ids[uncoded] = 1000 + np.arange(int(uncoded.sum()))
+    if len(set(ids)) != len(ids):
+        raise ValueError("district codes repeat")
+    return ids
+
+
 def load_districts(states: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    """The 641 census-2011 districts, each placed in a state of the (current) states layer by its inner point.
+    """Survey of India's districts, each in the state its record names.
 
     Slugs are "<district>-<state>" because district names repeat across states.
     """
     import geopandas as gpd
 
-    raw = gpd.read_file(data_dir("raw") / "boundaries" / "datameet" / "districts" / "2011_Dist.shp").to_crs(4326)
-    points = gpd.GeoDataFrame(geometry=raw.geometry.representative_point(), index=raw.index, crs=4326)
-    # An inner point can sit in open water between the islands of one district (Lakshadweep), hence the wide reach.
-    state_id = assign_polygon_id(points, states, "state_id", max_deg=1.0)
+    from meghdristi.data.boundaries import DISTRICT_NAMES, STATE_NAMES, read_layer
+
+    raw = read_layer("districts")
+    raw["name"] = raw["district"].str.strip().replace(DISTRICT_NAMES)
+    raw["state"] = raw["state_name"].replace(STATE_NAMES)
+    raw = raw.sort_values(["state", "name"]).reset_index(drop=True)
+    state_id = raw["state"].map(states.set_index("name")["state_id"])
     if state_id.isna().any():
-        raise ValueError(f"{int(state_id.isna().sum())} districts could not be placed in a state")
-    names = states.set_index("state_id")["name"]
-    state_names = state_id.map(names)
+        raise ValueError(f"districts in unknown states: {sorted(set(raw['state'][state_id.isna()]))}")
     return gpd.GeoDataFrame(
         {
-            "district_id": raw["censuscode"].astype(int).to_numpy(),
-            "slug": [slugify(f"{d}-{s}") for d, s in zip(raw["DISTRICT"], state_names, strict=True)],
-            "name": raw["DISTRICT"].to_numpy(),
+            "district_id": district_ids(raw["dtcode"]),
+            "slug": [slugify(f"{d}-{s}") for d, s in zip(raw["name"], raw["state"], strict=True)],
+            "name": raw["name"].to_numpy(),
             "state_id": state_id.astype(int).to_numpy(),
-            "census_state": raw["ST_NM"].to_numpy(),
+            # The column keeps its first name; it holds the state as the boundary file spells it.
+            "census_state": raw["state_name"].to_numpy(),
         },
         geometry=[as_multipolygon(g) for g in raw.geometry],
         crs=4326,
@@ -198,7 +214,7 @@ def build_places(
                 "kind": "district",
                 "state_id": districts["state_id"].to_numpy(),
                 "district_id": districts["district_id"].to_numpy(),
-                "source": "datameet-districts-2011",
+                "source": "soi-districts",
                 "lon": points.x.to_numpy(),
                 "lat": points.y.to_numpy(),
             }
@@ -212,7 +228,7 @@ def build_places(
                     "name": states["name"].to_numpy(),
                     "kind": "state",
                     "state_id": states["state_id"].to_numpy(),
-                    "source": "datameet-states",
+                    "source": "soi-states",
                     "lon": sp.x.to_numpy(),
                     "lat": sp.y.to_numpy(),
                 }

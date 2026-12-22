@@ -87,7 +87,7 @@ export function Legend({ meta, bare = false }: { meta: VariableMeta; bare?: bool
         <p className="mt-1.5 leading-snug">
           {bare && latest && !latest.isMock ? `Model ${latest.modelVersion}. ` : ""}
           {bare && risk ? `${RISKS[risk].criterion} ` : ""}
-          Boundaries: DataMeet community data (CC0, CC BY 2.5 India), not Survey of India data; for orientation only. Weather: ECMWF IFS open
+          Boundaries: Survey of India, via the National Water Data Portal; for orientation only. Weather: ECMWF IFS open
           data via{" "}
           <a href="https://open-meteo.com/" className="underline underline-offset-2 hover:text-ink" target="_blank" rel="noreferrer">
             Open-Meteo.com

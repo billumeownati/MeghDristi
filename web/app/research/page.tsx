@@ -684,7 +684,7 @@ export default function ResearchPage() {
               <p className="font-semibold text-ink">Data and credits</p>
               <p className="mt-2">
                 Observations: IMD gridded rainfall and temperature. Forecasts: ECMWF IFS, via Open-Meteo (CC BY 4.0, non-commercial use). Reanalysis: ERA5
-                and ERA5-Land from Copernicus. Boundaries: DataMeet community data, not an official Survey of India map. Place names: GeoNames (CC BY 4.0).
+                and ERA5-Land from Copernicus. Boundaries: Survey of India, via the National Water Data Portal. Place names: GeoNames (CC BY 4.0).
                 Terrain and land cover from public Google Earth Engine datasets.
               </p>
             </div>

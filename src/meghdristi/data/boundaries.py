@@ -1,75 +1,114 @@
-"""Administrative boundaries for India from the DataMeet community repository (github.com/datameet/maps).
+"""State and district boundaries of India: Survey of India data, from the National Water Data Portal.
 
-Stand-in until Survey of India data is available. The country outline follows India's official external
-boundary (including Aksai Chin, Pakistan-occupied Kashmir and the Shaksgam valley); see the dataset READMEs.
+https://nwdp.nwic.gov.in/dataset/state-boundary and /dataset/district-boundary (National Water Informatics Centre,
+Ministry of Jal Shakti). Every record names Survey of India as its source agency. The portal's copyright policy allows
+free reproduction when the source is acknowledged.
 
-Known limits, to state wherever the map is published:
-- Districts are Census 2011 (about 640); districts created since then (and Telangana, Ladakh as its own unit)
-  are missing, so district totals will not match today's ~780.
-- This is community-compiled data, not an official Survey of India release. Replace it with SoI data
-  (product OVSF/1M/7) for the public launch, as the 2021 Geospatial Data Guidelines require.
+Known limits, to state wherever district figures are used:
+- 733 districts. Some later splits are missing (Andhra Pradesh still has 13 districts, Ladakh 2).
+- The file has spelling mistakes; the plain ones are corrected here.
+- Some polygons are invalid as published and are repaired on reading.
 
-Attribution: DataMeet India community (https://github.com/datameet/maps).
+Attribution: Survey of India, via the National Water Data Portal.
 """
 
 from __future__ import annotations
 
 import logging
+import shutil
+import zipfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from meghdristi.config import data_dir
 from meghdristi.data import catalog
 from meghdristi.data.http import download
 
+if TYPE_CHECKING:
+    import geopandas as gpd
+
 log = logging.getLogger(__name__)
 
-BASE = "https://raw.githubusercontent.com/datameet/maps/master"
-LAYERS: dict[str, dict] = {
-    "country": {
-        "files": ["Country/india-composite.geojson"],
-        "licence": "CC0 (DataMeet india-composite; LSIB, Alhasan Systems, Natural Earth sources)",
+PORTAL = "https://nwdp.nwic.gov.in/dataset"
+SOURCE_AGENCY = "Survey of India (SOI)"
+LICENCE = "Survey of India data; National Water Data Portal copyright policy: free reuse with the source acknowledged"
+LAYERS: dict[str, dict[str, str]] = {
+    "states": {
+        "url": f"{PORTAL}/dd960900-34cc-4486-a95c-83200d2f2c7b/resource/f039e721-132c-4a24-9e5e-07af03064b4d"
+        "/download/state_nwic_geojson.zip",
+        "zip": "state/state_nwic_geojson.zip",
+        "member": "state_NWIC.GeoJSON",
     },
     "districts": {
-        "files": [f"Districts/Census_2011/2011_Dist.{e}" for e in ("shp", "shx", "dbf", "prj")],
-        "licence": "CC BY 2.5 India (DataMeet, Census of India 2011 districts)",
+        "url": f"{PORTAL}/6c1af675-1dec-4927-882c-c1ba9d73f76b/resource/8d9aa2e9-9806-4f26-a4ac-48ba21e9b96d"
+        "/download/district_nwic_geojson.zip",
+        "zip": "district/district_nwic_geojson.zip",
+        "member": "district_nwic.GeoJSON",
     },
-    "states": {
-        "files": [f"States/Admin2.{e}" for e in ("shp", "shx", "dbf", "prj", "cpg")],
-        "licence": "CC BY 4.0 (DataMeet maps repository default licence)",
-    },
+}
+STATE_NAMES = {
+    "Andaman & Nicobar Island": "Andaman & Nicobar",
+    "Arunanchal Pradesh": "Arunachal Pradesh",
+    "Dadra & Nagar Havelli and Daman & Diu": "Dadra and Nagar Haveli and Daman and Diu",
+}
+DISTRICT_NAMES = {
+    "24 Paraganas North": "North 24 Parganas",
+    "24 Paraganas South": "South 24 Parganas",
+    "Coochbehar": "Cooch Behar",
+    "Dinajpur Dakshin": "Dakshin Dinajpur",
+    "Dinajpur Uttar": "Uttar Dinajpur",
+    "Kushi Nagar": "Kushinagar",
+    "Lakshadweep District": "Lakshadweep",
+    "Medinipur East": "Purba Medinipur",
+    "Medinipur West": "Paschim Medinipur",
+    "Rudra Prayag": "Rudraprayag",
+    "Spsr Nellore": "Nellore",
+    "Udam Singh Nagar": "Udham Singh Nagar",
+    "Uttar Kashi": "Uttarkashi",
+    "Visakhapatanam": "Visakhapatnam",
 }
 
 
+def layer_path(layer: str) -> Path:
+    """Where the unpacked GeoJSON of a layer lives."""
+    spec = LAYERS[layer]
+    return data_dir("raw") / "boundaries" / "nwdp" / Path(spec["zip"]).parent / "unpacked" / spec["member"]
+
+
 def fetch_boundaries(force: bool = False) -> dict[str, Path]:
-    """Download all layers (idempotent) and return the main file of each layer."""
-    root = data_dir("raw") / "boundaries" / "datameet"
-    main: dict[str, Path] = {}
+    """Download and unpack both layers (idempotent) and return the GeoJSON of each."""
+    root = data_dir("raw") / "boundaries" / "nwdp"
+    out: dict[str, Path] = {}
     for layer, spec in LAYERS.items():
-        for rel in spec["files"]:
-            dest = root / layer / Path(rel).name
-            download(f"{BASE}/{rel}", dest, force=force)
-            catalog.record(
-                dest,
-                source_url=f"{BASE}/{rel}",
-                licence=spec["licence"],
-                version="datameet master",
-                note="stand-in for Survey of India boundaries",
-            )
-        main[layer] = root / layer / Path(spec["files"][0]).name
-    return main
+        archive = download(spec["url"], root / spec["zip"], force=force)
+        target = layer_path(layer)
+        if force or not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            # One expected member, copied to a path we chose: nothing else in the archive is written anywhere.
+            with zipfile.ZipFile(archive) as z, z.open(spec["member"]) as src, target.open("wb") as dst:
+                shutil.copyfileobj(src, dst)
+        catalog.record(archive, source_url=spec["url"], licence=LICENCE, note=f"Survey of India {layer}")
+        out[layer] = target
+    return out
+
+
+def read_layer(layer: str) -> gpd.GeoDataFrame:
+    """One layer in longitude/latitude with valid geometry. Refuses a file that is not Survey of India data."""
+    import geopandas as gpd
+    from shapely import make_valid
+
+    frame = gpd.read_file(layer_path(layer)).to_crs(4326)
+    agencies = set(frame["src_agency"])
+    if agencies != {SOURCE_AGENCY}:
+        raise ValueError(f"{layer}: expected only Survey of India records, found {sorted(map(str, agencies))}")
+    frame["geometry"] = [make_valid(g) for g in frame.geometry]
+    return frame
 
 
 def summarize(paths: dict[str, Path]) -> dict[str, dict]:
-    """Feature count, CRS and bounding box of each layer, for a quick sanity check."""
-    import geopandas as gpd
-
+    """Feature count and bounding box of each layer, for a quick sanity check."""
     out = {}
-    for layer, path in paths.items():
-        gdf = gpd.read_file(path)
-        out[layer] = {
-            "features": len(gdf),
-            "crs": str(gdf.crs),
-            "bbox": [round(float(v), 2) for v in gdf.total_bounds],
-            "columns": [c for c in gdf.columns if c != "geometry"][:8],
-        }
+    for layer in paths:
+        frame = read_layer(layer)
+        out[layer] = {"features": len(frame), "bbox": [round(float(v), 2) for v in frame.total_bounds]}
     return out

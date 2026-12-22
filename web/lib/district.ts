@@ -1,6 +1,7 @@
 // District pages: the live forecast averaged over the grid cells of one district.
 import { getSql } from "./db";
 import { MISSING } from "./forecast-data";
+import { MAX_CELL_KM } from "./place-data";
 
 export interface DistrictName {
   slug: string;
@@ -35,6 +36,7 @@ export interface DistrictDay {
 export interface District extends DistrictName {
   lat: number;
   lon: number;
+  /** Zero where the forecast grid has no cell on or near the district (island districts); there are no days then. */
   cells: number;
   issue: string;
   /** True when too little of the district has a MeghDristi temperature, so ECMWF's is shown from tomorrow on. */
@@ -89,35 +91,61 @@ export function summarise(layers: Layer[], cells: number): { days: DistrictDay[]
   return { days, rawTemperature };
 }
 
-/** The boundary file's filler for land with no census district: not a place to give a page. */
-const PLACEHOLDER = "Data Not Available";
-
 /** Every district with its state, ordered for the index page. Empty without a database. */
 export async function listDistricts(): Promise<DistrictName[]> {
   const sql = getSql();
   if (!sql) return [];
   const rows = await sql`
     select d.slug, d.name, s.name as state from districts d join states s on s.state_id = d.state_id
-    where d.name <> ${PLACEHOLDER}
     order by s.name, d.name`;
   return rows.map((r) => ({ slug: String(r.slug), name: String(r.name), state: String(r.state) }));
+}
+
+/** The district itself when no cell can stand for it; null when there is no such district or no live issue. */
+async function offGrid(slug: string): Promise<District | null> {
+  const sql = getSql();
+  if (!sql) return null;
+  const [d] = await sql`
+    select d.slug, d.name, s.name as state,
+           st_y(st_pointonsurface(d.geom)) as lat, st_x(st_pointonsurface(d.geom)) as lon,
+           exists (
+             select 1 from cells c
+             where c.district_id = d.district_id
+                or st_distancesphere(c.geom, st_pointonsurface(d.geom)) <= ${MAX_CELL_KM * 1000}
+           ) as covered
+    from districts d join states s on s.state_id = d.state_id
+    where d.slug = ${slug}`;
+  if (!d || d.covered) return null;
+  return {
+    slug: String(d.slug),
+    name: String(d.name),
+    state: String(d.state),
+    lat: Number(Number(d.lat).toFixed(4)),
+    lon: Number(Number(d.lon).toFixed(4)),
+    cells: 0,
+    issue: "",
+    rawTemperature: false,
+    days: [],
+  };
 }
 
 export async function loadDistrict(slug: string): Promise<District | null> {
   const sql = getSql();
   if (!sql || !/^[a-z0-9-]{1,80}$/.test(slug)) return null;
-  // A district too small to hold a cell centre uses the cell nearest to it.
+  // A district too small to hold a cell centre uses the cell nearest to it, if that is close enough to stand for it.
   const rows = await sql`
     with d as (
       select d.district_id, d.slug, d.name, s.name as state, st_pointonsurface(d.geom) as p
       from districts d join states s on s.state_id = d.state_id
-      where d.slug = ${slug} and d.name <> ${PLACEHOLDER}
+      where d.slug = ${slug}
     ),
     inside as (select c.cell_id from cells c, d where c.district_id = d.district_id),
     mine as (
       select cell_id from inside
       union all
-      (select c.cell_id from cells c, d where not exists (select 1 from inside) order by c.geom <-> d.p limit 1)
+      (select c.cell_id from cells c, d
+       where not exists (select 1 from inside) and st_distancesphere(c.geom, d.p) <= ${MAX_CELL_KM * 1000}
+       order by c.geom <-> d.p limit 1)
     )
     select d.slug, d.name, d.state, st_y(d.p) as lat, st_x(d.p) as lon, i.issued_at,
            (select count(*) from mine) as cells,
@@ -130,7 +158,7 @@ export async function loadDistrict(slug: string): Promise<District | null> {
     where g.variable in ('tmax', 'tmin', 'rain')
     group by d.slug, d.name, d.state, d.p, i.issued_at, g.variable, g.lead, g.product, g.scale, g."offset"`;
   const first = rows[0];
-  if (!first) return null;
+  if (!first) return offGrid(slug);
   const cells = Number(first.cells);
   const layers: Layer[] = rows.map((r) => ({
     variable: String(r.variable),
