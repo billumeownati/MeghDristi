@@ -1,6 +1,6 @@
 # Daily forecast pipeline
 
-`meghdristi pipeline forecast` (GitHub Actions workflow `forecast.yml`, 15:00 IST) does four things:
+`meghdristi pipeline forecast` (GitHub Actions workflow `forecast.yml`, about 04:47 IST) does four things:
 
 1. **Fetch** today's ECMWF IFS 0.25° forecast for every one of the 4,964 grid cells from Open-Meteo
    (`src/meghdristi/data/openmeteo_live.py`). Same model and the same hourly-to-daily rules as the training archive.
@@ -37,9 +37,9 @@ daily job needs neither).
 ## Known differences between training and running
 
 - No observation input at run time (IMD arrives days late); the research models used the newest observed anomaly.
-- Run-time lead 1 is the forecast for tomorrow from today's 00 UTC run; the archive's `previous_dayN` series is the same
-  idea but each hour comes from a run issued exactly N days earlier, so run-time forecasts are on average a few hours
-  older than their training counterparts.
+- Run-time lead 1 is the forecast for tomorrow from the 12 UTC run of the day before the issue (the job runs at
+  about 04:47 IST); the archive's `previous_dayN` series uses runs issued exactly N days before each hour, so run-time
+  forecasts are typically somewhat older (up to about half a day) than their training counterparts.
 - Trained on about 100 locations and 18 months of NWP; applied everywhere. See `reports/quantiles.md` (unseen
   locations) for what that costs.
 - Open-Meteo is a free, non-commercial service (CC BY 4.0); keep the credit on the site.

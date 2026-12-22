@@ -6,7 +6,7 @@ name: forecast
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 9 * * *" # 15:00 IST: the 00 UTC ECMWF run is on Open-Meteo by about 09:00 UTC
+    - cron: "17 23 * * *" # 04:47 IST (23:17 UTC the day before): uses the 12 UTC ECMWF run; off the hour to avoid queues
 
 concurrency:
   group: forecast
