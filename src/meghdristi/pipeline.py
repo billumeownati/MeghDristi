@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from meghdristi import risk
 from meghdristi.config import data_dir
 from meghdristi.data import openmeteo_live as live
 from meghdristi.db import mock
@@ -40,6 +41,7 @@ def build_grids(
 ) -> dict[tuple[str, int, str], np.ndarray]:
     """{(variable, lead, product): (cells,) in website units}. Day 0 of `dates` is the issue day."""
     grids: dict[tuple[str, int, str], np.ndarray] = {}
+    coastal = risk.coastal_mask(models.lat, models.lon)
     for lead in (TODAY, *LEADS):
         valid = dates[lead]
         today = {v: raw[v][:, lead] for v in live.VARIABLES}
@@ -52,6 +54,9 @@ def build_grids(
             q = models.predict(var, lead, valid, today)
             for i, tau in enumerate(sorted(PRODUCT)):
                 grids[(var, lead, PRODUCT[tau])] = q[i]
+        for hazard, (var, product) in risk.HAZARDS.items():
+            q = np.stack([grids[(var, lead, PRODUCT[tau])] for tau in sorted(PRODUCT)])
+            grids[(var, lead, product)] = risk.levels(hazard, q, models.climatology(var, valid), coastal)
     return grids
 
 
@@ -62,7 +67,9 @@ def check_grids(grids: dict[tuple[str, int, str], np.ndarray], n_cells: int) -> 
             raise RuntimeError(f"{var}/{lead}/{product}: wrong shape {arr.shape}")
         share = float(np.isfinite(arr).mean())
         floor = (
-            MIN_VALID_SHARE_ML_TEMPERATURE if product.startswith("ml_") and var in ("tmax", "tmin") else MIN_VALID_SHARE
+            MIN_VALID_SHARE_ML_TEMPERATURE
+            if product.startswith(("ml_", "risk_")) and var in ("tmax", "tmin")
+            else MIN_VALID_SHARE
         )
         if share < floor:
             raise RuntimeError(f"{var}/{lead}/{product}: only {share:.0%} of cells have a value")

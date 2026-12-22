@@ -65,6 +65,30 @@ def _predict(models: dict[float, object], x: pd.DataFrame) -> np.ndarray:
     return np.sort(np.stack([models[t].predict(x) for t in OP_TAUS]), axis=0)  # (3, rows), no crossing
 
 
+def fit_setup(su: ML.Setup, use_day: np.ndarray | None = None) -> tuple[dict[float, object], np.ndarray, int]:
+    """The quantile models and conformal shift (standardised units) for one variable and lead, plus the rows used.
+
+    `use_day` limits training to some days of the NWP calendar (the risk backtest holds the others out).
+    """
+    t = su.table
+    x = t.features[FEATURES]
+    ok = np.isfinite(t.z_obs) & np.isfinite(x["z_nwp"].to_numpy())
+    if use_day is not None:
+        ok &= use_day[t.day]
+    day_ids = np.unique(t.day[ok])
+    shift = np.zeros(len(OP_TAUS))
+    if su.variable in CALIBRATED:
+        cal_days = np.isin(t.day, day_ids[-CAL_DAYS:])
+        fit_days = np.isin(t.day, day_ids[: max(len(day_ids) - CAL_DAYS - su.lead - EMBARGO_DAYS, 0)])
+        fit, cal = np.flatnonzero(ok & fit_days), np.flatnonzero(ok & cal_days)
+        q_cal = _predict(_fit_quantiles(x.iloc[fit], t.z_obs[fit]), x.iloc[cal])
+        five = np.stack([q_cal[0], q_cal[0], q_cal[1], q_cal[2], q_cal[2]])  # P10 P10 P50 P90 P90 for the 80% band
+        s5 = conformal_shift(five, t.z_obs[cal])
+        shift = np.array([s5[0], s5[2], s5[4]])  # P10, P50 (=0), P90 from the central 80% interval
+    rows = np.flatnonzero(ok)
+    return _fit_quantiles(x.iloc[rows], t.z_obs[rows]), shift, int(len(rows))
+
+
 def train_operational(out: Path | None = None) -> Path:
     """Fit climatologies and all quantile models on every NWP month available and write the bundle."""
     from meghdristi.models.truth import load_truth
@@ -93,27 +117,13 @@ def train_operational(out: Path | None = None) -> Path:
     shifts: dict[str, dict[str, list[float]]] = {}
     rows_used: dict[str, int] = {}
     for su in ML.iter_setups(LEADS, TARGETS, WINDOW):
-        t = su.table
-        x = t.features[FEATURES]
-        ok = np.isfinite(t.z_obs) & np.isfinite(x["z_nwp"].to_numpy())
-        day_ids = np.unique(t.day[ok])
-        shift = np.zeros(len(OP_TAUS))
-        if su.variable in CALIBRATED:
-            cal_days = np.isin(t.day, day_ids[-CAL_DAYS:])
-            fit_days = np.isin(t.day, day_ids[: max(len(day_ids) - CAL_DAYS - su.lead - EMBARGO_DAYS, 0)])
-            fit, cal = np.flatnonzero(ok & fit_days), np.flatnonzero(ok & cal_days)
-            q_cal = _predict(_fit_quantiles(x.iloc[fit], t.z_obs[fit]), x.iloc[cal])
-            five = np.stack([q_cal[0], q_cal[0], q_cal[1], q_cal[2], q_cal[2]])  # P10 P10 P50 P90 P90 for the 80% band
-            s5 = conformal_shift(five, t.z_obs[cal])
-            shift = np.array([s5[0], s5[2], s5[4]])  # P10, P50 (=0), P90 from the central 80% interval
-        rows = np.flatnonzero(ok)
-        models = _fit_quantiles(x.iloc[rows], t.z_obs[rows])
+        models, shift, n_rows = fit_setup(su)
         boosters.setdefault(su.variable, {})[str(su.lead)] = {
             str(tau): m.model_to_string() for tau, m in models.items()
         }
         shifts.setdefault(su.variable, {})[str(su.lead)] = [float(v) for v in shift]
-        rows_used[f"{su.variable}/{su.lead}"] = int(len(rows))
-        log.info("%s lead %d: %d rows, shift %s", su.variable, su.lead, len(rows), np.round(shift, 3))
+        rows_used[f"{su.variable}/{su.lead}"] = n_rows
+        log.info("%s lead %d: %d rows, shift %s", su.variable, su.lead, n_rows, np.round(shift, 3))
 
     with gzip.open(out / "boosters.json.gz", "wt", encoding="utf-8", compresslevel=9) as f:
         json.dump(boosters, f, separators=(",", ":"))

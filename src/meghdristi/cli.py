@@ -241,6 +241,14 @@ def models_quantiles_cmd() -> None:
     typer.echo(str(write_quantile_report(scores, tests)))
 
 
+@models_app.command("risk-backtest")
+def models_risk_backtest_cmd() -> None:
+    """Score the heat-wave, cold-wave and heavy-rain risk levels on held-out months (reports/risk.md)."""
+    from meghdristi.models.risk_backtest import run_backtest, write_report
+
+    typer.echo(f"wrote {write_report(run_backtest())}")
+
+
 @models_app.command("train-operational")
 def models_train_operational_cmd() -> None:
     """Fit the models used by the daily forecast job and write models/operational/."""

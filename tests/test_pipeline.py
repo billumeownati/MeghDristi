@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from meghdristi import pipeline
+from meghdristi import pipeline, risk
 from meghdristi.config import project_root
 from meghdristi.data import openmeteo_live as live
 from meghdristi.db import mock
@@ -169,11 +169,17 @@ def test_today_is_published_as_raw_ecmwf_only():
     raw = {v: np.tile(np.arange(days, dtype=float), (n, 1)) for v in live.VARIABLES}
 
     class FakeModels:
+        lat, lon = np.full(n, 28.6), np.full(n, 77.2)
+
+        def climatology(self, var, date):
+            return np.full(n, 20.0)
+
         def predict(self, var, lead, valid, today):
             return np.stack([today[var] - 1, today[var], today[var] + 1])
 
     grids = pipeline.build_grids(dates, raw, FakeModels())
     assert {p for (_, lead, p) in grids if lead == pipeline.TODAY} == {"ecmwf_raw"}
+    assert {(v, p) for (v, lead, p) in grids if lead == 3 and p.startswith("risk_")} == set(risk.HAZARDS.values())
     assert {lead for (_, lead, _) in grids} == {0, *pipeline.LEADS}
     assert (grids[("tmax", 0, "ecmwf_raw")] == 0).all()
     assert (grids[("tmax", 3, "ml_p50")] == 3).all()
