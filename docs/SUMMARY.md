@@ -22,7 +22,7 @@ the northeast. Most of India has no local forecast history to correct this with.
 - **A public website** with a map, place search, a seven-day forecast with uncertainty, risk levels and a research
   page, usable on phones, in light and dark.
 - **Climate analysis**: trends in extreme rain 1951–2025, monsoon rainfall regions, and the El Niño and Indian Ocean
-  links.
+  links, humid heat since 1980, and a climate explorer that maps the trend in every grid cell.
 - **A downscaling study** for Northeast India and West Bengal, from 0.25° to 0.1° for temperature and against IMD for
   rain, including where the learned model adds nothing.
 
@@ -47,6 +47,7 @@ Every number below is in `reports/`.
 |---|---|
 | Why compare with bias-corrected ECMWF as well as raw? | Much of the raw error is a near-constant offset between grids. Removing it is easy, so it is the fair bar. |
 | How did you avoid leakage? | Rolling-origin tests with a 7-day gap; observations only up to the day before issue; whole 10° blocks held out for the unseen-place test. |
+| Did extreme rain increase? | The IMD grid says so for central India, and it is widely quoted. I found the whole rise is a step in the 1970s with no trend since, ERA5-Land does not show it, and a published study traces such a jump to the changing gauge network. So I report it as unconfirmed. |
 | Where does it lose? | For a place with its own long record, simple bias correction beats it on minimum temperature. Rain: the expected amount puts light rain on too many days and rarely reaches very heavy totals. |
 | Why show the mean for rain but the median for temperature? | Daily rain is mostly zero with a long tail, so the median ran 1.4 to 2.4 mm a day below the observed average. The mean model was picked on training data (against median and Tweedie), then confirmed on later months. It costs some average-error (MAE) to gain on bias and RMSE. |
 | Why LightGBM and not deep learning? | 18 months of forecasts at 100 places is small; trees do well there and are cheap to run daily. |
@@ -54,4 +55,4 @@ Every number below is in `reports/`.
 
 ## Not done yet
 
-A separate API service, a climate explorer, a U-Net downscaling model, and the other analyses that need ERA5.
+A separate API service, a U-Net downscaling model, and the other analyses that need ERA5.

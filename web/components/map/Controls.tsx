@@ -75,7 +75,7 @@ function useMapBehaviour() {
 
 function Banner({ isMock }: { isMock: boolean }) {
   return (
-    <div className="absolute inset-x-0 top-0 z-20 flex h-9 items-center justify-center gap-2.5 border-b border-line bg-surface/95 pl-3 pr-44 text-xs text-muted">
+    <div className="absolute inset-x-0 top-0 z-20 flex h-9 items-center justify-center gap-2.5 border-b border-line bg-surface/95 pl-3 pr-44 text-xs text-muted sm:pr-60">
       <span className="shrink-0 rounded border border-warn-ink/40 bg-warn-soft px-1.5 py-px text-[11px] font-medium text-warn-ink max-sm:hidden">
         {isMock ? "Placeholder" : "Experimental"}
       </span>
@@ -88,6 +88,9 @@ function Banner({ isMock }: { isMock: boolean }) {
       <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
         <Link href="/district" prefetch={false} className="rounded-full px-2 py-1 text-xs font-medium text-accent hover:underline">
           Districts
+        </Link>
+        <Link href="/climate" prefetch={false} className="rounded-full px-2 py-1 text-xs font-medium text-accent hover:underline max-sm:hidden">
+          Climate
         </Link>
         <Link href="/research" className="rounded-full px-2 py-1 text-xs font-medium text-accent hover:underline">
           Research
@@ -202,7 +205,13 @@ function DesktopControls({ loading, children }: { loading: boolean; children?: R
             </>
           )}
 
-          <Link href="/research" className="group mt-4 flex items-center justify-between border-t border-line pt-3 text-sm font-medium text-accent">
+          <Link href="/climate" prefetch={false} className="group mt-4 flex items-center justify-between border-t border-line pt-3 text-sm font-medium text-accent">
+            <span>How has the climate changed?</span>
+            <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
+              →
+            </span>
+          </Link>
+          <Link href="/research" className="group mt-2 flex items-center justify-between text-sm font-medium text-accent">
             <span>How good is it? Read the research</span>
             <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
               →

@@ -159,7 +159,7 @@ export default function ResearchPage() {
             <Figure3 value="25%" text="lower error in maximum temperature than raw ECMWF at day 3, at places the model was never trained on." />
             <Figure3 value="0.51" unit="vs 0.33" text="maximum-temperature skill at day 3: MeghDristi against ECMWF with a simple bias correction." />
             <Figure3 value="77–80%" text="of real values fall inside the 80% band after calibration, on days 1 to 7. Before it, 67–72%." />
-            <Figure3 value="+18.6" unit="/ decade" text="days with 150 mm or more of rain, summed over central India, 1951–2025." />
+            <Figure3 value="+0.11" unit="°C / decade" text="warm-season wet-bulb temperature, a measure of humid heat, across lowland India, 1980–2025." />
           </div>
 
           <nav aria-label="Contents" className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -433,16 +433,27 @@ export default function ResearchPage() {
         </Section>
 
         {/* 5 */}
-        <Section id="trends" n={5} title="Seasonal totals barely move. The heavy tail does, in some regions.">
+        <Section id="trends" n={5} title="Seasonal totals barely move. Whether downpours have grown is unsettled.">
           <Prose>
             <p>
               The same IMD data, 1951 to 2025, can also say what has happened to rainfall. The tests allow for year-to-year memory in the series
               (Hamed and Rao&apos;s modified Mann-Kendall test), estimate the slope with Theil and Sen&apos;s method, and control the share of false
-              discoveries across thousands of cells (Benjamini-Hochberg, 10%), so a map full of dots is not just noise.
+              discoveries across thousands of cells (Benjamini-Hochberg, 10%), so a map full of dots is not just noise. The{" "}
+              <Link href="/climate" className="text-accent underline">
+                climate explorer
+              </Link>{" "}
+              shows these trends, and those in temperature and humid heat, cell by cell.
             </p>
             <p>
               Monsoon totals change little in most regions, a few millimetres a decade. The northeast is the exception, drier by about 22 mm a
-              decade, just short of significance. Days of very heavy rain are another story.
+              decade, just short of significance. Days of very heavy rain are harder to read.
+            </p>
+            <p>
+              In IMD&apos;s grid they rise sharply in central India (Figure 6), as has been widely reported. But the whole rise is a step in the
+              1970s: from 1981 there is no trend. The ERA5-Land reanalysis, which does not depend on India&apos;s changing gauge network, shows no
+              rise either; over 1951–2025 it shows a fall. Lin and Huybers (2019) found that changes in which gauges report can produce just such a
+              jump. Reanalysis rain is not the truth, especially before satellites, so the question is open, but the rise should not be quoted as
+              established.
             </p>
           </Prose>
 
@@ -450,7 +461,7 @@ export default function ResearchPage() {
             <Fig
               n="Figure 6"
               title="Central India: days with 150 mm or more, summed over the region"
-              note="Box 18–28° N, 74.5–86.5° E, an approximation of the domain in Roxy et al. (2017). The trend is +18.6 days a decade (p < 0.001) with a change point in 1981. *2021 to 2025 only."
+              note="Box 18–28° N, 74.5–86.5° E, an approximation of the domain in Roxy et al. (2017). The slope is +18.6 days a decade over 1951–2025, with a change point in 1981; from 1981 it is −3, no trend. *2021 to 2025 only."
             >
               <Columns
                 label="Days with at least 150 mm of rain per year in central India, by decade"
@@ -462,7 +473,7 @@ export default function ResearchPage() {
             <Fig
               n="Figure 7"
               title="Has the 50-year one-day downpour got heavier?"
-              note="Ratio of the 50-year return level of the wettest day of the year, 1991–2025 against 1951–1990, from a pooled extreme-value fit; bars are 95% intervals. Blue means heavier, orange lighter."
+              note="Ratio of the 50-year return level of the wettest day of the year, 1991–2025 against 1951–1990, from a pooled extreme-value fit; bars are 95% intervals. Blue means heavier, orange lighter. It rests on the same gauge grid as Figure 6."
             >
               <IntervalDots
                 label="Ratio of 50-year one-day rainfall return levels, recent against earlier period, by region"
@@ -502,9 +513,9 @@ export default function ResearchPage() {
           <div className="mt-10 max-w-[44rem]">
             <Aside tone="warn" title="Read with care">
               <p>
-                Grids built from a changing station network can show steps that are not weather. The central-India change point of 1981 and the
-                temperature steps of 1998–99 have not been separated from changes in the observing system, and the ERA5 cross-check for rain is still to
-                do. The numbers here are what IMD&apos;s product says, not a finished attribution.
+                Grids built from a changing station network can show steps that are not weather. A cross-check against ERA5-Land does not support the
+                rise in central India&apos;s heavy-rain days, and the temperature steps of 1998–99 have not been separated from changes in the
+                observing system. The numbers here are what IMD&apos;s product says, not a finished attribution.
               </p>
             </Aside>
           </div>

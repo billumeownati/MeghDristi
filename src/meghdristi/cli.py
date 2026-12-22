@@ -128,6 +128,14 @@ def boundaries_cmd() -> None:
     typer.echo(json.dumps(summarize(fetch_boundaries()), indent=2))
 
 
+@data_app.command("heat-fields")
+def heat_fields_cmd() -> None:
+    """Yearly humid-heat and rain figures from ERA5-Land, 1951-2025, via Earth Engine (resumable)."""
+    from meghdristi.data.gee_heat import fetch_all
+
+    fetch_all()
+
+
 @data_app.command("static-features")
 def static_features_cmd(
     groups: str = typer.Option("", help="Comma list of dem,slope,tpi,landcover,built,modis (default all)."),
@@ -329,6 +337,14 @@ def eda_trends_cmd() -> None:
     from meghdristi.stats.trends_report import run_trends, write_report
 
     typer.echo(str(write_report(run_trends())))
+
+
+@eda_app.command("climate")
+def eda_climate_cmd() -> None:
+    """Humid heat, the IMD heavy-rain step against ERA5-Land, and the climate explorer's data."""
+    from meghdristi.stats.climate import run
+
+    typer.echo(str(run()))
 
 
 @eda_app.command("monsoon")

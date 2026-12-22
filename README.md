@@ -44,8 +44,10 @@ ERA5 temperature 5–10% closer to the finer ERA5-Land than a fitted lapse rate,
 measurement. For rain it matches IMD 14% better than ERA5 on RMSE only by smoothing away heavy rain
 ([what that means](reports/downscaling_notes.md)).
 
-**6. Climate.** Days with 150 mm of rain or more, added up over central India's grid cells, rose by about 19 a decade from
-1951 to 2025, mostly as a step around 1981. El Niño and the Indian Ocean Dipole together explain about 35% of the year-to-year swing in
+**6. Climate.** Across lowland India the warm-season wet-bulb temperature, a measure of humid heat, rose 0.11 °C a decade
+from 1980 to 2025 (ERA5-Land). The widely reported rise in central India's very heavy rain appears in IMD's gauge grid only
+as a step in the 1970s, with no trend since 1981, and ERA5-Land does not show it, so it is
+[not safe to quote](reports/climate_notes.md). El Niño and the Indian Ocean Dipole together explain about 35% of the year-to-year swing in
 monsoon rain, and these data do not show a lasting weakening of the El Niño link.
 
 ### Where it falls short
@@ -71,6 +73,7 @@ Full tables and caveats: [reports/](reports/).
 - Search for a town, district or state, or use your location. Links can be shared.
 - A page for every district with its seven days and any risk in it.
 - A research page with the skill, calibration, trend and monsoon results.
+- A climate explorer: the trend in rainfall, temperature and humid heat for every grid cell, with the all-India series.
 
 ## How it works
 
@@ -128,6 +131,7 @@ downloads. The order:
 | Land and places | `data boundaries`, `data static-features`, `data cube`, `data gazetteer` |
 | Past forecasts | `data locations`, `data openmeteo` |
 | Analysis | `qc imd`, `eda imd`, `eda trends`, `eda monsoon` |
+| Humid heat and rain cross-check | `data heat-fields`, `eda climate` |
 | Downscaling study | `data downscale-fields`, `models downscale` |
 | Models and evaluation | `models baselines`, `models quantiles`, `models explain`, `models risk-backtest`, `models verify-recent`, `models train-operational` |
 | Database and daily job | `db migrate`, `db seed`, `pipeline forecast --publish`, `pipeline verify` |

@@ -4,6 +4,9 @@ Tables and maps are in `trends_imd.md`. Question: are extreme-rainfall days beco
 where? Humid-heat days, the other half of RQ1, are **not done**: they need humidity, and the ERA5 downloads that
 carry it are still queued at Copernicus.
 
+**Correction, 2026-12-22:** finding 1 below does not survive a cross-check. The rise is a step in the 1970s, there is no
+trend since 1981, and ERA5-Land does not show it. See `climate_notes.md`.
+
 ## Findings
 
 1. **Heavy rain has increased in central and peninsular India, but as a step, not a steady climb.** Days at or above
