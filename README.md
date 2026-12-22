@@ -39,7 +39,12 @@ evaluation year.
 **4. Cold waves.** One day ahead the risk level caught 65% of events with 43% false alarms, against 15% and 49% for raw
 ECMWF (held-out months).
 
-**5. Climate.** Days with 150 mm of rain or more, added up over central India's grid cells, rose by about 19 a decade from
+**5. Downscaling (Northeast India and West Bengal, research only).** At places left out of training, LightGBM brings
+ERA5 temperature 5–10% closer to the finer ERA5-Land than a fitted lapse rate, which is a model's output and not a
+measurement. For rain it matches IMD 14% better than ERA5 on RMSE only by smoothing away heavy rain
+([what that means](reports/downscaling_notes.md)).
+
+**6. Climate.** Days with 150 mm of rain or more, added up over central India's grid cells, rose by about 19 a decade from
 1951 to 2025, mostly as a step around 1981. El Niño and the Indian Ocean Dipole together explain about 35% of the year-to-year swing in
 monsoon rain, and these data do not show a lasting weakening of the El Niño link.
 
@@ -123,6 +128,7 @@ downloads. The order:
 | Land and places | `data boundaries`, `data static-features`, `data cube`, `data gazetteer` |
 | Past forecasts | `data locations`, `data openmeteo` |
 | Analysis | `qc imd`, `eda imd`, `eda trends`, `eda monsoon` |
+| Downscaling study | `data downscale-fields`, `models downscale` |
 | Models and evaluation | `models baselines`, `models quantiles`, `models explain`, `models risk-backtest`, `models verify-recent`, `models train-operational` |
 | Database and daily job | `db migrate`, `db seed`, `pipeline forecast --publish`, `pipeline verify` |
 
@@ -146,7 +152,8 @@ committed.
 - ECMWF forecasts through [Open-Meteo](https://open-meteo.com) (CC BY 4.0, non-commercial use).
 - Niño-3.4 and Dipole Mode Index from NOAA PSL.
 - Terrain and land cover from public Google Earth Engine datasets.
-- Boundaries from DataMeet, a community dataset, **not** an official Survey of India map.
+- State and district boundaries: Survey of India, through the
+  [National Water Data Portal](https://nwdp.nwic.gov.in/dataset/district-boundary).
 - Place names from [GeoNames](https://www.geonames.org) (CC BY 4.0).
 
 ## Licence

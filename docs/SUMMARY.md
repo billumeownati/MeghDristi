@@ -23,6 +23,8 @@ the northeast. Most of India has no local forecast history to correct this with.
   page, usable on phones, in light and dark.
 - **Climate analysis**: trends in extreme rain 1951–2025, monsoon rainfall regions, and the El Niño and Indian Ocean
   links.
+- **A downscaling study** for Northeast India and West Bengal, from 0.25° to 0.1° for temperature and against IMD for
+  rain, including where the learned model adds nothing.
 
 ## Resume bullets
 
@@ -48,8 +50,8 @@ Every number below is in `reports/`.
 | Where does it lose? | For a place with its own long record, simple bias correction beats it on minimum temperature. Rain: the expected amount puts light rain on too many days and rarely reaches very heavy totals. |
 | Why show the mean for rain but the median for temperature? | Daily rain is mostly zero with a long tail, so the median ran 1.4 to 2.4 mm a day below the observed average. The mean model was picked on training data (against median and Tweedie), then confirmed on later months. It costs some average-error (MAE) to gain on bias and RMSE. |
 | Why LightGBM and not deep learning? | 18 months of forecasts at 100 places is small; trees do well there and are cheap to run daily. |
-| What would you do next? | A better rain model, more forecast history, ensemble inputs, and terrain-aware downscaling. |
+| What would you do next? | A better rain model, more forecast history, ensemble inputs, and a U-Net for downscaling. |
 
 ## Not done yet
 
-Downscaling to a finer grid, a separate API service, a climate explorer, and analyses that need ERA5.
+A separate API service, a climate explorer, a U-Net downscaling model, and the other analyses that need ERA5.

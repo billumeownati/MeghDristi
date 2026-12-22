@@ -48,6 +48,14 @@ def imd_cmd(
     typer.echo(f"{len(paths)} yearly files in data/interim/imd/{var}/")
 
 
+@data_app.command("downscale-fields")
+def data_downscale_fields_cmd() -> None:
+    """Fetch the coarse and fine reanalysis fields for the downscaling study from Earth Engine (2001-2019)."""
+    from meghdristi.data.gee_downscale import fetch_all
+
+    fetch_all()
+
+
 @data_app.command("cells")
 def cells_cmd(year: int = typer.Option(2023, help="IMD rainfall year used to derive the land mask.")) -> None:
     """Export the IMD land-cell list to web/data/cells.json (needs `data imd rain` for that year)."""
@@ -112,7 +120,7 @@ def era5_cmd(
 
 @data_app.command("boundaries")
 def boundaries_cmd() -> None:
-    """India country, state and district boundaries from DataMeet (stand-in for Survey of India data)."""
+    """Survey of India state and district boundaries, from the National Water Data Portal."""
     import json
 
     from meghdristi.data.boundaries import fetch_boundaries, summarize
@@ -199,7 +207,7 @@ def db_status_cmd() -> None:
 @db_app.command("seed")
 def db_seed_cmd(
     only: str = typer.Option("", help="geography, places or mock (default geography and mock)."),
-    force: bool = typer.Option(False, help="Reload geography even though real forecasts exist (deletes them)."),
+    force: bool = typer.Option(False, help="Reload geography although real forecasts exist (their grids are kept)."),
 ) -> None:
     """Load states, districts, cells and places, then the placeholder forecast the website shows until models exist."""
     from meghdristi.db.seed import seed_geography, seed_mock, seed_places
@@ -274,6 +282,14 @@ def models_train_rain_amount_cmd() -> None:
     from meghdristi.models.rain_amount import train
 
     typer.echo(str(train()))
+
+
+@models_app.command("downscale")
+def models_downscale_cmd() -> None:
+    """Downscale ERA5 over Northeast India and West Bengal and score it (reports/downscaling.md)."""
+    from meghdristi.models.downscale_report import run
+
+    typer.echo(str(run()))
 
 
 @models_app.command("explain")
