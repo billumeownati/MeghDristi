@@ -19,6 +19,8 @@ show that either is right on the ground.
 | monthly pixel offset | +0.38 | 0.80 | 1.02 | 1.12 | 0.96 | 0.97 |
 | LightGBM | +0.34 | 0.74 | 0.96 | 1.05 | 0.74 | 0.93 |
 | offset + LightGBM | +0.35 | 0.70 | 0.90 | 0.96 | 0.97 | 0.97 |
+| U-Net | +0.19 | 0.56 | 0.74 | 0.89 | 0.94 | 0.97 |
+| offset + U-Net | +0.17 | 0.57 | 0.75 | 0.91 | 0.97 | 0.97 |
 
 ### At places left out
 
@@ -28,6 +30,7 @@ show that either is right on the ground.
 | fixed lapse rate | +1.38 | 1.71 | 2.09 | 2.17 | 1.63 | 0.61 |
 | fitted lapse rate | +0.38 | 1.06 | 1.40 | 1.53 | 0.50 | 0.67 |
 | LightGBM | +0.31 | 0.94 | 1.26 | 1.42 | 0.55 | 0.67 |
+| U-Net | +1.13 | 1.54 | 2.15 | 1.99 | 0.76 | 0.86 |
 
 ## Minimum temperature: ERA5 to ERA5-Land, degC
 
@@ -41,6 +44,8 @@ show that either is right on the ground.
 | monthly pixel offset | +0.31 | 0.69 | 0.91 | 1.31 | 0.94 | 0.96 |
 | LightGBM | +0.28 | 0.67 | 0.90 | 1.37 | 0.74 | 0.92 |
 | offset + LightGBM | +0.29 | 0.62 | 0.84 | 1.30 | 0.94 | 0.96 |
+| U-Net | +0.12 | 0.50 | 0.68 | 1.04 | 0.93 | 0.97 |
+| offset + U-Net | +0.19 | 0.54 | 0.74 | 1.15 | 0.95 | 0.96 |
 
 ### At places left out
 
@@ -50,6 +55,7 @@ show that either is right on the ground.
 | fixed lapse rate | +0.72 | 1.33 | 1.70 | 1.77 | 1.73 | 0.62 |
 | fitted lapse rate | +0.31 | 0.93 | 1.26 | 1.58 | 0.55 | 0.71 |
 | LightGBM | +0.25 | 0.86 | 1.20 | 1.62 | 0.57 | 0.69 |
+| U-Net | +0.65 | 1.09 | 1.55 | 2.15 | 0.78 | 0.87 |
 
 The fine pattern is each pixel minus the mean of the 55 km around it. Variance 1 means as much
 detail as ERA5-Land has; correlation says whether the detail is in the right places.
@@ -64,6 +70,7 @@ Maximum temperature.
 | fixed lapse rate | 1.60 | 2.05 | 2.53 | 2.63 |
 | fitted lapse rate | 1.00 | 1.29 | 1.80 | 1.84 |
 | LightGBM | 0.86 | 1.15 | 1.73 | 1.62 |
+| U-Net | 1.95 | 2.31 | 2.43 | 2.10 |
 
 Minimum temperature.
 
@@ -73,6 +80,7 @@ Minimum temperature.
 | fixed lapse rate | 1.24 | 1.46 | 2.23 | 2.27 |
 | fitted lapse rate | 0.93 | 1.04 | 1.64 | 1.69 |
 | LightGBM | 0.80 | 0.96 | 1.67 | 1.65 |
+| U-Net | 1.06 | 1.24 | 1.78 | 2.38 |
 
 ## Rain: ERA5 to IMD observations, 0.25 degree
 
@@ -87,6 +95,8 @@ days (above the observed 95th percentile), as a share of the observed amount.
 | quantile mapping | -0.25 | 5.71 | 14.46 | 0.52 | 0.30 | 0.15 | 0.95 | 0.93 |
 | LightGBM | -0.53 | 5.16 | 12.05 | 0.56 | 0.28 | 0.06 | 0.12 | 0.06 |
 | LightGBM + quantile mapping | -0.55 | 5.39 | 13.78 | 0.54 | 0.31 | 0.15 | 0.86 | 0.84 |
+| U-Net | -0.72 | 4.76 | 11.42 | 0.59 | 0.32 | 0.15 | 0.30 | 0.20 |
+| U-Net + quantile mapping | -0.57 | 5.00 | 12.76 | 0.56 | 0.34 | 0.19 | 0.85 | 0.84 |
 
 ### At places left out
 
@@ -94,6 +104,7 @@ days (above the observed 95th percentile), as a share of the observed amount.
 |---|---|---|---|---|---|---|---|---|
 | ERA5 | +1.12 | 6.22 | 14.02 | 0.54 | 0.29 | 0.13 | 0.78 | 0.83 |
 | LightGBM | -0.42 | 5.36 | 12.59 | 0.55 | 0.28 | 0.03 | 0.08 | 0.09 |
+| U-Net | +0.38 | 5.61 | 12.43 | 0.54 | 0.32 | 0.04 | 0.11 | 0.15 |
 
 ## LightGBM against the best simple method
 
@@ -107,5 +118,20 @@ Share by which RMSE falls, with a 95% interval from resampling 14-day blocks. Be
 | tmin | places left out | LightGBM | fitted lapse rate | +5.0% | +4.3% to +5.7% |
 | rain | places with a known past | LightGBM | ERA5 | +14.1% | +10.8% to +16.9% |
 | rain | places left out | LightGBM | ERA5 | +10.2% | +6.9% to +13.3% |
+
+## U-Net against LightGBM
+
+Share by which the U-Net lowers RMSE below the matching LightGBM method (same target, same data),
+with a 95% interval from resampling 14-day blocks. Below zero: worse. One seed per network.
+
+| Variable | Setting | U-Net method | Compared with | RMSE gain | 95% interval |
+|---|---|---|---|---|---|
+| tmax | places with a known past | offset + U-Net | offset + LightGBM | +16.1% | +13.9% to +18.3% |
+| tmax | places left out | U-Net | LightGBM | -70.8% | -73.9% to -67.6% |
+| tmin | places with a known past | offset + U-Net | offset + LightGBM | +12.3% | +10.9% to +13.7% |
+| tmin | places left out | U-Net | LightGBM | -29.8% | -31.1% to -28.4% |
+| rain | places with a known past | U-Net | LightGBM | +5.2% | +3.6% to +6.7% |
+| rain | places with a known past | U-Net + quantile mapping | LightGBM + quantile mapping | +7.4% | +5.0% to +9.5% |
+| rain | places left out | U-Net | LightGBM | +1.3% | +0.3% to +2.2% |
 
 ![Downscaled maximum temperature on 2019-05-01](downscaling_maps.png)

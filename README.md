@@ -39,10 +39,10 @@ evaluation year.
 **4. Cold waves.** One day ahead the risk level caught 65% of events with 43% false alarms, against 15% and 49% for raw
 ECMWF (held-out months).
 
-**5. Downscaling (Northeast India and West Bengal, research only).** At places left out of training, LightGBM brings
-ERA5 temperature 5–10% closer to the finer ERA5-Land than a fitted lapse rate, which is a model's output and not a
-measurement. For rain it matches IMD 14% better than ERA5 on RMSE only by smoothing away heavy rain
-([what that means](reports/downscaling_notes.md)).
+**5. Downscaling (Northeast India and West Bengal, research only).** Where past data exists, a U-Net brings ERA5
+temperature 12–16% closer to the finer ERA5-Land than LightGBM does, and for rain it is 9% better than ERA5 against IMD
+while keeping heavy rain. At places left out of training it fails on temperature, 30–71% worse than LightGBM.
+ERA5-Land is a model's output, not a measurement ([details](reports/downscaling_notes.md)).
 
 **6. Climate.** Across lowland India the warm-season wet-bulb temperature, a measure of humid heat, rose 0.11 °C a decade
 from 1980 to 2025 (ERA5-Land). The widely reported rise in central India's very heavy rain appears in IMD's gauge grid only
@@ -100,7 +100,7 @@ flowchart LR
 |---|---|
 | Data and features | Python 3.12, xarray, Zarr, pandas, GeoPandas, Google Earth Engine |
 | Statistics | Hamed–Rao Mann–Kendall with false-discovery control, extreme-value fits, EOFs, k-means, block bootstrap, Diebold–Mariano |
-| Models | LightGBM quantile regression, ridge and climatology baselines, conformal calibration |
+| Models | LightGBM quantile regression, ridge and climatology baselines, conformal calibration, a PyTorch U-Net for downscaling |
 | Website | Next.js, React, TypeScript, Tailwind, MapLibre GL, Neon Postgres, Vercel |
 | Operations | GitHub Actions (tests and the daily forecast), uv, Ruff, pytest |
 
@@ -132,7 +132,7 @@ downloads. The order:
 | Past forecasts | `data locations`, `data openmeteo` |
 | Analysis | `qc imd`, `eda imd`, `eda trends`, `eda monsoon` |
 | Humid heat and rain cross-check | `data heat-fields`, `eda climate` |
-| Downscaling study | `data downscale-fields`, `models downscale` |
+| Downscaling study | `data downscale-fields`, `models unet` (needs a GPU; `uv sync` with `--extra dl`), `models downscale` |
 | Models and evaluation | `models baselines`, `models quantiles`, `models explain`, `models risk-backtest`, `models verify-recent`, `models train-operational` |
 | Database and daily job | `db migrate`, `db seed`, `pipeline forecast --publish`, `pipeline verify` |
 

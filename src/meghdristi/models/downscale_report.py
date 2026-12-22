@@ -61,17 +61,49 @@ def fine_detail(pred: np.ndarray, truth: np.ndarray, mask: np.ndarray, every: in
 def gain(variable: str, setting: str, methods: dict[str, np.ndarray], truth: np.ndarray) -> tuple:
     """The learned method against the best one without learning (by RMSE)."""
     ours = "offset + LightGBM" if "offset + LightGBM" in methods else "LightGBM"
-    others = {m: errors(p, truth)["rmse"] for m, p in methods.items() if "LightGBM" not in m}
+    others = {m: errors(p, truth)["rmse"] for m, p in methods.items() if "LightGBM" not in m and "U-Net" not in m}
     ref = min(others, key=others.get)
     return (variable, setting, ours, ref, *skill_interval(methods[ours], methods[ref], truth))
 
 
-def temperature_scores(t: D.Temperature, region: D.Region, var: str) -> tuple[pd.DataFrame, pd.DataFrame, list]:
+# The U-Net method to set against each LightGBM one, fixed before looking at scores: both learn the same thing.
+PAIRS = (
+    ("offset + U-Net", "offset + LightGBM"), ("U-Net", "LightGBM"),
+    ("U-Net + quantile mapping", "LightGBM + quantile mapping"),
+)  # fmt: skip
+
+
+def add_unet(preds: dict[str, dict[str, np.ndarray]], name: str, shape: tuple[int, int]) -> bool:
+    """Add the saved U-Net predictions of `models unet` to `preds`, if there are any."""
+    path = D.cache_path(name)
+    if not path.exists():
+        return False
+    with np.load(path) as saved:
+        for key in saved.files:
+            setting, method = key.split("|")
+            if saved[key].shape != shape:
+                raise ValueError(f"{path.name}: {key} has shape {saved[key].shape}, expected {shape}")
+            preds[setting][method] = saved[key]
+    return True
+
+
+def against_lightgbm(variable: str, setting: str, methods: dict[str, np.ndarray], truth: np.ndarray) -> list[tuple]:
+    """RMSE gain of the U-Net over the matching LightGBM method, for each pair present."""
+    rows = []
+    for ours, ref in PAIRS:
+        if ours in methods and ref in methods:
+            if ours == "U-Net" and "offset + U-Net" in methods:
+                continue  # at places with a known past the offset versions are the ones to compare
+            rows.append((variable, setting, ours, ref, *skill_interval(methods[ours], methods[ref], truth)))
+    return rows
+
+
+def temperature_scores(t: D.Temperature, region: D.Region, var: str) -> tuple[pd.DataFrame, pd.DataFrame, list, list]:
     truth = t.fine[t.test]
     train = t.fine[D.period(region.dates, D.TRAIN)]
     limit = np.quantile(train, 0.95 if var == "tmax" else 0.05, axis=0)
     extreme = truth > limit if var == "tmax" else truth < limit
-    rows, bands, gains = [], [], []
+    rows, bands, gains, versus = [], [], [], []
     for setting, methods in t.preds.items():
         for method, pred in methods.items():
             ratio, corr = fine_detail(pred, truth, t.mask)
@@ -84,10 +116,11 @@ def temperature_scores(t: D.Temperature, region: D.Region, var: str) -> tuple[pd
                     bands.append({"variable": var, "setting": setting, "method": method, "band": label,
                                   "pixels": int(here.sum()), **errors(pred[:, here], truth[:, here])})  # fmt: skip
         gains.append(gain(var, setting, methods, truth))
-    return pd.DataFrame(rows), pd.DataFrame(bands), gains
+        versus += against_lightgbm(var, setting, methods, truth)
+    return pd.DataFrame(rows), pd.DataFrame(bands), gains, versus
 
 
-def rain_scores(r: D.Rain, region: D.Region) -> tuple[pd.DataFrame, list]:
+def rain_scores(r: D.Rain, region: D.Region) -> tuple[pd.DataFrame, list, list]:
     obs = r.obs[r.test]
     train = r.obs[D.period(region.dates, D.TRAIN)]
     wet = np.where(train >= 1.0, train, np.nan)
@@ -100,7 +133,7 @@ def rain_scores(r: D.Rain, region: D.Region) -> tuple[pd.DataFrame, list]:
         return float(np.mean([heavy[years == y].sum(axis=0).mean() for y in np.unique(years)]))
 
     observed = r95p(np.nan_to_num(obs))
-    rows, gains = [], []
+    rows, gains, versus = [], [], []
     for setting, methods in r.preds.items():
         for method, pred in methods.items():
             row = {"variable": "rain", "setting": setting, "method": method, **errors(pred, obs)}
@@ -110,7 +143,8 @@ def rain_scores(r: D.Rain, region: D.Region) -> tuple[pd.DataFrame, list]:
             row["r95p_ratio"] = r95p(pred) / observed
             rows.append(row)
         gains.append(gain("rain", setting, methods, obs))
-    return pd.DataFrame(rows), gains
+        versus += against_lightgbm("rain", setting, methods, obs)
+    return pd.DataFrame(rows), gains, versus
 
 
 def map_figure(t: D.Temperature, region: D.Region, path: Path) -> str:
@@ -134,11 +168,16 @@ def map_figure(t: D.Temperature, region: D.Region, path: Path) -> str:
         "ERA5 (0.25 deg)": (coarse, G.COARSE),
         "Bilinear": (fine(t.preds["unseen"]["bilinear"][i]), G.FINE),
         "LightGBM, place left out": (fine(t.preds["unseen"]["LightGBM"][i]), G.FINE),
-        "ERA5-Land (0.1 deg)": (fine(truth[i]), G.FINE),
     }
+    if "U-Net" in t.preds["unseen"]:
+        panels["U-Net, place left out"] = (fine(t.preds["unseen"]["U-Net"][i]), G.FINE)
+    panels["ERA5-Land (0.1 deg)"] = (fine(truth[i]), G.FINE)
     lo, hi = np.nanpercentile(truth[i], [1, 99])
-    fig, axes = plt.subplots(2, 2, figsize=(11, 8), constrained_layout=True)
-    for ax, (title, (field, grid)) in zip(axes.ravel(), panels.items(), strict=True):
+    columns = (len(panels) + 1) // 2
+    fig, axes = plt.subplots(2, columns, figsize=(5.5 * columns, 8), constrained_layout=True)
+    for ax in axes.ravel()[len(panels) :]:
+        ax.set_axis_off()
+    for ax, (title, (field, grid)) in zip(axes.ravel(), panels.items(), strict=False):
         h = grid.step / 2
         image = ax.imshow(field, extent=(grid.lon[0] - h, grid.lon[-1] + h, grid.lat[-1] - h, grid.lat[0] + h),
                           vmin=lo, vmax=hi, cmap="RdYlBu_r", interpolation="nearest")  # fmt: skip
@@ -158,7 +197,7 @@ def table(header: list[str], rows: list[list[str]]) -> list[str]:
 
 
 def build_report(temp: pd.DataFrame, bands: pd.DataFrame, rain: pd.DataFrame, gains: list, day: str,
-                 objective: str) -> str:  # fmt: skip
+                 objective: str, versus: list) -> str:  # fmt: skip
     lines = [
         "# Downscaling over Northeast India and West Bengal", "",
         "Generated by `meghdristi models downscale`. Trained on 2001-2014, tuned on 2015-2016, scored on 2017-2019.",
@@ -205,6 +244,15 @@ def build_report(temp: pd.DataFrame, bands: pd.DataFrame, rain: pd.DataFrame, ga
         ["Variable", "Setting", "Learned method", "Best simple method", "RMSE gain", "95% interval"],
         [[v, SETTINGS[s], ours, ref, f"{g:+.1%}", f"{lo:+.1%} to {hi:+.1%}"] for v, s, ours, ref, g, lo, hi in gains],
     )
+    if versus:
+        lines += ["## U-Net against LightGBM", "",
+                  "Share by which the U-Net lowers RMSE below the matching LightGBM method (same target, same data),",
+                  "with a 95% interval from resampling 14-day blocks. Below zero: worse. One seed per network.", ""]
+        lines += table(
+            ["Variable", "Setting", "U-Net method", "Compared with", "RMSE gain", "95% interval"],
+            [[v, SETTINGS[s], ours, ref, f"{g:+.1%}", f"{lo:+.1%} to {hi:+.1%}"]
+             for v, s, ours, ref, g, lo, hi in versus],
+        )  # fmt: skip
     lines += [f"![Downscaled maximum temperature on {day}](downscaling_maps.png)", ""]
     return "\n".join(lines)
 
@@ -212,20 +260,24 @@ def build_report(temp: pd.DataFrame, bands: pd.DataFrame, rain: pd.DataFrame, ga
 def run(out: Path | None = None) -> Path:
     out = out or project_root() / "reports"
     region = D.load_region()
-    temps, bands, gains, day = [], [], [], ""
+    temps, bands, gains, versus, day = [], [], [], [], ""
     for var in ("tmax", "tmin"):
         result = D.run_temperature(region, var)
-        scores, by_band, gain = temperature_scores(result, region, var)
+        add_unet(result.preds, var, result.preds["unseen"]["LightGBM"].shape)
+        scores, by_band, gain, against = temperature_scores(result, region, var)
         temps.append(scores)
         bands.append(by_band)
         gains += gain
+        versus += against
         if var == "tmax":
             day = map_figure(result, region, out / "downscaling_maps.png")
     wet = D.run_rain(region)
-    rain, gain = rain_scores(wet, region)
+    add_unet(wet.preds, "rain", wet.preds["unseen"]["LightGBM"].shape)
+    rain, gain, against = rain_scores(wet, region)
     gains += gain
+    versus += against
     temp, by_band = pd.concat(temps, ignore_index=True), pd.concat(bands, ignore_index=True)
     pd.concat([temp, rain], ignore_index=True).to_csv(out / "downscaling_scores.csv", index=False, float_format="%.4f")
     path = out / "downscaling.md"
-    path.write_text(build_report(temp, by_band, rain, gains, day, wet.objective), encoding="utf-8")
+    path.write_text(build_report(temp, by_band, rain, gains, day, wet.objective, versus), encoding="utf-8")
     return path

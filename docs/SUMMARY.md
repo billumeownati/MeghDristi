@@ -24,7 +24,7 @@ the northeast. Most of India has no local forecast history to correct this with.
 - **Climate analysis**: trends in extreme rain 1951–2025, monsoon rainfall regions, and the El Niño and Indian Ocean
   links, humid heat since 1980, and a climate explorer that maps the trend in every grid cell.
 - **A downscaling study** for Northeast India and West Bengal, from 0.25° to 0.1° for temperature and against IMD for
-  rain, including where the learned model adds nothing.
+  rain, comparing interpolation, lapse rates, LightGBM and a U-Net, including where the learned models fail.
 
 ## Resume bullets
 
@@ -40,6 +40,8 @@ Every number below is in `reports/`.
   events a day ahead against 15% for the raw forecast.
 - Analysed 75 years of rainfall with autocorrelation-corrected trend tests and false-discovery control, and tested the
   "weakening El Niño–monsoon link" against what chance alone would produce.
+- Built a PyTorch U-Net for downscaling that cut temperature error 12–16% below LightGBM where past data exists, and
+  showed with a leave-region-out test that it fails at unseen places.
 
 ## Questions an interviewer may ask
 
@@ -50,9 +52,10 @@ Every number below is in `reports/`.
 | Did extreme rain increase? | The IMD grid says so for central India, and it is widely quoted. I found the whole rise is a step in the 1970s with no trend since, ERA5-Land does not show it, and a published study traces such a jump to the changing gauge network. So I report it as unconfirmed. |
 | Where does it lose? | For a place with its own long record, simple bias correction beats it on minimum temperature. Rain: the expected amount puts light rain on too many days and rarely reaches very heavy totals. |
 | Why show the mean for rain but the median for temperature? | Daily rain is mostly zero with a long tail, so the median ran 1.4 to 2.4 mm a day below the observed average. The mean model was picked on training data (against median and Tweedie), then confirmed on later months. It costs some average-error (MAE) to gain on bias and RMSE. |
-| Why LightGBM and not deep learning? | 18 months of forecasts at 100 places is small; trees do well there and are cheap to run daily. |
-| What would you do next? | A better rain model, more forecast history, ensemble inputs, and a U-Net for downscaling. |
+| Why LightGBM and not deep learning? | For the daily forecast, 18 months at 100 places is small; trees do well there and are cheap to run. For downscaling, with 14 years of full maps, I did build a U-Net. |
+| Did the U-Net beat LightGBM? | Where past data exists, clearly: 12–16% lower temperature error. On places it never saw, it was 30–71% worse for temperature. It got the terrain pattern right but not the overall level, probably because it leaned on position. So I would not use it where there is no history. |
+| What would you do next? | A better rain model, more forecast history, ensemble inputs, and a U-Net that still works at unseen places. |
 
 ## Not done yet
 
-A separate API service, a U-Net downscaling model, and the other analyses that need ERA5.
+A separate API service, and the other analyses that need ERA5.

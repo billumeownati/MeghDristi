@@ -14,11 +14,13 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy.ndimage import uniform_filter
 
+from meghdristi.config import data_dir
 from meghdristi.data import gee_downscale as G
 from meghdristi.data.cube import open_cube
 from meghdristi.data.regrid import overlap_weights
@@ -40,6 +42,13 @@ PARAMS = {
     "learning_rate": 0.05, "num_leaves": 63, "min_data_in_leaf": 200, "feature_fraction": 0.8, "lambda_l2": 5.0,
     "seed": 0, "verbosity": -1,
 }  # fmt: skip
+
+
+def cache_path(name: str) -> Path:
+    """Where `models unet` leaves its test-year predictions for the report."""
+    path = data_dir("interim") / "downscale"
+    path.mkdir(parents=True, exist_ok=True)
+    return path / f"unet_{name}.npz"
 
 
 def period(dates: pd.DatetimeIndex, span: tuple[str, str]) -> np.ndarray:
@@ -310,6 +319,17 @@ def quantile_map(train_model: np.ndarray, train_obs: np.ndarray, x: np.ndarray, 
     return out
 
 
+def map_months(train_months: np.ndarray, test_months: np.ndarray, model_train: np.ndarray, obs_train: np.ndarray,
+               x: np.ndarray) -> np.ndarray:  # fmt: skip
+    """Quantile-map (days, cells) `x`, one month and cell at a time."""
+    out = np.empty_like(x)
+    for m in range(1, 13):
+        tr, te = train_months == m, test_months == m
+        for c in range(x.shape[1]):
+            out[te, c] = quantile_map(model_train[tr, c], obs_train[tr, c], x[te, c])
+    return out
+
+
 def run_rain(region: Region) -> Rain:
     obs, lat, lon = load_imd_rain(region.dates)
     shifted = rain_region(region)
@@ -321,15 +341,10 @@ def run_rain(region: Region) -> Rain:
     test = np.flatnonzero(period(region.dates, TEST))
     raw = np.maximum(interpolated(shifted, pts, "rain", test), 0.0)
 
-    def map_months(model_train: np.ndarray, x: np.ndarray) -> np.ndarray:
-        out = np.empty_like(x)
-        for m in range(1, 13):
-            tr, te = months[train] == m, months[test] == m
-            for c in every:
-                out[te, c] = quantile_map(model_train[tr, c], obs[train][tr, c], x[te, c])
-        return out
+    def mapped_to_obs(model_train: np.ndarray, x: np.ndarray) -> np.ndarray:
+        return map_months(months[train], months[test], model_train, obs[train], x)
 
-    mapped = map_months(np.maximum(interpolated(shifted, pts, "rain", train), 0.0), raw)
+    mapped = mapped_to_obs(np.maximum(interpolated(shifted, pts, "rain", train), 0.0), raw)
 
     # Squared error or Tweedie (made for zero-heavy amounts): whichever has the lower RMSE in the tuning years.
     options = {"squared error": {"objective": "regression"},
@@ -347,7 +362,7 @@ def run_rain(region: Region) -> Rain:
 
     seen = {"ERA5": raw, "quantile mapping": mapped, "LightGBM": predict(tried[best][1], every)}
     # A mean forecast avoids extremes; mapping it to the observed distribution puts them back.
-    seen["LightGBM + quantile mapping"] = map_months(predict(tried[best][1], every, train), seen["LightGBM"])
+    seen["LightGBM + quantile mapping"] = mapped_to_obs(predict(tried[best][1], every, train), seen["LightGBM"])
     unseen = {"ERA5": raw, "LightGBM": np.empty_like(raw)}
     folds = blocks_to_folds(pts.lat, pts.lon)
     for k in range(FOLDS):

@@ -300,6 +300,14 @@ def models_downscale_cmd() -> None:
     typer.echo(str(run()))
 
 
+@models_app.command("unet")
+def models_unet_cmd() -> None:
+    """Train the downscaling U-Net (needs PyTorch and ideally a GPU); `models downscale` then scores it."""
+    from meghdristi.models.unet import run_all
+
+    run_all()
+
+
 @models_app.command("explain")
 def models_explain_cmd() -> None:
     """Where the LightGBM post-processing helps (elevation, region, season) and what it uses (reports/explain.md)."""
